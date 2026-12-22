@@ -1,0 +1,197 @@
+"""File dei tag: per ogni carta, i compiti che svolge e le CONDIZIONI che servono.
+
+Le percentuali non si scrivono qui: le calcola mtg/sim.py controllando le condizioni contro la lista.
+
+  python3 mtg/tags.py todo  lista.txt tag.json [--also 'Carta' ...]   carte ancora da taggare, col testo
+  python3 mtg/tags.py merge tag.json parte.json                       aggiunge/aggiorna carte
+  python3 mtg/tags.py validate lista.txt tag.json [--also 'Carta' ...]
+
+parte.json:
+{"plan_tags": {"poison": "mette segnalini veleno sugli avversari"},
+ "groups": {"toxic": "t:creature (kw:toxic or kw:infect)"},
+ "cards": {"Nome": {"tags": {"poison": {"needs": {"play:toxic": 1}, "when": "next_turn", "opp": 70}},
+                    "mana": 0, "cards": 0, "cards_turn": 0, "makes": {"creature": 1}, "mill": 0,
+                    "why": "..."}}}
+
+groups      insiemi di carte definiti da una query Scryfall, applicata alla lista
+needs       condizioni tutte vere insieme; una lista di oggetti = basta uno degli oggetti
+            chiavi: play:G hand:G graveyard:G library:G (G = gruppo; conta solo ALTRE carte),
+            used:T (altre carte già usate per il tag T), mana (mana totale disponibile)
+when        any = appena la condizione è vera (default); cast = solo al lancio (ETB);
+            next_turn = dal turno dopo (attacco, abilità con tap di una creatura)
+opp         % dei casi in cui gli avversari lo permettono: unico numero stimato (default 100)
+mana/cards/cards_turn  mana extra per turno / carte nette subito / carte extra ogni turno dopo
+makes/mill  pedine create, per gruppo / carte macinate dal proprio grimorio
+"""
+import argparse
+import json
+from pathlib import Path
+
+import deck as deckmod
+import scryfall
+from _net import run
+from decklist import load, norm
+
+CORE = {"ramp", "draw", "tutor", "removal", "sweeper", "counterspell", "protection", "recursion",
+        "finisher"}
+NUMBERS = ("mana", "cards", "cards_turn", "mill")
+TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
+         "battle", "legendary", "basic"}
+BUILTIN = TYPES | {"any", "nonland", "commander"}  # gruppi sempre disponibili
+ZONES = {"play", "hand", "graveyard", "library"}
+WHEN = {"any", "cast", "next_turn"}
+SCRYFALL_ROLES = {"card_advantage": "draw"}  # gli altri ruoli hanno lo stesso nome
+
+
+def read(path):
+    p = Path(path)
+    data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    return {k: data.get(k, {}) for k in ("plan_tags", "groups", "cards")}
+
+
+def number(v, low, high):
+    return not isinstance(v, bool) and isinstance(v, (int, float)) and low <= v <= high
+
+
+def alternatives(tag):
+    """needs normalizzato: lista di condizioni, ne basta una."""
+    needs = tag.get("needs") or {}
+    return needs if isinstance(needs, list) else [needs]
+
+
+def tag_problems(tag, allowed, groups):
+    if not isinstance(tag, dict):
+        return ["serve un oggetto con needs/when/opp, non una percentuale"]
+    out = [f"campo sconosciuto '{k}'" for k in tag if k not in ("needs", "when", "opp")]
+    if tag.get("when", "any") not in WHEN:
+        out.append(f"when={tag['when']!r} non valido")
+    if not number(tag.get("opp", 100), 1, 100):
+        out.append("opp deve essere tra 1 e 100")
+    for alt in alternatives(tag):
+        if not isinstance(alt, dict):
+            out.append("needs non valido")
+            continue
+        for key, n in alt.items():
+            zone, _, what = key.partition(":")
+            if not (key == "mana" or zone in ZONES and what in groups or zone == "used" and what in allowed):
+                out.append(f"condizione sconosciuta '{key}' (gruppo o tag non dichiarato?)")
+            if not number(n, 1, 100):
+                out.append(f"{key}={n!r} non valido")
+    return out
+
+
+def problems(data):
+    """Errori di formato, indipendenti dalla lista."""
+    allowed, groups, out = CORE | set(data["plan_tags"]), BUILTIN | set(data["groups"]), []
+    out += [f"groups: '{g}' è già un gruppo predefinito" for g in data["groups"] if g in BUILTIN]
+    for name, c in data["cards"].items():
+        tags = c.get("tags")
+        if not isinstance(tags, dict):
+            out.append(f"{name}: manca 'tags'")
+            continue
+        for t, v in tags.items():
+            if t not in allowed:
+                out.append(f"{name}: tag sconosciuto '{t}' (dichiararlo in plan_tags)")
+            out += [f"{name}: {t}: {e}" for e in tag_problems(v, allowed, groups)]
+        for g, n in (c.get("makes") or {}).items():
+            if g not in groups or not number(n, 0, 20):
+                out.append(f"{name}: makes {g}={n!r} non valido")
+        for k in NUMBERS:
+            v = c.get(k, 0)
+            if not number(v, 0, 10):
+                out.append(f"{name}: {k}={v!r}, serve un numero tra 0 e 10")
+        if c.get("mana") and "ramp" not in tags:
+            out.append(f"{name}: ha mana ma non il tag ramp")
+        if (c.get("cards") or c.get("cards_turn")) and "draw" not in tags:
+            out.append(f"{name}: ha cards/cards_turn ma non il tag draw")
+        if not c.get("why"):
+            out.append(f"{name}: manca 'why'")
+    return out
+
+
+def is_land(card):
+    return "Land" in card.get("type_line", "").split("//")[0]
+
+
+def members(cards, data):
+    """{norm(nome): gruppi}. I gruppi dichiarati sono risolti da Scryfall, non dal modello."""
+    out = {}
+    for k, c in cards.items():
+        front = c.get("type_line", "").split("//")[0].lower()
+        out[k] = {t for t in TYPES if t in front} | {"any"} | (set() if "land" in front else {"nonland"})
+    for group, query in data["groups"].items():
+        for name in deckmod.matching(query, cards):
+            out[norm(name)].add(group)
+    return out
+
+
+def untagged(cards, data):
+    """Carte non terra senza voce. Le terre sono facoltative."""
+    done = {norm(n) for n in data["cards"]}
+    return [c for k, c in cards.items() if norm(c["name"]) not in done and k == norm(c["name"])
+            and not is_land(c)]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("cmd", choices=["todo", "merge", "validate"])
+    ap.add_argument("first")
+    ap.add_argument("second")
+    ap.add_argument("--also", action="append", default=[], help="candidata non in lista, ripetibile")
+    ap.add_argument("--commander", action="append")
+    a = ap.parse_args()
+    if a.cmd == "merge":
+        data, part = read(a.first), read(a.second)
+        if not part["cards"]:
+            raise ValueError(f"nessuna carta in {a.second}")
+        data["plan_tags"].update(part["plan_tags"])
+        data["groups"].update(part["groups"])
+        keys = {norm(n): n for n in data["cards"]}
+        for n, c in part["cards"].items():
+            data["cards"].pop(keys.get(norm(n)), None)
+            data["cards"][n] = c
+        errors = problems(data)
+        if not errors:
+            Path(a.first).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
+                                     encoding="utf-8")
+        print(json.dumps({"merged": 0 if errors else len(part["cards"]), "errors": errors},
+                         ensure_ascii=False, indent=1))
+        return 1 if errors else 0
+
+    commanders, main_ = load(a.first, a.commander)
+    data = read(a.second)
+    cards, missing = scryfall.collection([*commanders, *main_, *a.also])
+    if missing:
+        raise ValueError(f"carte non trovate su Scryfall: {', '.join(missing)}")
+    left = untagged(cards, data)
+    if a.cmd == "todo":
+        keep = ("name", "mana_cost", "type", "text")
+        print(json.dumps({"plan_tags": data["plan_tags"], "groups": data["groups"], "remaining": len(left),
+                          "cards": [{k: scryfall.compact(c)[k] for k in keep} for c in left]},
+                         ensure_ascii=False, indent=1))
+        return 0
+    errors = problems(data) + [f"non taggata: {c['name']}" for c in left]
+    mine = {norm(n): c.get("tags") or {} for n, c in data["cards"].items()}
+    disagree = []
+    for role, names in deckmod.roles(cards).items():
+        tag = SCRYFALL_ROLES.get(role, role)
+        theirs = {norm(n) for n in names}
+        for k, c in cards.items():
+            if k in mine and not is_land(c) and (tag in mine[k]) != (k in theirs):
+                who = "solo Scryfall" if k in theirs else "solo tagger"
+                disagree.append(f"{c['name']}: {tag}, {who}")
+    groups = {}
+    if not errors:
+        for k, gs in members(cards, data).items():
+            for g in gs & set(data["groups"]):
+                groups.setdefault(g, set()).add(cards[k]["name"])
+    print(json.dumps({"result": "FAIL" if errors else "PASS", "errors": errors,
+                      "tagged": len(data["cards"]),
+                      "groups": {g: sorted(groups.get(g, ())) for g in data["groups"]},
+                      "disagreements_with_scryfall": disagree},
+                     ensure_ascii=False, indent=1))
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    run(main)

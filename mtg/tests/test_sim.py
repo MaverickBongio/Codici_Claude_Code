@@ -1,0 +1,139 @@
+import sys
+import unittest
+from math import comb
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import sim
+import tags
+
+W, U, G = sim.BIT["W"], sim.BIT["U"], sim.BIT["G"]
+
+
+def tag(opp=100, when="any", **needs):
+    return sim.compile_tag({"needs": {k.replace("_", ":", 1): n for k, n in needs.items()},
+                            "opp": opp, "when": when})
+
+
+def spell(name="x", mv=0, tags_=None, groups=("creature",), **kw):
+    return {"name": name, "tags": tags_ or {}, "land": False, "generic": mv, "pips": [], "mv": mv,
+            "mana": 0, "cards": 0, "cards_turn": 0, "src": G, "prio": 4, "groups": set(groups) | {"any"},
+            "makes": {}, "mill": 0, "stays": "sorcery" not in groups, "tapped": False, **kw}
+
+
+def land(src=G, tapped=False):
+    return {**spell("land", groups=("land",)), "land": True, "src": src, "tapped": tapped}
+
+
+def at_least_one(k, seen, n=99):
+    return 100 * (1 - comb(n - k, seen) / comb(n, seen))
+
+
+class Mana(unittest.TestCase):
+    def test_costi(self):
+        self.assertEqual(sim.parse_cost("{2}{W/U}{G}"), (2, [W | U, G]))
+        self.assertEqual(sim.parse_cost("{X}{G/P}{G} // {5}"), (0, [G]))
+
+    def test_pagamento_colori(self):
+        self.assertIsNone(sim.pay([G, G], 0, [W]))
+        self.assertEqual(sim.pay([W | U, W], 0, [W, U]), [])  # la terra doppia deve fare U
+        self.assertEqual(len(sim.pay([G, G, G], 1, [G])), 1)
+
+    def test_terre_tappate(self):
+        for text, want in [("This land enters tapped.\n{T}: Add {G}.", True),
+                           ("Temple Garden enters tapped unless you control a Plains.", False),
+                           ("As this land enters, you may pay 2 life. If you don't, it enters tapped.", False),
+                           ("{T}: Add {G}.", False)]:
+            self.assertEqual(sim.enters_tapped(text), want, text)
+
+
+class Formule(unittest.TestCase):
+    """Il simulatore deve ritrovare i valori esatti dell'ipergeometrica."""
+
+    def curva(self, deck, goal=None, scale=1.0):
+        res = sim.play(deck, [], goal or {"a": 1}, 8000, 5, scale, mulligan=False)
+        return sim.goal_curve(res, 5)
+
+    def test_gratis(self):
+        c = self.curva([spell(tags_={"a": tag()}) for _ in range(10)] + [land()] * 89)
+        for t in (1, 3, 5):
+            self.assertAlmostEqual(c[t - 1], at_least_one(10, 7 + t), delta=2)
+
+    def test_percentuale(self):
+        deck = [spell(tags_={"a": tag(50)})] + [land()] * 98
+        self.assertAlmostEqual(self.curva(deck)[4], 0.5 * at_least_one(1, 12), delta=1.2)
+
+    def test_mana_e_colore(self):
+        costa3 = [spell(mv=3, tags_={"a": tag()}) for _ in range(20)] + [land()] * 79
+        c = self.curva(costa3)
+        self.assertEqual(c[1], 0)
+        self.assertGreater(c[2], 80)
+        blu = [spell(mv=1, generic=0, pips=[U], tags_={"a": tag()}) for _ in range(20)] + [land()] * 79
+        self.assertEqual(self.curva(blu)[4], 0)
+
+    def test_ramp_accelera(self):
+        alto = [spell(mv=4, tags_={"a": tag()}) for _ in range(30)]
+        senza = alto + [spell(mv=2) for _ in range(20)] + [land()] * 49
+        con = alto + [spell(mv=2, tags_={"ramp": tag()}, mana=1, prio=0) for _ in range(20)] + [land()] * 49
+        self.assertGreater(self.curva(con)[2], self.curva(senza)[2] + 20)
+
+
+class Condizioni(unittest.TestCase):
+    """La percentuale di una carta deve dipendere dal resto della lista."""
+
+    def works(self, card, others, turns=5):
+        deck = [card] + others + [land()] * (98 - len(others))
+        res = sim.play(deck, [], {"a": 1}, 6000, turns, mulligan=False)
+        return sim.percentages(res, deck)[card["name"], "a"]["works_pct"]
+
+    def test_cresce_con_i_supporti(self):
+        c = spell("c", tags_={"a": tag(play_creature=1)}, groups=("sorcery",))
+        v = [self.works(c, [spell("y") for _ in range(k)]) for k in (0, 5, 20, 40)]
+        self.assertEqual(v[0], 0)
+        self.assertTrue(v[0] < v[1] < v[2] < v[3], v)
+        # valore esatto: almeno 1 delle 5 creature tra le altre 11 carte viste (la carta è già pescata)
+        self.assertAlmostEqual(v[1], at_least_one(5, 11, 98), delta=5)
+
+    def test_non_conta_se_stessa(self):
+        self.assertEqual(self.works(spell("c", tags_={"a": tag(play_creature=1)}), []), 0)
+
+    def test_etb_e_pedine(self):
+        # con 'cast' serve la creatura già in gioco; 'any' può aspettarla
+        others = [spell("y", mv=3) for _ in range(20)]
+        etb = self.works(spell("c", tags_={"a": tag(when="cast", play_creature=1)}), others)
+        wait = self.works(spell("c", tags_={"a": tag(play_creature=1)}), others)
+        self.assertLess(etb, wait)
+        makers = [spell("m", groups=("enchantment",), makes={"creature": 1}) for _ in range(30)]
+        self.assertGreater(self.works(spell("c", tags_={"a": tag(play_creature=1)}), makers), 90)
+
+    def test_cimitero_e_mana(self):
+        c = spell("c", tags_={"a": tag(graveyard_any=3)}, groups=("sorcery",))
+        self.assertEqual(self.works(c, []), 0)
+        self.assertGreater(self.works(c, [spell("m", mill=3) for _ in range(30)]), 90)
+        self.assertEqual(self.works(spell("c", tags_={"a": tag(mana=6)}), []), 0)
+        self.assertGreater(self.works(spell("c", tags_={"a": tag(mana=5)}), []), 90)
+
+    def test_turno_dopo(self):
+        deck = [spell(tags_={"a": tag(when="next_turn")})] * 99
+        self.assertEqual(sim.goal_curve(sim.play(deck, [], {"a": 1}, 50, 2, mulligan=False), 2), [0, 100])
+
+
+class Tag(unittest.TestCase):
+    def test_errori(self):
+        T = {}
+        bad = {"plan_tags": {"poison": ""}, "groups": {"toxic": "kw:toxic"}, "cards": {
+            "A": {"tags": {"poison": {"needs": [{"play:toxic": 1}, {"used:poison": 1, "mana": 4}]}}, "why": "x"},
+            "B": {"tags": {"boh": T}, "why": "x"}, "C": {"tags": {"ramp": 80}, "why": "x"},
+            "D": {"tags": {}, "mana": 1, "why": "x"}, "E": {"tags": T},
+            "F": {"tags": {"draw": {"needs": {"play:goblin": 1}}}, "why": "x"}}}
+        e = " ".join(tags.problems(bad))
+        self.assertNotIn("A:", e)
+        for s in ("B: tag", "C: ramp", "D: ha mana", "E: manca", "F: draw: condizione sconosciuta"):
+            self.assertIn(s, e)
+
+    def test_scambi_stessa_posizione(self):
+        self.assertEqual(sim.slots({"A": 1, "B": 2}, ["C"], ["b"]), ["A", "C", "B"])
+
+
+if __name__ == "__main__":
+    unittest.main()

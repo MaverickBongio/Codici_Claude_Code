@@ -7,6 +7,14 @@ Un supervisore analizza la lista rispetto all'obiettivo, assegna le ricerche, co
 | `mtg-supervisor` | diagnosi, incarichi, controllo, tagli, rapporto |
 | `mtg-scryfall` | carte per funzione (testo, tag, costo, prezzo) |
 | `mtg-edhrec` | carte per uso reale (lift, synergy, average deck, temi) |
+| `mtg-tagger` | compiti di ogni carta e condizioni che servono perché funzioni |
+| `mtg-math` | simulazione: quanto spesso funziona ogni carta, in che turno si completa il piano |
+
+## Come nascono le percentuali
+
+Il tagger non scrive percentuali. Scrive condizioni, per esempio "serve un'altra creatura in gioco". `mtg/sim.py` gioca 10.000 partite e conta quante volte la condizione è vera per ciò che la lista ha davvero pescato e giocato. Cambiando la lista cambiano le percentuali di tutte le carte collegate. L'unico numero stimato è `opp`, cioè quanto spesso gli avversari permettono l'effetto, e il simulatore mostra cosa succede se è sbagliato del 20%.
+
+Il modello gioca da solo: non simula avversari, permanenti distrutti, costi alternativi o X. Serve a confrontare due versioni della stessa lista, non a prevedere il turno di vittoria reale.
 
 ## Uso
 
@@ -26,9 +34,9 @@ Le liste validate finiscono in `mtg/liste/`. Formati letti: Moxfield, Archidekt,
 
 ## Script
 
-Gli agenti usano `mtg/deck.py` (analisi e verifica), `mtg/scryfall.py` e `mtg/edhrec.py`. Python 3 su Linux o macOS, nessuna dipendenza. Legalità, identità di colore, copie e conteggio sono controllati dal codice, non dal modello.
+Gli agenti usano `mtg/deck.py` (analisi e verifica), `mtg/scryfall.py`, `mtg/edhrec.py`, `mtg/tags.py` (condizioni) e `mtg/sim.py` (simulazione). Python 3 su Linux o macOS, nessuna dipendenza. Legalità, identità di colore, copie e conteggio sono controllati dal codice, non dal modello.
 
-Test: `python3 mtg/tests/test_deck.py`
+Test: `python3 mtg/tests/test_deck.py` e `python3 mtg/tests/test_sim.py`
 
 ## Note
 

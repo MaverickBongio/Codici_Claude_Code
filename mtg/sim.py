@@ -1,0 +1,476 @@
+"""Simulatore Monte Carlo: calcola le percentuali dei tag dalla lista e i tempi del piano.
+
+  python3 mtg/sim.py run     lista.txt tag.json --goal poison:3,proliferate:2
+  python3 mtg/sim.py compare lista.txt tag.json --goal poison:3 --add 'X' --cut 'Y'
+
+Goal: quante carte di ogni tag devono essere state usate nella stessa partita.
+In ogni partita una carta svolge un compito solo se le sue condizioni (tags.py) sono vere per ciò che è
+stato davvero pescato e giocato: la percentuale è una conseguenza del resto della lista.
+Modello: si gioca da soli, si pesca anche al turno 1, primo mulligan gratis poi London, una terra a
+turno, si lancia tutto ciò che mana e colori permettono (prima ramp, comandante, pescate, piano).
+Istantanei e stregonerie aspettano in mano finché le condizioni non sono vere.
+NON modella: permanenti distrutti o sacrificati, scelta dei bersagli, scarto, costi ridotti o
+alternativi, X (vale 0), mana usa e getta. Il mana del ramp arriva dal turno dopo.
+Gli avversari entrano solo tramite 'opp'.
+"""
+import argparse
+import json
+import math
+import os
+import random
+import re
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+
+import scryfall
+import tags as tagmod
+from _net import run
+from decklist import load, norm
+
+BIT = {c: 1 << i for i, c in enumerate("WUBRGC")}
+REACTIVE = {"removal", "sweeper", "counterspell", "protection"}
+
+
+def mask(colors):
+    return sum(BIT[c] for c in set(colors) if c in BIT)
+
+
+def parse_cost(text):
+    """'{2}{W/U}{G}' -> (generico, [maschere]); il mana phyrexiano si paga in vita."""
+    generic, pips = 0, []
+    for s in re.findall(r"\{([^}]+)\}", text.split(" // ")[0]):
+        if s.isdigit():
+            generic += int(s)
+        elif "P" in s.split("/"):
+            continue
+        elif mask(s.split("/")):
+            pips.append(mask(s.split("/")))
+    return generic, pips
+
+
+def pay(sources, generic, pips):
+    """Sorgenti rimaste dopo il pagamento, oppure None."""
+    if len(sources) < generic + len(pips):
+        return None
+
+    def match(left, todo):
+        if not todo:
+            return left
+        tried = set()
+        for i, s in enumerate(left):  # sorgenti ordinate dalla meno flessibile
+            if s & todo[0] and s not in tried:
+                tried.add(s)
+                rest = match(left[:i] + left[i + 1:], todo[1:])
+                if rest is not None:
+                    return rest
+        return None
+
+    left = match(sorted(sources, key=int.bit_count), pips)
+    return None if left is None else left[generic:]
+
+
+def enters_tapped(text):
+    return any(re.search(r"enters (the battlefield )?tapped", s, re.I)
+               and not re.search(r"unless|you may|\bif\b", s, re.I)
+               and re.match(r"\s*(this land|[^.]*?) enters", s, re.I)
+               for s in re.split(r"[.\n]", text))
+
+
+def compile_tag(tag):
+    alts = [[(*k.partition(":")[::2], n) for k, n in alt.items()] for alt in tagmod.alternatives(tag)]
+    return alts, tag.get("when", "any"), tag.get("opp", 100) / 100
+
+
+def build(card, entry, groups, identity, goal, commander=False):
+    entry = entry or {}
+    text = scryfall.text(card, "oracle_text")
+    produced = mask(card.get("produced_mana") or []) & (identity | BIT["C"])
+    tags = {t: compile_tag(v) for t, v in entry.get("tags", {}).items()}
+    groups = groups | {"commander"} if commander else groups
+    out = {"name": card["name"], "tags": tags, "land": tagmod.is_land(card), "groups": groups,
+           "makes": entry.get("makes") or {}, "mill": int(entry.get("mill", 0)),
+           "mana": entry.get("mana", 0), "cards": entry.get("cards", 0),
+           "cards_turn": entry.get("cards_turn", 0), "generic": 0, "pips": [], "mv": 0, "prio": 9,
+           "stays": not groups & {"instant", "sorcery"}, "tapped": False}
+    if out["land"]:
+        fetch = not produced and "search your library" in text.lower()
+        out["src"] = identity if fetch else produced
+        out["tapped"] = enters_tapped(text.split(" // ")[0])
+        return out
+    generic, pips = parse_cost(scryfall.text(card, "mana_cost"))
+    out.update(generic=generic, pips=pips, mv=generic + len(pips), src=produced or identity or BIT["C"])
+    out["prio"] = (0 if out["mana"] else 2 if out["cards"] or out["cards_turn"] else
+                   3 if set(tags) & set(goal) else 5 if tags and set(tags) <= REACTIVE else 4)
+    return out
+
+
+def opening(order, deck, rng, mulligan):
+    for n in range(4 if mulligan else 1):
+        if n:
+            order = order[:]
+            rng.shuffle(order)
+        hand = order[:7]
+        lands = sum(deck[i]["land"] for i in hand)
+        if not mulligan or 2 <= lands <= 5 or n == 3:
+            break
+    lib = order[7:]
+    for _ in range(max(0, n - 1)):  # il primo mulligan è gratis
+        lands = [i for i in hand if deck[i]["land"]]
+        spells = [i for i in hand if not deck[i]["land"]]
+        out = lands[0] if lands and (len(lands) > 4 or not spells) else max(
+            spells, key=lambda i: deck[i]["mv"])
+        hand.remove(out)
+        lib.append(out)
+    return hand, lib[::-1], n  # si pesca con pop()
+
+
+class Game:
+    def __init__(self, seed, deck, commanders, goal, opp_scale, mulligan):
+        self.rng = random.Random(seed)
+        self.cards, self.size = deck + commanders, len(deck)
+        order = list(range(self.size))
+        self.rng.shuffle(order)
+        # un solo tiro per carta: decide se in questa partita gli avversari la lasciano funzionare
+        self.luck = [self.rng.random() for _ in self.cards]
+        self.goal, self.opp_scale, self.turn, self.mana = goal, opp_scale, 0, 0
+        self.hand, self.lib, self.mulls = opening(order, deck, self.rng, mulligan)
+        # il comandante è sempre disponibile, con indici dopo quelli del mazzo
+        self.command = list(range(self.size, len(self.cards)))
+        self.zones = {z: Counter() for z in ("play", "hand", "graveyard", "library")}
+        self.where = {}
+        for i in range(self.size):
+            self.move(i, "library")
+        for i in self.hand:
+            self.move(i, "hand")
+        self.seen, self.able = set(self.hand), set()
+        self.lands, self.rocks, self.new_rocks, self.per_turn = [], [], [], 0.0
+        self.pending, self.used_by, self.first, self.count = [], {}, {}, Counter()
+
+    def move(self, i, zone):
+        old = self.where.get(i)
+        if old:
+            self.zones[old].subtract(self.cards[i]["groups"])
+        self.zones[zone].update(self.cards[i]["groups"])
+        self.where[i] = zone
+
+    def draw(self, x):
+        k = int(x) + (self.rng.random() < x % 1)
+        for _ in range(min(k, len(self.lib))):
+            i = self.lib.pop()
+            self.hand.append(i)
+            self.seen.add(i)
+            self.move(i, "hand")
+
+    def holds(self, i, alts):
+        """Le condizioni contano solo le ALTRE carte."""
+        c = self.cards[i]
+        for alt in alts:
+            for zone, what, n in alt:
+                if zone == "mana":
+                    have = self.mana
+                elif zone == "used":
+                    have = self.count[what] - ((i, what) in self.used_by)
+                else:
+                    have = self.zones[zone][what] - (self.where.get(i) == zone and what in c["groups"])
+                if have < n:
+                    break
+            else:
+                return True
+        return False
+
+    def ready(self, i):
+        """Un istantaneo/stregoneria si lancia solo se serve almeno a un compito."""
+        c = self.cards[i]
+        return c["stays"] or not c["tags"] or any(self.holds(i, alts) for alts, _, _ in c["tags"].values())
+
+    def use(self, i, tag):
+        c = self.cards[i]
+        self.used_by[i, tag] = self.turn
+        self.count[tag] += 1
+        self.first.setdefault(tag, self.turn)
+        if tag == "ramp":
+            self.new_rocks += [c["src"]] * round(c["mana"])
+        elif tag == "draw":
+            self.draw(c["cards"])
+            self.per_turn += c["cards_turn"]
+
+    def resolve(self, i):
+        c = self.cards[i]
+        self.move(i, "play" if c["stays"] else "graveyard")
+        tags = list(c["tags"].items())
+        ok = {t for t, (alts, when, _) in tags if when != "next_turn" and self.holds(i, alts)}
+        for t, (alts, when, opp) in tags:
+            if self.luck[i] >= min(1, opp * self.opp_scale) and opp < 1:
+                continue
+            if t in ok:
+                self.use(i, t)
+            elif c["stays"] and when != "cast":
+                self.pending.append((i, t, alts, self.turn + (when == "next_turn")))
+        self.zones["play"].update(c["makes"])
+        for _ in range(min(c["mill"], len(self.lib))):
+            self.move(self.lib.pop(), "graveyard")
+
+    def check_pending(self):
+        again = True
+        while again:
+            again = False
+            for p in self.pending[:]:
+                i, tag, alts, since = p
+                if self.turn >= since and self.holds(i, alts):
+                    self.pending.remove(p)
+                    self.use(i, tag)
+                    again = True
+
+    def play_land(self, colors):
+        opts = [i for i in self.hand if self.cards[i]["land"]]
+        if not opts:
+            return None
+        i = max(opts, key=lambda i: (2 * (self.cards[i]["src"] & ~colors).bit_count()
+                                     + (not self.cards[i]["tapped"])))
+        self.hand.remove(i)
+        self.resolve(i)
+        return self.cards[i]
+
+
+def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
+    g = Game(seed, deck, commanders, goal, opp_scale, mulligan)
+    cards, colors, used, done = g.cards, 0, [], None
+    stats = {"lands": [], "mana": [], "spent": [], "screw": []}
+    for t in range(1, turns + 1):
+        g.turn, g.new_rocks = t, []
+        available, played, spent = g.lands + g.rocks, False, 0
+        g.mana = len(available)
+        g.draw(1 + g.per_turn)
+        g.check_pending()
+        while True:
+            if not played:
+                c = g.play_land(colors)
+                played = c is not None
+                if c and c["src"]:
+                    colors |= c["src"]
+                    g.lands.append(c["src"])
+                    if not c["tapped"]:
+                        available = available + [c["src"]]
+                        g.mana += 1
+                if played:
+                    g.check_pending()  # landfall e soglie di mana
+            pool = sorted((i for i in g.hand + g.command if not cards[i]["land"]),
+                          key=lambda i: (1 if i >= g.size else
+                                         4 if cards[i]["prio"] == 0 and t > 5 else cards[i]["prio"],
+                                         -cards[i]["mv"]))
+            cast, screw = None, False
+            for i in pool:
+                c = cards[i]
+                left = pay(available, c["generic"], c["pips"])
+                if left is None:
+                    screw = screw or len(available) >= c["mv"]
+                    continue
+                g.able.add(i)
+                if g.ready(i):
+                    cast = i
+                    break
+            if cast is None:
+                break
+            spent += len(available) - len(left)
+            available = left
+            (g.command if cast >= g.size else g.hand).remove(cast)
+            g.resolve(cast)
+            g.check_pending()
+        g.rocks += g.new_rocks
+        used.append(dict(g.count))
+        stats["lands"].append(len(g.lands))
+        stats["mana"].append(len(g.lands) + len(g.rocks) - len(g.new_rocks))
+        stats["spent"].append(spent)
+        stats["screw"].append(screw)
+        if done is None and goal and all(g.count[k] >= n for k, n in goal.items()):
+            done = t
+    return {"first": g.first, "used": used, "used_by": g.used_by, "able": g.able, "done": done,
+            "seen": g.seen, "mulls": g.mulls, "stuck": len(g.hand), **stats}
+
+
+def _chunk(args):
+    seeds, rest = args
+    return [game(s, *rest) for s in seeds]
+
+
+def play(deck, commanders, goal, games, turns, opp_scale=1.0, mulligan=True):
+    """I semi sono fissi: due mazzi con le stesse posizioni vedono le stesse mescolate."""
+    n = os.cpu_count() or 1
+    step = max(1, math.ceil(games / n))
+    jobs = [(range(i, min(i + step, games)), (deck, commanders, goal, turns, opp_scale, mulligan))
+            for i in range(0, games, step)]
+    with ProcessPoolExecutor(n) as ex:
+        return [g for part in ex.map(_chunk, jobs) for g in part]
+
+
+def pct(x):
+    return round(100 * x, 1)
+
+
+def goal_curve(res, turns):
+    return [pct(sum(g["done"] is not None and g["done"] <= t for g in res) / len(res))
+            for t in range(1, turns + 1)]
+
+
+def reach(curve, level):
+    return next((t for t, p in enumerate(curve, 1) if p >= level), None)
+
+
+def summary(res, turns, goal):
+    n, T = len(res), range(1, turns + 1)
+    tags = sorted({t for g in res for t in g["first"]})
+    out = {"games": n, "tags": {}}
+    for tag in tags:
+        curve = [pct(sum(g["first"].get(tag, 99) <= t for g in res) / n) for t in T]
+        out["tags"][tag] = {
+            "used_at_least_once_by_turn_pct": curve,
+            "avg_uses_by_turn": [round(sum(g["used"][t - 1].get(tag, 0) for g in res) / n, 2) for t in T],
+            "turn_50pct": reach(curve, 50), "turn_80pct": reach(curve, 80)}
+    avg = lambda k: [round(sum(g[k][t - 1] for g in res) / n, 2) for t in T]
+    out["mana"] = {"avg_lands": avg("lands"), "avg_mana": avg("mana"), "avg_spent": avg("spent"),
+                   "missed_land_drop_by_turn_pct": [
+                       pct(sum(g["lands"][t - 1] < t for g in res) / n) for t in T],
+                   "color_screw_pct": [pct(sum(g["screw"][t - 1] for g in res) / n) for t in T],
+                   "mulligan_pct": pct(sum(g["mulls"] > 0 for g in res) / n),
+                   "avg_cards_stuck_in_hand_end": round(sum(g["stuck"] for g in res) / n, 2)}
+    if goal:
+        curve = goal_curve(res, turns)
+        out["goal"] = {"need": goal, "complete_by_turn_pct": curve,
+                       "margin_95_pct": pct(1.96 * math.sqrt(0.25 / n)),
+                       "turn_50pct": reach(curve, 50), "turn_80pct": reach(curve, 80)}
+    return out
+
+
+def percentages(res, cards):
+    """{(carta, tag): righe}. works_pct = quando il mana basta per lanciarla, quante volte serve
+    davvero al compito; when_drawn_pct = lo stesso su tutte le partite in cui è stata pescata."""
+    out, index = {}, {}
+    for i, c in enumerate(cards):
+        index.setdefault(c["name"], []).append(i)
+    for name, ids in index.items():
+        for tag, (alts, _, opp) in cards[ids[0]]["tags"].items():
+            used = able = seen = 0
+            for g in res:
+                for i in ids:
+                    hit = (i, tag) in g["used_by"]
+                    used += hit
+                    able += hit or i in g["able"]
+                    seen += hit or i in g["seen"] or "commander" in cards[i]["groups"]
+            out[name, tag] = {"works_pct": pct(used / able) if able else None,
+                              "when_drawn_pct": pct(used / seen) if seen else None,
+                              "opp": round(100 * opp), "conditional": alts != [[]]}
+    return out
+
+
+def impact(res, deck, curve):
+    """Quanto cambia P(goal) quando la carta è stata vista: è una correlazione, non una prova."""
+    turn = min(range(1, len(curve) + 1), key=lambda t: abs(curve[t - 1] - 50))
+    ok = [g["done"] is not None and g["done"] <= turn for g in res]
+    rows = []
+    for i, c in enumerate(deck):
+        if c["land"]:
+            continue
+        a = [o for g, o in zip(res, ok) if i in g["seen"]]
+        b = [o for g, o in zip(res, ok) if i not in g["seen"]]
+        if a and b:
+            pa, pb = sum(a) / len(a), sum(b) / len(b)
+            se = math.sqrt(pa * (1 - pa) / len(a) + pb * (1 - pb) / len(b))
+            rows.append({"card": c["name"], "delta_points": pct(pa - pb), "margin_95": pct(1.96 * se)})
+    rows.sort(key=lambda r: -r["delta_points"])
+    return {"goal_by_turn": turn, "best": rows[:10], "worst": rows[-15:][::-1]}
+
+
+def parse_goal(text):
+    out = {}
+    for part in filter(None, (text or "").split(",")):
+        tag, _, n = part.strip().partition(":")
+        if n and not n.isdigit() or n == "0":
+            raise ValueError(f"goal non valido: {part}")
+        out[tag] = int(n or 1)
+    return out
+
+
+def slots(main_, adds=(), cuts=()):
+    """Una posizione per copia; ogni aggiunta prende il posto del taglio corrispondente."""
+    names = [n for n, q in main_.items() for _ in range(q)]
+    if len(adds) != len(cuts):
+        raise ValueError("servono tanti --add quanti --cut")
+    for a, c in zip(adds, cuts):
+        i = next((i for i, n in enumerate(names) if norm(n) == norm(c)), None)
+        if i is None:
+            raise ValueError(f"taglio non presente nella lista: {c}")
+        names[i] = a
+    return names
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("cmd", choices=["run", "compare"])
+    ap.add_argument("deck")
+    ap.add_argument("tags")
+    ap.add_argument("--goal", required=True)
+    ap.add_argument("--commander", action="append")
+    ap.add_argument("--add", action="append", default=[])
+    ap.add_argument("--cut", action="append", default=[])
+    ap.add_argument("--games", type=int, default=10000)
+    ap.add_argument("--turns", type=int, default=10)
+    a = ap.parse_args()
+    goal = parse_goal(a.goal)
+    commanders, main_ = load(a.deck, a.commander)
+    if not commanders:
+        raise ValueError("comandante non indicato (usa --commander)")
+    data = tagmod.read(a.tags)
+    cards, missing = scryfall.collection([*commanders, *main_, *a.add])
+    errors = [f"non trovata: {m}" for m in missing] + tagmod.problems(data)
+    errors += [f"non taggata: {c['name']}" for c in tagmod.untagged(cards, data)]
+    known = {t for c in data["cards"].values() for t in c.get("tags") or {}}
+    errors += [f"goal: nessuna carta ha il tag '{t}'" for t in goal if t not in known]
+    if errors:
+        raise ValueError("; ".join(errors))
+    entries = {norm(n): c for n, c in data["cards"].items()}
+    identity = mask(x for c in commanders for x in cards[norm(c)].get("color_identity", []))
+    groups = tagmod.members(cards, data)
+    make = lambda names, cmd=False: [
+        build(cards[norm(n)], entries.get(norm(n)), groups[norm(n)], identity, goal, cmd) for n in names]
+    cmd = make(commanders, True)
+    base = make(slots(main_))
+    res = play(base, cmd, goal, a.games, a.turns)
+    perc = percentages(res, base + cmd)
+    if a.cmd == "run":
+        out = summary(res, a.turns, goal)
+        curve = out["goal"]["complete_by_turn_pct"]
+        out["goal"]["if_opp_estimates_are_off"] = {
+            f"x{s}": goal_curve(play(base, cmd, goal, a.games // 2, a.turns, s), a.turns)
+            for s in (0.8, 1.2)}
+        out["card_impact"] = impact(res, base, curve)
+        out["percentages"] = [
+            f"{n} | {t} | works {r['works_pct']}% | when drawn {r['when_drawn_pct']}% | opp {r['opp']}%"
+            + ("" if r["conditional"] else " | no conditions") for (n, t), r in sorted(perc.items())]
+    else:
+        if not a.add:
+            raise ValueError("compare richiede --add e --cut")
+        new = make(slots(main_, a.add, a.cut))
+        alt = play(new, cmd, goal, a.games, a.turns)
+        rows = []
+        for t in range(1, a.turns + 1):
+            before, after = ([(g["done"] or 99) <= t for g in r] for r in (res, alt))
+            diff = [int(y) - int(x) for x, y in zip(before, after)]
+            m = sum(diff) / len(diff)
+            se = math.sqrt(sum((v - m) ** 2 for v in diff)) / len(diff)
+            rows.append({"turn": t, "before": pct(sum(before) / len(diff)),
+                         "after": pct(sum(after) / len(diff)), "delta": pct(m),
+                         "margin_95": pct(1.96 * se), "significant": abs(m) > 1.96 * se})
+        perc2 = percentages(alt, new + cmd)
+        moved = {f"{n} | {t}": [perc[n, t]["works_pct"], r["works_pct"]] for (n, t), r in perc2.items()
+                 if (n, t) in perc and abs((r["works_pct"] or 0) - (perc[n, t]["works_pct"] or 0)) >= 3}
+        out = {"goal": goal, "swaps": list(zip(a.cut, a.add)), "goal_by_turn": rows,
+               "new_cards": {f"{n} | {t}": r for (n, t), r in perc2.items() if (n, t) not in perc},
+               "works_pct_changed_in_other_cards": moved,
+               "before": summary(res, a.turns, None), "after": summary(alt, a.turns, None)}
+    print(re.sub(r"\[\s+([^\[\]{}]*?)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m[1]) + "]",
+                 json.dumps(out, ensure_ascii=False, indent=1)))
+    return 0
+
+
+if __name__ == "__main__":
+    run(main)

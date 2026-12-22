@@ -92,10 +92,10 @@ def stats(commanders, main, cards):
     }
 
 
-def roles(cards):
-    """Carte per ruolo secondo i tag Scryfall (una carta può avere più ruoli)."""
+def matching(query, cards, lands=True):
+    """Nomi delle carte date che soddisfano una query Scryfall."""
     names = sorted({c["name"] for c in cards.values()
-                    if "Land" not in c.get("type_line", "").split("//")[0]})
+                    if lands or "Land" not in c.get("type_line", "").split("//")[0]})
     chunks, cur = [], ""
     for n in names:
         term = f'!"{n}"'
@@ -104,10 +104,14 @@ def roles(cards):
             cur = ""
         cur += (" or " if cur else "") + term
     chunks += [cur] if cur else []
-    return {role: sorted({c["name"] for ch in chunks
-                          for c in scryfall.search(f"{tag} ({ch})", 200, "name")[0]
-                          if norm(c["name"]) in cards})  # !"X" trova anche il retro di altre carte
-            for role, tag in ROLES.items()}
+    return sorted({c["name"] for ch in chunks
+                   for c in scryfall.search(f"({query}) ({ch})", 200, "name")[0]
+                   if norm(c["name"]) in cards})  # !"X" trova anche il retro di altre carte
+
+
+def roles(cards):
+    """Carte per ruolo secondo i tag Scryfall (una carta può avere più ruoli)."""
+    return {role: matching(tag, cards, lands=False) for role, tag in ROLES.items()}
 
 
 def apply_swaps(commanders, main, adds, cuts):
