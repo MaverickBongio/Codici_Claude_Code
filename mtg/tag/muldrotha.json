@@ -10,7 +10,8 @@
   "gycasters": "!\"Muldrotha, the Gravetide\"",
   "islandswamp": "t:land (t:island or t:swamp)",
   "forest": "t:land t:forest",
-  "smallcreature": "t:creature mv<=3"
+  "smallcreature": "t:creature mv<=3",
+  "flingbig": "t:creature pow>=6"
  },
  "cards": {
   "Muldrotha, the Gravetide": {
@@ -184,39 +185,6 @@
    },
    "mana": 1,
    "why": "Dork di mana."
-  },
-  "Black Market Connections": {
-   "tags": {
-    "ramp": {},
-    "draw": {}
-   },
-   "mana": 1,
-   "cards_turn": 1,
-   "why": "Tesoro e carta a ogni prima fase principale: fonte ripetuta, quindi mana 1."
-  },
-  "Braids, Arisen Nightmare": {
-   "tags": {
-    "draw": {
-     "needs": {
-      "play:any": 1
-     },
-     "opp": 70
-    },
-    "payoff": {
-     "needs": {
-      "play:any": 1
-     },
-     "opp": 70
-    }
-   },
-   "cards_turn": 1,
-   "why": "Sacrifica un altro permanente nel proprio turno finale; drain e pesca se l'avversario non sacrifica.",
-   "hits": [
-    {
-     "on": "turn",
-     "drain": 1
-    }
-   ]
   },
   "Cultivate": {
    "tags": {
@@ -607,27 +575,6 @@
    "mana": 1,
    "why": "Mana rock, netto +1."
   },
-  "Grave Researcher // Reanimate": {
-   "tags": {
-    "selfmill": {
-     "when": "next_turn"
-    },
-    "recursion": {
-     "needs": {
-      "graveyard:creature": 3
-     },
-     "when": "next_turn"
-    },
-    "engine": {
-     "needs": {
-      "graveyard:creature": 3
-     },
-     "when": "next_turn"
-    }
-   },
-   "mill_turn": 0.7,
-   "why": "Surveil 1 a ogni mantenimento; la copia di Reanimate (retro) richiede 3 creature nel cimitero."
-  },
   "Grim Tutor": {
    "tags": {
     "tutor": {}
@@ -729,22 +676,6 @@
    },
    "why": "Tesoro solo quando carte lasciano il cimitero nel proprio turno: mana permanente 0. Renew non modellato."
   },
-  "Kishla Skimmer": {
-   "tags": {
-    "draw": {
-     "needs": {
-      "left:any": 1
-     }
-    },
-    "payoff": {
-     "needs": {
-      "left:any": 1
-     }
-    }
-   },
-   "cards_turn": 0.8,
-   "why": "Pesca una volta a turno quando una carta lascia il cimitero."
-  },
   "Koma, Cosmos Serpent": {
    "tags": {
     "finisher": {
@@ -760,28 +691,6 @@
      "count": 2
     }
    ]
-  },
-  "Living Death": {
-   "tags": {
-    "recursion": {
-     "needs": {
-      "graveyard:creature": 2
-     }
-    },
-    "engine": {
-     "needs": {
-      "graveyard:creature": 2
-     }
-    },
-    "sweeper": {
-     "needs": {
-      "graveyard:creature": 2
-     },
-     "opp": 90
-    }
-   },
-   "why": "Rianimazione di massa; entrambi i compiti richiedono creature nel proprio cimitero, per non lanciarla a vuoto.",
-   "reanimate": 99
   },
   "Lotus Cobra": {
    "tags": {
@@ -836,15 +745,6 @@
    "mill_turn": 4,
    "why": "Macina una carta per ogni permanente stappato."
   },
-  "Mystic Remora": {
-   "tags": {
-    "draw": {
-     "opp": 70
-    }
-   },
-   "cards_turn": 0.8,
-   "why": "Pesca quando gli avversari lanciano non creature senza pagare; upkeep cumulativo."
-  },
   "Necromancy": {
    "tags": {
     "recursion": {
@@ -885,20 +785,6 @@
    "mill_turn": 2,
    "why": "Macina 2 a ogni mantenimento; esiliandolo recupera una carta."
   },
-  "Oko, Thief of Crowns": {
-   "tags": {
-    "removal": {
-     "opp": 90
-    }
-   },
-   "why": "+1 neutralizza creatura o artefatto.",
-   "hits": [
-    {
-     "on": "turn",
-     "tokens": 1.5
-    }
-   ]
-  },
   "Out of the Tombs": {
    "tags": {
     "selfmill": {
@@ -907,25 +793,6 @@
    },
    "mill_turn": 4,
    "why": "Mill crescente 2, 4, 6 a ogni mantenimento."
-  },
-  "Palantír of Orthanc": {
-   "tags": {
-    "draw": {
-     "opp": 50
-    },
-    "selfmill": {
-     "when": "any"
-    }
-   },
-   "palantir": true,
-   "why": "A fine turno: profetizza 2, poi un avversario ti fa pescare oppure macini N carte e perde i loro costi."
-  },
-  "Perpetual Timepiece": {
-   "tags": {
-    "selfmill": {}
-   },
-   "mill_turn": 2,
-   "why": "Tap: macina 2."
   },
   "Plaguecrafter": {
    "tags": {
@@ -1043,28 +910,6 @@
    "cards_turn": 1.5,
    "why": "Pesca per ogni magia lanciata dal cimitero: quasi solo con Muldrotha."
   },
-  "Sidisi, Brood Tyrant": {
-   "tags": {
-    "selfmill": {
-     "when": "cast"
-    },
-    "payoff": {
-     "needs": {
-      "fill:creature": 1
-     }
-    }
-   },
-   "mill": 3,
-   "mill_turn": 2,
-   "why": "Macina 3 entrando e attaccando; Zombie quando macina creature.",
-   "hits": [
-    {
-     "on": "fill:creature",
-     "tokens": 2,
-     "kind": "zombie"
-    }
-   ]
-  },
   "Simic Signet": {
    "tags": {
     "ramp": {}
@@ -1135,49 +980,6 @@
    },
    "why": "Equipaggiamento: serve una creatura."
   },
-  "Syr Konrad, the Grim": {
-   "tags": {
-    "payoff": {
-     "needs": [
-      {
-       "fill:creature": 1
-      },
-      {
-       "left:creature": 1
-      }
-     ]
-    },
-    "finisher": {
-     "needs": [
-      {
-       "fill:creature": 4
-      },
-      {
-       "left:creature": 4
-      }
-     ]
-    },
-    "selfmill": {
-     "needs": {
-      "mana": 7
-     }
-    }
-   },
-   "mill_turn": 0.5,
-   "why": "Drain su creature che muoiono, entrano nel cimitero o ne escono; attivata {1}{B} macina 1.",
-   "hits": [
-    {
-     "on": "fill:creature",
-     "drain": 1,
-     "each": true
-    },
-    {
-     "on": "left:creature",
-     "drain": 1,
-     "each": true
-    }
-   ]
-  },
   "Teval's Judgment": {
    "tags": {
     "payoff": {
@@ -1224,24 +1026,6 @@
    "mana": 2,
    "cards_turn": 0.7,
    "why": "GG a turno e pesca con creature non pedina. Lo sconto sul costo non è modellato (la simulazione lo paga 9)."
-  },
-  "The Meathook Massacre": {
-   "tags": {
-    "sweeper": {
-     "needs": {
-      "mana": 5
-     },
-     "when": "cast",
-     "opp": 90
-    },
-    "payoff": {
-     "needs": {
-      "play:creature": 1
-     },
-     "opp": 70
-    }
-   },
-   "why": "Spazzata con X (serve mana totale 5); drain quando muoiono le tue creature."
   },
   "The One Ring": {
    "tags": {
@@ -1321,44 +1105,6 @@
    "sac": true,
    "why": "ETB: pesca e terra dalla mano, poi sacrificato (Muldrotha lo rilancia). Escape non modellato."
   },
-  "Field of the Dead": {
-   "tags": {
-    "finisher": {
-     "needs": {
-      "play:land": 7
-     },
-     "opp": 70
-    }
-   },
-   "why": "Zombie con 7 terre di nome diverso: approssimato con 7 altre terre."
-  },
-  "Hedge Maze": {
-   "tags": {
-    "selfmill": {
-     "when": "cast"
-    }
-   },
-   "mill": 1,
-   "why": "Terra surveil 1: può mettere la cima nel cimitero."
-  },
-  "Undercity Sewers": {
-   "tags": {
-    "selfmill": {
-     "when": "cast"
-    }
-   },
-   "mill": 1,
-   "why": "Terra surveil 1: può mettere la cima nel cimitero."
-  },
-  "Underground Mortuary": {
-   "tags": {
-    "selfmill": {
-     "when": "cast"
-    }
-   },
-   "mill": 1,
-   "why": "Terra surveil 1: può mettere la cima nel cimitero."
-  },
   "Ramunap Excavator": {
    "tags": {
     "engine": {
@@ -1376,52 +1122,6 @@
     "land"
    ],
    "why": "Terre dal cimitero."
-  },
-  "Icetill Explorer": {
-   "tags": {
-    "ramp": {
-     "needs": [
-      {
-       "hand:land": 2
-      },
-      {
-       "hand:land": 1,
-       "graveyard:land": 1
-      },
-      {
-       "graveyard:land": 2
-      }
-     ]
-    },
-    "engine": {
-     "needs": {
-      "graveyard:land": 1
-     }
-    },
-    "selfmill": {
-     "needs": [
-      {
-       "hand:land": 1
-      },
-      {
-       "graveyard:land": 1,
-       "play:gylands": 1
-      }
-     ],
-     "when": "next_turn"
-    },
-    "recursion": {
-     "needs": {
-      "graveyard:land": 1
-     }
-    }
-   },
-   "mana": 1,
-   "mill_turn": 1,
-   "replay": [
-    "land"
-   ],
-   "why": "Terra extra, terre dal cimitero, landfall macina 1."
   },
   "Mole Man, Moloid Master": {
    "tags": {
@@ -1479,63 +1179,12 @@
    ],
    "why": "Si assume Sultai (terre dal cimitero). La modalità Temur (mill con istantanei/stregonerie) è alternativa e non taggata."
   },
-  "Teval, the Balanced Scale": {
-   "tags": {
-    "selfmill": {
-     "when": "next_turn",
-     "opp": 90
-    },
-    "ramp": {
-     "needs": {
-      "graveyard:land": 1
-     },
-     "when": "next_turn",
-     "opp": 90
-    },
-    "payoff": {
-     "needs": {
-      "left:any": 1
-     }
-    },
-    "recursion": {
-     "needs": {
-      "graveyard:land": 1
-     },
-     "when": "next_turn",
-     "opp": 90
-    }
-   },
-   "mana": 1,
-   "mill_turn": 2,
-   "why": "Attaccando macina 3 e riporta in campo una terra; Zombie quando carte lasciano il cimitero.",
-   "hits": [
-    {
-     "on": "left:any",
-     "tokens": 2,
-     "kind": "zombie"
-    }
-   ]
-  },
   "Sol Ring": {
    "tags": {
     "ramp": {}
    },
    "mana": 2,
    "why": "Due mana incolori."
-  },
-  "Wayfarer's Bauble": {
-   "tags": {
-    "ramp": {
-     "needs": {
-      "mana": 2,
-      "library:basic": 1
-     },
-     "when": "next_turn"
-    }
-   },
-   "mana": 1,
-   "sac": true,
-   "why": "Attivazione {2} dal turno dopo; prende una terra base e si sacrifica."
   },
   "Llanowar Elves": {
    "tags": {
@@ -1627,24 +1276,6 @@
    "mill": 3,
    "why": "Macina 3 entrando (e altre 3 morendo, non modellato)."
   },
-  "Hedron Crab": {
-   "tags": {
-    "selfmill": {
-     "needs": [
-      {
-       "hand:land": 1
-      },
-      {
-       "graveyard:land": 1,
-       "play:gylands": 1
-      }
-     ],
-     "when": "next_turn"
-    }
-   },
-   "mill_turn": 2,
-   "why": "Landfall: macina 3 bersagliando se stessi."
-  },
   "Underrealm Lich": {
    "tags": {
     "selfmill": {
@@ -1683,27 +1314,6 @@
    "hits": [
     {
      "on": "left:creature",
-     "drain": 1
-    }
-   ]
-  },
-  "Blastoneuron": {
-   "tags": {
-    "payoff": {
-     "needs": [
-      {
-       "left:any": 1
-      },
-      {
-       "graveyard:smallcreature": 1
-      }
-     ]
-    }
-   },
-   "why": "Il suo ETB esilia una creatura con MV<=3 dal proprio cimitero (e innesca il drain), oppure drain quando altre carte escono. La copia è temporanea: niente recursion.",
-   "hits": [
-    {
-     "on": "left:any",
      "drain": 1
     }
    ]
@@ -1749,19 +1359,6 @@
    },
    "sac": true,
    "why": "Rimozione che si sacrifica, rigiocabile."
-  },
-  "Pernicious Deed": {
-   "tags": {
-    "sweeper": {
-     "needs": {
-      "mana": 3
-     },
-     "when": "next_turn",
-     "opp": 90
-    }
-   },
-   "sac": true,
-   "why": "Attivazione X dal turno dopo, con X almeno 3."
   },
   "World Shaper": {
    "tags": {
@@ -1897,110 +1494,6 @@
    "reanimate": 1,
    "why": "Rianima, ma la creatura resta tappata finché non paghi {1}{B} a ogni mantenimento: simulata senza pagare.",
    "locked": true
-  },
-  "Victimize": {
-   "tags": {
-    "engine": {
-     "needs": {
-      "graveyard:creature": 2,
-      "play:creature": 1
-     }
-    },
-    "recursion": {
-     "needs": {
-      "graveyard:creature": 2,
-      "play:creature": 1
-     }
-    }
-   },
-   "reanimate": 2,
-   "why": "Sacrifica una creatura, ne rianima due tappate."
-  },
-  "Archon of Cruelty": {
-   "tags": {
-    "finisher": {
-     "when": "next_turn"
-    },
-    "draw": {
-     "when": "any"
-    }
-   },
-   "hits": [
-    {
-     "on": "cast",
-     "drain": 1
-    },
-    {
-     "on": "attack",
-     "drain": 1
-    }
-   ],
-   "why": "All'ingresso e all'attacco un avversario perde 3, sacrifica e scarta: drain 1 = 3 danni totali.",
-   "cards": 1,
-   "cards_turn": 0.8
-  },
-  "Sheoldred, Whispering One": {
-   "tags": {
-    "finisher": {
-     "when": "next_turn"
-    },
-    "engine": {
-     "needs": {
-      "graveyard:creature": 1
-     },
-     "when": "next_turn"
-    }
-   },
-   "hits": [
-    {
-     "on": "upkeep",
-     "reanimate": 1
-    }
-   ],
-   "why": "Rianima una creatura a ogni mantenimento; gli avversari ne sacrificano una."
-  },
-  "Massacre Wurm": {
-   "tags": {
-    "sweeper": {
-     "when": "cast",
-     "opp": 70
-    },
-    "finisher": {
-     "when": "next_turn"
-    }
-   },
-   "hits": [
-    {
-     "on": "cast",
-     "drain": 3
-    }
-   ],
-   "why": "-2/-2 alle creature avversarie, 2 vite per ogni morta: stimate 1,5 morti per avversario."
-  },
-  "Craterhoof Behemoth": {
-   "tags": {
-    "finisher": {
-     "needs": {
-      "play:creature": 4
-     }
-    }
-   },
-   "overrun": "creatures",
-   "why": "+X/+X e travolgere, X = creature che controlli."
-  },
-  "Jarad, Golgari Lich Lord": {
-   "tags": {
-    "finisher": {
-     "needs": {
-      "play:creature": 1,
-      "mana": 7
-     }
-    }
-   },
-   "power": 4,
-   "hits": [],
-   "why": "3 mana: sacrifica una creatura, ogni avversario perde vita pari alla forza. Simulato solo con forza 8+ e solo dal turno dopo.",
-   "fling": true
   },
   "Psychic Frog": {
    "tags": {
@@ -2169,24 +1662,6 @@
    ],
    "why": "Al mantenimento ogni avversario perde vita pari ai tuoi Zombie; rianima (non simulato); se muore torna in mano."
   },
-  "Archfiend of Despair": {
-   "tags": {
-    "finisher": {
-     "when": "next_turn"
-    }
-   },
-   "double": true,
-   "why": "Volante; a ogni fine turno raddoppia la vita persa."
-  },
-  "Wound Reflection": {
-   "tags": {
-    "finisher": {
-     "when": "next_turn"
-    }
-   },
-   "double": true,
-   "why": "Incantesimo: a ogni fine turno raddoppia la vita persa."
-  },
   "Triumph of the Hordes": {
    "tags": {
     "finisher": {
@@ -2209,18 +1684,6 @@
    },
    "overrun": "power",
    "why": "+X/+X e travolgere, X = forza più alta."
-  },
-  "Finale of Devastation": {
-   "tags": {
-    "finisher": {
-     "needs": {
-      "play:creature": 4
-     }
-    }
-   },
-   "cost": "{8}{G}{G}",
-   "overrun": "creatures",
-   "why": "Simulata solo come Craterhoof a 10 mana; con X minori è un tutor flessibile."
   },
   "Exsanguinate": {
    "tags": {
@@ -2246,26 +1709,6 @@
     }
    ],
    "why": "Ogni avversario perde vita pari alla devozione al nero."
-  },
-  "Earthshaker Giant": {
-   "tags": {
-    "finisher": {
-     "needs": {
-      "play:creature": 4
-     }
-    }
-   },
-   "overrun": 3,
-   "why": "+3/+3 e travolgere alle altre creature."
-  },
-  "Pathbreaker Ibex": {
-   "tags": {
-    "finisher": {
-     "when": "next_turn"
-    }
-   },
-   "overrun_attack": true,
-   "why": "Attaccando dà +X/+X e travolgere, X = forza più alta."
   },
   "Phyrexian Arena": {
    "tags": {
@@ -2293,15 +1736,6 @@
    },
    "cards_turn": 1,
    "why": "Pesca per ogni terra che entra."
-  },
-  "Morbid Opportunist": {
-   "tags": {
-    "draw": {
-     "opp": 80
-    }
-   },
-   "cards_turn": 0.8,
-   "why": "Pesca una volta a turno se muore una creatura qualsiasi."
   },
   "Life // Death": {
    "tags": {
@@ -2394,16 +1828,673 @@
    },
    "why": "Volante 5/5; il drain alla morte non è simulato."
   },
+  "Blastoneuron": {
+   "tags": {
+    "payoff": {
+     "needs": [
+      {
+       "left:any": 1
+      },
+      {
+       "graveyard:smallcreature": 1
+      }
+     ]
+    }
+   },
+   "hits": [
+    {
+     "on": "cast",
+     "exile": "smallcreature"
+    },
+    {
+     "on": "left:any",
+     "drain": 1
+    }
+   ],
+   "why": "L'ETB esilia una creatura con MV<=3 dal proprio cimitero e l'uscita fa drenare 1 (tramite l'hit left:any, non ripetuto sul cast); oppure drena quando escono altre carte. Non simulati: la pedina-copia con rapidità (suo ETB, attacco, morte); è temporanea, quindi niente recursion."
+  },
+  "Craterhoof Behemoth": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 4
+     },
+     "when": "cast"
+    }
+   },
+   "haste": true,
+   "overrun": "creatures",
+   "why": "Rapidità; solo all'ingresso +X/+X e travolgere, X = creature che controlli. Soglia scelta dal tagger, non dal testo: 4 altre creature (pedine comprese)."
+  },
+  "Wound Reflection": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 1
+     }
+    }
+   },
+   "double": true,
+   "why": "A ogni fine turno raddoppia la vita persa, anche nel turno d'ingresso; da sola non fa danno. Approssimazione: come fonte di danno si chiede una creatura (i drain senza creature non sono contati)."
+  },
+  "Archfiend of Despair": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn"
+    }
+   },
+   "double": true,
+   "why": "Volante; a ogni fine turno raddoppia la vita persa. Il finisher è contato dal turno dopo, quando attacca e fa da fonte di danno (il raddoppio di altri danni nel turno d'ingresso è simulato ma non contato nel tag). Non modellato: gli avversari non guadagnano vita."
+  },
+  "Jarad, Golgari Lich Lord": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:flingbig": 1,
+      "mana": 3
+     },
+     "when": "next_turn"
+    }
+   },
+   "grave_power": "creature",
+   "fling": true,
+   "why": "+1/+1 per creatura nel tuo cimitero. {1}{B}{G}, sacrifica un'altra creatura: ogni avversario perde la sua forza. Approssimazioni: per il tag serve una creatura con forza stampata 6+ (soglia del tagger), mentre il danno è simulato solo con forza 8+; l'attivazione nel turno d'ingresso (7 mana) non è contata. Non simulato: il ritorno di se stesso in mano sacrificando Palude e Foresta (non è recursion di altre carte)."
+  },
+  "Syr Konrad, the Grim": {
+   "tags": {
+    "payoff": {
+     "needs": [
+      {
+       "fill:creature": 1
+      },
+      {
+       "left:creature": 1
+      }
+     ]
+    },
+    "finisher": {
+     "needs": [
+      {
+       "fill:creature": 4
+      },
+      {
+       "left:creature": 4
+      }
+     ]
+    },
+    "selfmill": {
+     "needs": {
+      "mana": 2
+     },
+     "when": "next_turn"
+    }
+   },
+   "mill_cost": "{1}{B}",
+   "hits": [
+    {
+     "on": "fill:creature",
+     "drain": 1,
+     "each": true
+    },
+    {
+     "on": "left:creature",
+     "drain": 1,
+     "each": true
+    }
+   ],
+   "why": "1 danno per creatura che muore, entra nel cimitero o ne esce; {1}{B} macina 1 (usata col mana avanzato). Approssimazioni: soglia finisher 4 scelta dal tagger e non sommata tra entrate e uscite; morti di pedine e creature avversarie non contate; il tag selfmill parte dal turno dopo anche se con 7 mana si attiverebbe subito."
+  },
+  "Teval, the Balanced Scale": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn",
+     "opp": 90
+    },
+    "ramp": {
+     "needs": [
+      {
+       "graveyard:land": 1
+      },
+      {
+       "milled:land": 1
+      }
+     ],
+     "when": "next_turn",
+     "opp": 90
+    },
+    "payoff": {
+     "needs": {
+      "left:any": 1
+     }
+    },
+    "recursion": {
+     "needs": [
+      {
+       "graveyard:land": 1
+      },
+      {
+       "milled:land": 1
+      }
+     ],
+     "when": "next_turn",
+     "opp": 90
+    }
+   },
+   "hits": [
+    {
+     "on": "attack",
+     "mill": 3,
+     "land": 1
+    },
+    {
+     "on": "left:any",
+     "tokens": 2,
+     "kind": "zombie"
+    }
+   ],
+   "why": "A ogni attacco macina 3 e riporta una terra tappata; Zombie 2/2 quando carte lasciano il cimitero. Approssimazioni: milled:land vale come terra disponibile (la terra è ripresa durante l'attacco, prima del controllo del tag); l'evento di attacco non applica opp."
+  },
+  "Sidisi, Brood Tyrant": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    },
+    "payoff": {
+     "needs": {
+      "milled:creature": 1
+     }
+    }
+   },
+   "mill": 3,
+   "hits": [
+    {
+     "on": "attack",
+     "mill": 3
+    },
+    {
+     "on": "milled:creature",
+     "tokens": 2,
+     "kind": "zombie"
+    }
+   ],
+   "why": "Macina 3 entrando e a ogni attacco; uno Zombie 2/2 per volta quando creature vanno dal grimorio al cimitero."
+  },
+  "Living Death": {
+   "tags": {
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 2
+     }
+    },
+    "engine": {
+     "needs": {
+      "graveyard:creature": 2
+     }
+    },
+    "sweeper": {
+     "needs": {
+      "graveyard:creature": 2
+     },
+     "opp": 90
+    }
+   },
+   "reanimate": 99,
+   "sacrifice": "all",
+   "why": "Sacrifica tutte le tue creature e rimette in gioco quelle che erano nel cimitero. La soglia di 2 creature nel cimitero (anche per sweeper) è del tagger, per non lanciarla a vuoto. Non simulate le creature avversarie che ritornano."
+  },
+  "Victimize": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:creature": 2,
+      "play:creature": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 2,
+      "play:creature": 1
+     }
+    }
+   },
+   "reanimate": 2,
+   "sacrifice": 1,
+   "why": "Sacrifica una creatura, ne rianima due tappate. Approssimazioni: tornano non bloccate (locked impedirebbe anche gli attacchi successivi); il motore può lanciarla con un solo bersaglio nel cimitero, mentre il testo ne richiede due."
+  },
+  "Archon of Cruelty": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn"
+    },
+    "draw": {},
+    "removal": {
+     "when": "cast",
+     "opp": 90
+    }
+   },
+   "cards": 1,
+   "hits": [
+    {
+     "on": "cast",
+     "drain": 1
+    },
+    {
+     "on": "attack",
+     "drain": 1,
+     "draw": 1
+    }
+   ],
+   "why": "All'ingresso e all'attacco un avversario sacrifica creatura o planeswalker (a sua scelta), scarta, perde 3; peschi 1. drain 1 = 3 danni totali. Non simulati scarto avversario e vita guadagnata."
+  },
+  "Braids, Arisen Nightmare": {
+   "tags": {
+    "draw": {
+     "needs": {
+      "play:any": 1
+     },
+     "opp": 70
+    }
+   },
+   "hits": [
+    {
+     "on": "turn",
+     "sacrifice": true,
+     "drain": 0.67,
+     "draw": 1
+    }
+   ],
+   "why": "Nel tuo passo finale sacrifichi un permanente; ogni avversario che non ne sacrifica uno dello stesso tipo perde 2 e tu peschi. Stima del tagger: un avversario su tre non lo fa (2 danni totali = drain 0.67, 1 carta). Approssimazioni: il motore sacrifica solo pedine o carte di poco valore, mai terre né Braids stessa; l'hit non applica opp. Niente payoff: non converte movimenti del cimitero."
+  },
+  "Massacre Wurm": {
+   "tags": {
+    "sweeper": {
+     "when": "cast",
+     "opp": 70
+    },
+    "finisher": {
+     "when": "cast",
+     "opp": 70
+    }
+   },
+   "hits": [
+    {
+     "on": "cast",
+     "drain": 3
+    }
+   ],
+   "why": "-2/-2 alle creature avversarie, 2 vite per ogni loro creatura morta: stimate 1,5 morti per avversario. Approssimazioni: morti successive non simulate; l'hit non applica opp."
+  },
+  "Palantír of Orthanc": {
+   "tags": {
+    "draw": {
+     "opp": 70
+    },
+    "selfmill": {
+     "opp": 70
+    }
+   },
+   "palantir": true,
+   "why": "A ogni tuo passo finale (anche quello del turno d'ingresso) un avversario ti fa pescare oppure macini N carte e perde i loro costi: il motore sorteggia ogni volta. opp 70 nei tag = almeno una volta ciascun esito mentre resta in gioco (il sorteggio dei tag è uno per partita). Profetizza 2 non modellato."
+  },
+  "Sheoldred, Whispering One": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn"
+    },
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     },
+     "when": "next_turn"
+    },
+    "removal": {
+     "when": "next_turn",
+     "opp": 90
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1
+     },
+     "when": "next_turn"
+    }
+   },
+   "hits": [
+    {
+     "on": "upkeep",
+     "reanimate": 1
+    }
+   ],
+   "why": "Rianima una creatura a ogni tuo mantenimento; ogni avversario ne sacrifica una (a sua scelta) al proprio: removal ripetuto, non sweeper (una sola per volta). Palude-cammino non modellato."
+  },
+  "Grave Researcher // Reanimate": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn"
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 3
+     },
+     "when": "next_turn"
+    },
+    "engine": {
+     "needs": {
+      "graveyard:creature": 3
+     },
+     "when": "next_turn"
+    }
+   },
+   "mill_turn": 0.7,
+   "why": "Surveil 1 a ogni mantenimento (stima: 0,7 carte al cimitero); con 3 creature nel tuo cimitero rianima 1 al mantenimento. Non simulati il costo {B} della copia e la vita persa.",
+   "hits": [
+    {
+     "on": "upkeep",
+     "reanimate": 1,
+     "if": {
+      "graveyard:creature": 3
+     }
+    }
+   ]
+  },
+  "Black Market Connections": {
+   "tags": {
+    "ramp": {},
+    "draw": {}
+   },
+   "mana": 1,
+   "cards_turn": 1,
+   "why": "Stima: ogni turno Tesoro + carta (3 vite). La pedina 3/2 e' omessa: con tutti i modi sono 6 vite a turno, non sostenibili per tutta la partita, e il simulatore non conta le vite. Tesoro contato come mana 1 ripetuto."
+  },
+  "Oko, Thief of Crowns": {
+   "tags": {
+    "removal": {
+     "opp": 90
+    }
+   },
+   "why": "Una abilita' a turno: +1 su bersaglio avversario (rimozione), oppure Cibo e al turno dopo Alce 3/3. Stima: media di un Alce ogni due turni, resa come pedina di forza 1,5 per turno dal turno dopo il lancio (la forza totale torna, il numero di creature e' il doppio del reale).",
+   "hits": [
+    {
+     "on": "upkeep",
+     "tokens": 1.5
+    }
+   ]
+  },
+  "Field of the Dead": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:land": 7
+     },
+     "opp": 70
+    }
+   },
+   "why": "Zombie 2/2 a ogni terra che entra con 7 terre di nome diverso. Soglia scelta: 7 ALTRE terre (8 in tutto) per scontare i doppioni di terre base. Le terre cercate dal ramp non innescano (limite del simulatore).",
+   "hits": [
+    {
+     "on": "landfall",
+     "tokens": 2,
+     "kind": "zombie",
+     "if": {
+      "play:land": 7
+     }
+    }
+   ]
+  },
+  "Icetill Explorer": {
+   "tags": {
+    "ramp": {
+     "needs": [
+      {
+       "hand:land": 2
+      },
+      {
+       "hand:land": 1,
+       "graveyard:land": 1
+      },
+      {
+       "graveyard:land": 2
+      }
+     ]
+    },
+    "engine": {
+     "needs": {
+      "graveyard:land": 1
+     }
+    },
+    "selfmill": {
+     "needs": [
+      {
+       "hand:land": 1
+      },
+      {
+       "graveyard:land": 1
+      }
+     ],
+     "when": "next_turn"
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:land": 1
+     }
+    }
+   },
+   "mana": 1,
+   "replay": [
+    "land"
+   ],
+   "why": "Terra extra e terre dal cimitero (basta una terra nel cimitero: lo permette Icetill stessa). Landfall macina 1; la seconda terra del turno non e' simulata.",
+   "hits": [
+    {
+     "on": "landfall",
+     "mill": 1
+    }
+   ]
+  },
+  "The Meathook Massacre": {
+   "tags": {
+    "sweeper": {
+     "needs": {
+      "mana": 5
+     },
+     "when": "cast",
+     "opp": 90
+    },
+    "payoff": {
+     "needs": {
+      "play:creature": 1
+     },
+     "opp": 70
+    }
+   },
+   "why": "Spazzata con X (serve mana totale 5); ogni avversario perde 1 quando muore una tua creatura o pedina (nel modello solo sacrifici). X e il -X/-X sulle tue creature non sono simulati.",
+   "hits": [
+    {
+     "on": "dies:creature",
+     "drain": 1
+    }
+   ]
+  },
+  "Perpetual Timepiece": {
+   "tags": {
+    "selfmill": {}
+   },
+   "mill_turn": 2,
+   "why": "Tap: macina 2, gia' nel turno d'ingresso (artefatto non creatura), poi ogni turno.",
+   "mill": 2
+  },
+  "Finale of Devastation": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 4
+     }
+    }
+   },
+   "cost": "{10}{G}{G}",
+   "overrun": 10,
+   "why": "Simulata solo con X=10 (12 mana): +10/+10. Soglia scelta: 4 creature. Non simulati la creatura cercata, la rapidita' data alle altre; il simulatore tratta il bonus come evasivo anche se la carta non da' travolgere."
+  },
+  "Earthshaker Giant": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 4
+     },
+     "when": "cast"
+    }
+   },
+   "overrun": 3,
+   "why": "Solo all'ingresso: +3/+3 e travolgere alle altre creature. Soglia scelta: 4 altre creature."
+  },
+  "Mystic Remora": {
+   "tags": {
+    "draw": {
+     "opp": 70
+    }
+   },
+   "cards_turn": 0.8,
+   "why": "Stima: 0,8 carte a turno (avversari che lanciano non creature senza pagare). Mantenimento pagato due volte, poi va al cimitero ed e' rilanciabile. Contati due giri di pesca, il terzo no (prudente).",
+   "cumulative": true
+  },
+  "Kishla Skimmer": {
+   "tags": {
+    "draw": {
+     "needs": {
+      "left:any": 1
+     }
+    },
+    "payoff": {
+     "needs": {
+      "left:any": 1
+     }
+    }
+   },
+   "why": "Pesca 1 quando una carta lascia il tuo cimitero, una volta a turno.",
+   "hits": [
+    {
+     "on": "left:any",
+     "draw": 1,
+     "limit": 1
+    }
+   ]
+  },
   "Lord of Extinction": {
    "tags": {
     "finisher": {
      "needs": {
       "graveyard:any": 10
-     }
+     },
+     "when": "next_turn",
+     "opp": 50
     }
    },
    "grave_power": true,
-   "why": "Forza pari alle carte in tutti i cimiteri; con Jarad è una chiusura."
+   "why": "Forza = carte nei cimiteri (contato solo il tuo). Niente rapidita' ne' evasione: dal turno dopo, opp 50. Soglia scelta: 10 carte."
+  },
+  "Pathbreaker Ibex": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 3
+     },
+     "when": "next_turn",
+     "opp": 70
+    }
+   },
+   "overrun_attack": true,
+   "why": "Attaccando da' +X/+X e travolgere, X = forza piu' alta. Soglia scelta: 3 altre creature (4 attaccanti con Ibex, come Stampede e Giant); opp 70 perche' deve attaccare."
+  },
+  "Morbid Opportunist": {
+   "tags": {
+    "draw": {
+     "opp": 70
+    }
+   },
+   "why": "Pesca 1 (una volta a turno) quando muore un'altra creatura. Nel modello solo i tuoi sacrifici: le morti di creature avversarie non sono contate (sottostima). opp 70 sul compito.",
+   "hits": [
+    {
+     "on": "dies:creature",
+     "draw": 1,
+     "limit": 1
+    }
+   ]
+  },
+  "Hedron Crab": {
+   "tags": {
+    "selfmill": {
+     "needs": [
+      {
+       "hand:land": 1
+      },
+      {
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ],
+     "when": "next_turn"
+    }
+   },
+   "why": "Landfall: macina 3 bersagliando se stessi, a ogni terra che entra (non quelle cercate dal ramp).",
+   "hits": [
+    {
+     "on": "landfall",
+     "mill": 3
+    }
+   ]
+  },
+  "Hedge Maze": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    }
+   },
+   "mill": 0.7,
+   "why": "Terra surveil 1: stima 0,7 che la cima vada nel cimitero, come per gli altri surveil."
+  },
+  "Undercity Sewers": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    }
+   },
+   "mill": 0.7,
+   "why": "Terra surveil 1: stima 0,7 che la cima vada nel cimitero, come per gli altri surveil."
+  },
+  "Underground Mortuary": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    }
+   },
+   "mill": 0.7,
+   "why": "Terra surveil 1: stima 0,7 che la cima vada nel cimitero, come per gli altri surveil."
+  },
+  "Pernicious Deed": {
+   "tags": {
+    "sweeper": {
+     "needs": {
+      "mana": 3
+     },
+     "when": "next_turn",
+     "opp": 90
+    }
+   },
+   "sac": true,
+   "why": "Attivazione con X almeno 3. 'next_turn' con mana 3 e' un'approssimazione: con 6 mana si potrebbe attivare subito (ritardo di un turno); 'any' con mana 6 perderebbe le attivazioni ai turni dopo con 3-5 mana."
+  },
+  "Wayfarer's Bauble": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "mana": 2,
+      "library:basic": 1
+     },
+     "when": "next_turn"
+    }
+   },
+   "mana": 1,
+   "sac": true,
+   "why": "Attivazione {2}; prende una base e si sacrifica. 'next_turn' con mana 2 copre il caso Bauble al turno 1, attivata al 2; con 3 mana si potrebbe attivare subito (approssimato)."
   }
  }
 }

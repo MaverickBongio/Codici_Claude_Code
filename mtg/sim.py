@@ -99,12 +99,12 @@ def build(card, entry, groups, identity, goal, commander=False):
     tags = {t: compile_tag(v) for t, v in entry.get("tags", {}).items()}
     groups = groups | {"commander"} if commander else groups
     out = {"name": card["name"], "tags": tags, "land": tagmod.is_land(card), "groups": groups,
-           "makes": entry.get("makes") or {}, "mill": int(entry.get("mill", 0)),
+           "makes": entry.get("makes") or {}, "mill": entry.get("mill", 0),
            "mill_turn": entry.get("mill_turn", 0), "sac": entry.get("sac", False),
            "replay": entry.get("replay") or [], "hits": entry.get("hits") or [],
            "reanimate": entry.get("reanimate", 0), "bury": entry.get("bury", 0),
            "overrun": entry.get("overrun", 0), "discard": entry.get("discard", 0),
-           **{k: bool(entry.get(k)) for k in ("palantir", "fling", "haste", "locked", "infect", "double", "x_drain", "overrun_attack")},
+           **{k: bool(entry.get(k)) for k in ("palantir", "fling", "haste", "cumulative", "locked", "infect", "double", "x_drain", "overrun_attack")},
            "grave_power": entry.get("grave_power", False), "sacrifice": entry.get("sacrifice", 0),
            "mill_cost": parse_cost(entry["mill_cost"]) if entry.get("mill_cost") else None,
            "loot": entry.get("loot", 0), "outlet": entry.get("outlet", 0),
@@ -180,6 +180,7 @@ class Game:
             self.move(i, "hand")
         self.seen, self.able = set(self.hand), {}
         self.lands, self.rocks, self.new_rocks, self.per_turn = [], [], [], 0.0
+        self.age = Counter()
         self.givers, self.casts, self.batch = set(), 0, None  # batch: uscite simultanee dal cimitero
         self.pending, self.used_by, self.first, self.count = [], {}, {}, Counter()
 
@@ -229,6 +230,7 @@ class Game:
         if what == "token":
             self.tokens.remove(min(self.tokens))
             self.zones["play"].subtract(("creature", "any", "nonland"))
+            self.trigger("dies:creature")
         elif what is not None:
             self.leave(what)
 
@@ -250,8 +252,16 @@ class Game:
                 for _ in range(k if h.get("each") else min(k, 1)):
                     self.hit(src, n, h)
 
+    def trigger(self, name, but=None):
+        """Eventi senza una carta: pedine che muoiono, terre che entrano."""
+        for src, n, h in self.listeners[:]:
+            if h["on"] == name and src != but:
+                self.hit(src, n, h)
+
     def hit(self, src, n, h):
         if self.fired[src, n] >= h.get("limit", 99):
+            return
+        if h.get("if") and not self.holds(src, [[(*k.partition(":")[::2], v) for k, v in h["if"].items()]]):
             return
         if h.get("sacrifice"):  # facoltativo: senza qualcosa di sacrificabile non succede nulla
             what = self.spare(creature=False)
@@ -283,7 +293,8 @@ class Game:
             back = [j for j in self.grave if self.cards[j]["land"]]
             if back:
                 j = max(back, key=lambda j: self.cards[j]["src"].bit_count())
-                self.move(j, "play")
+                self.resolve(j)
+                self.trigger("landfall")
                 if self.cards[j]["src"]:
                     self.lands.append(self.cards[j]["src"])
         if h.get("tokens"):
@@ -342,6 +353,17 @@ class Game:
 
     def top_power(self):
         return max([self.pw(i) for i in self.board] + [p for p, _ in self.tokens], default=0)
+
+    def cumulative(self, available):
+        """Mantenimento cumulativo {1}: si paga 1, poi 2, poi si lascia andare la carta."""
+        for i in [i for i, z in self.where.items() if z == "play" and self.cards[i]["cumulative"]]:
+            self.age[i] += 1
+            left = pay(available, self.age[i], []) if self.age[i] <= 2 else None
+            if left is None:
+                self.leave(i)
+            else:
+                available = left
+        return available
 
     def upkeep(self):
         for i in [i for i, z in self.where.items() if z == "play"]:
@@ -471,6 +493,8 @@ class Game:
                     return False
             elif c["sacrifice"] and self.spare() is None:
                 return False
+            if c["reanimate"] < 99 and self.zones["graveyard"]["creature"] < c["reanimate"]:
+                return False  # "scegli due bersagli": ne servono due
             return best >= 5 or self.turn >= 8 and best > 0
         if c["overrun"]:  # la chiusura aspetta attaccanti pronti
             return sum(s < self.turn for _, s in self.tokens) + sum(
@@ -496,7 +520,7 @@ class Game:
         self.base[i] = {(z, w): self.zones[z][w] for alts, _, _ in c["tags"].values() for alt in alts
                         for z, w, _ in alt if z in ("fill", "left", "milled")}
         if c["stays"]:  # già in gioco quando macina entrando
-            self.listeners += [(i, n, h) for n, h in enumerate(c["hits"]) if ":" in h["on"]]
+            self.listeners += [(i, n, h) for n, h in enumerate(c["hits"]) if ":" in h["on"] or h["on"] == "landfall"]
         tags = list(c["tags"].items())
         ok = {t for t, (alts, when, _) in tags if when != "next_turn" and self.holds(i, alts)}
         for t, (alts, when, opp) in tags:
@@ -522,6 +546,7 @@ class Game:
         self.board.pop(i, None)
         self.influence.pop(i, None)
         self.listeners = [x for x in self.listeners if x[0] != i]
+        self.age.pop(i, None)
         if i >= self.size:  # il comandante torna nella zona di comando
             self.where[i] = "command"
             self.zones["play"].subtract(self.cards[i]["groups"])
@@ -532,6 +557,8 @@ class Game:
         if i in self.givers:
             self.givers.remove(i)
             self.per_turn -= self.cards[i]["cards_turn"]
+        if "creature" in self.cards[i]["groups"]:
+            self.trigger("dies:creature")
         if self.cards[i]["dork"]:
             for _ in range(round(self.cards[i]["mana"])):
                 for r in (self.new_rocks, self.rocks):
@@ -579,6 +606,7 @@ class Game:
         self.able.setdefault(i, self.turn)
         self.take(i)
         self.resolve(i)
+        self.trigger("landfall")
         return self.cards[i]
 
 
@@ -592,6 +620,8 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
         available, played, spent = g.lands + g.rocks, False, 0
         g.mana = len(available)
         g.slots = Counter(x for i in g.replayers for x in cards[i]["replay"])
+        available = g.cumulative(available)
+        g.mana = len(available)
         g.mill(g.mill_rate)
         g.draw(1 + g.per_turn)
         g.outlets()

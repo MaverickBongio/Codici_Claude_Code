@@ -39,6 +39,10 @@ hits        danno: lista di {"on": evento, "drain": N, "tokens": forza, "count":
             land = N terre dal cimitero in campo, tappate; exile: G = esilia una carta G dal cimitero (se non
             ce ne sono non succede nulla); sacrifice: true = solo se sacrifica qualcosa di poco valore.
             Le pedine degli hits contano già come creature in gioco: non ripeterle in makes
+            if = condizioni come in needs, controllate a ogni innesco: {"graveyard:creature": 3}
+            on può essere anche landfall (entra una terra: una per turno più quelle riportate dagli hits,
+            non quelle cercate dal ramp) e dies:creature (muore una tua creatura o pedina, solo sacrifici)
+cumulative  vero per il mantenimento cumulativo {1}: si paga due volte, poi la carta va al cimitero
 sacrifice   per chi rianima: creature da sacrificare prima (Victimize = 1), "all" = tutte (Living Death)
 haste       vero se la creatura ha rapidità
 mill_cost   costo di un'abilità che macina 1, usata col mana avanzato, es. "{1}{B}"
@@ -75,7 +79,7 @@ NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn", "reanimate", "bur
            "discard", "loot", "outlet")
 LIMITS = {"reanimate": 99, "bury": 99, "overrun": 20}
 HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate", "kind", "mill", "land", "draw",
-            "sacrifice", "exile"}
+            "sacrifice", "exile", "if"}
 DRAINS = ("tokens", "graveyard", "devotion:black")
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
          "battle", "legendary", "basic"}
@@ -144,8 +148,12 @@ def problems(data):
                 out.append(f"{name}: {k}={v!r}, serve un numero tra 0 e {LIMITS.get(k, 10)}")
         for h in c.get("hits") or []:
             zone, _, what = str(h.get("on")).partition(":")
-            if not (h.get("on") in ("cast", "turn", "upkeep", "attack") or zone in ("fill", "left", "milled") and what in groups):
+            if not (h.get("on") in ("cast", "turn", "upkeep", "attack", "landfall", "dies:creature") or zone in ("fill", "left", "milled") and what in groups):
                 out.append(f"{name}: hits: evento sconosciuto {h.get('on')!r}")
+            for key, n in (h.get("if") or {}).items():
+                z, _, w = key.partition(":")
+                if not (key == "mana" or z in ZONES and w in groups) or not number(n, 1, 100):
+                    out.append(f"{name}: hits: condizione non valida {key!r}")
             if set(h) - HIT_KEYS or not (number(h.get("drain", 0), 0, 40) or h.get("drain") in DRAINS
                                             or str(h.get("drain")).startswith("kind:")):
                 out.append(f"{name}: hits non valido {h}")

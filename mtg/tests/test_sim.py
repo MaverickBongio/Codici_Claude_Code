@@ -19,7 +19,7 @@ def spell(name="x", mv=0, tags_=None, groups=("creature",), **kw):
     return {"name": name, "tags": tags_ or {}, "land": False, "generic": mv, "pips": [], "mv": mv,
             "mana": 0, "cards": 0, "cards_turn": 0, "src": G, "prio": 4, "groups": set(groups) | {"any"},
             "makes": {}, "mill": 0, "mill_turn": 0, "sac": False, "replay": [], "hits": [], "reanimate": 0, "bury": 0,
-            "overrun": 0, "discard": 0, "infect": False, "palantir": False, "fling": False, "grave_power": False, "haste": False, "sacrifice": 0, "mill_cost": None, "dork": False, "locked": False, "double": False,
+            "overrun": 0, "discard": 0, "infect": False, "palantir": False, "fling": False, "grave_power": False, "haste": False, "cumulative": False, "sacrifice": 0, "mill_cost": None, "dork": False, "locked": False, "double": False,
             "x_drain": False, "overrun_attack": False, "loot": 0, "outlet": 0, "power": 0, "threat": 0, "rate": 0.4, "stays": "sorcery" not in groups, "tapped": False, **kw}
 
 
@@ -302,10 +302,11 @@ class Eventi(unittest.TestCase):
 
     def test_sacrificio_obbligatorio(self):
         vict = spell("v", groups=("sorcery",), reanimate=2, sacrifice=1)
-        g = self.partita(vict, self.big(), spell("agnello", mv=1, power=1, threat=1))
+        g = self.partita(vict, self.big(), spell("agnello", mv=1, power=1, threat=1), self.big())
         self.metti(g, 1, "graveyard")
-        self.assertFalse(g.ready(0))
         self.metti(g, 2, "play")
+        self.assertFalse(g.ready(0))  # un solo bersaglio
+        self.metti(g, 3, "graveyard")
         self.assertTrue(g.ready(0))
         self.metti(g, 0, "play")
         self.assertEqual((g.where[1], g.where[2]), ("play", "graveyard"))
@@ -374,6 +375,34 @@ class Eventi(unittest.TestCase):
         hand = len(g.hand)
         g.combat()
         self.assertEqual((g.damage, len(g.tokens), len(g.hand)), (3, 0, hand + 1))
+
+    def test_condizione_sull_innesco(self):
+        g = self.partita(spell("p", hits=[{"on": "upkeep", "reanimate": 1, "if": {"graveyard:creature": 2}}]),
+                         self.big(), self.big())
+        self.metti(g, 0, "play")
+        for i, want in ((1, "graveyard"), (2, "play")):
+            self.metti(g, i, "graveyard")
+            g.upkeep()
+            self.assertEqual("play" if "play" in (g.where[1], g.where[2]) else "graveyard", want)
+
+    def test_morti_e_terre(self):
+        g = self.partita(spell("m", mv=9, hits=[{"on": "dies:creature", "drain": 1}]), spell("c", power=1, threat=1),
+                         spell("f", hits=[{"on": "landfall", "tokens": 2, "if": {"play:land": 1}}]))
+        for i in (0, 1, 2):
+            self.metti(g, i, "play")
+        g.leave(1)
+        g.tokens.append((2, 1))
+        g.sacrifice("token")
+        self.assertEqual(g.damage, 6)
+        g.hand = [i for i in g.lib if g.cards[i]["land"]][:1]
+        g.play_land(0)
+        self.assertEqual(len(g.tokens), 1)
+
+    def test_mantenimento_cumulativo(self):
+        g = self.partita(spell("r", cumulative=True, cards_turn=1, tags_={"draw": tag()}))
+        self.metti(g, 0, "play")
+        left = [len(g.cumulative([G] * 5)) for _ in range(3)]
+        self.assertEqual((left, g.where[0], g.per_turn), ([4, 3, 5], "graveyard", 0))
 
     def test_macina_a_pagamento(self):
         def macinate(cost):

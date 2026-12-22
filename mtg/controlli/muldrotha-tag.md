@@ -94,3 +94,131 @@ Gray Merchant of Asphodel, Life // Death, Buried Alive
 - Anche lo scarto non emette `fill`.
 - Ogni carta rianimata emette un `left` separato: con Living Death, Teval e Blastoneuron si attivano una volta per creatura invece che una volta sola ("one or more"). CAMBIA.
 - La docstring di sim.py dichiara non modellati i sacrifici diversi da `sac`. Questo riguarda Victimize, Living Death e Braids, elencati sopra perché il loro `why` non lo dice.
+
+---
+
+# Secondo giro, parte A
+
+**Controllo tag su `/home/user/Codici_Claude_Code/mtg/tag/muldrotha.json`, 30 carte.** Testo letto con `scryfall.py card`, confrontato con il tag e, dove serviva, con `mtg/sim.py`. Nessun file modificato. Non ho lanciato simulazioni, quindi le gravità sono una valutazione dal codice e non sono misurate.
+
+**Carte corrette**
+Muldrotha, the Gravetide; Animate Dead; Arcane Signet; Birds of Paradise; Dimir Signet; Eternal Witness; Farseek; Glen Elendra Archmage; Golgari Signet; Haywire Mite; Lotus Cobra; Mesmeric Orb; Necromancy; Nyx Weaver; Plaguecrafter; Ripples of Undeath; Sakura-Tribe Elder; Satyr Wayfinder; Seal of Primordium; Simic Signet; Skull Prophet.
+
+Note su queste, non errori del tagger:
+- Eternal Witness e Nyx Weaver: il ritorno della carta in mano conta come tag `recursion`, ma nessuna carta torna davvero in mano nella simulazione.
+- Animate Dead: il -1/-0 manca (trascurabile).
+
+**Errori**
+
+1. **Grave Researcher // Reanimate**, cambia i risultati.
+   - Testo: "if there are three or more creature cards in your graveyard, this creature becomes prepared" e il retro "Put target creature card from a graveyard onto the battlefield".
+   - Tag: `recursion` ed `engine` con `graveyard:creature 3` e `mill_turn 0.7`, ma nessun `reanimate`. I compiti vengono contati e nessuna creatura torna in campo.
+   - Giusto: rianima 1 al mantenimento quando la condizione è vera (costo {B}).
+   - Limite del formato: `hits {"on":"upkeep","reanimate":1}` esiste ma non accetta la condizione "3 creature". Senza condizione sovrastimerebbe. Se resta così, il `why` deve dirlo.
+
+2. **Black Market Connections**, cambia i risultati (moderato).
+   - Testo: "Hire a Mercenary — Create a 3/2 colorless Shapeshifter creature token with changeling. You lose 3 life."
+   - Tag: solo Tesoro e carta; la pedina manca e il `why` non lo dichiara.
+   - Giusto: fino a una pedina di forza 3 per turno (`hits` `on: upkeep` o `turn`, `tokens: 3`), dal turno dopo il lancio. Il modo è facoltativo, quindi ometterlo è accettabile solo se dichiarato.
+
+3. **Oko, Thief of Crowns**, cambia i risultati (moderato).
+   - Testo: "+2: Create a Food token" e "+1: Target artifact or creature loses all abilities and becomes a green Elk creature... 3/3". Si usa una sola abilità a turno.
+   - Tag: `removal` più `hits` `on: turn`, `tokens: 1.5` (count 1).
+   - Giusto: al massimo una creatura 3/3 ogni due turni (Cibo, poi Alce), mai nel turno d'ingresso, e solo se il +1 non va in rimozione.
+   - Effetto: il tag crea una creatura al turno, anche nel turno del lancio. Raddoppia il numero di creature, che pesa sulle carte che le contano (Craterhoof, per esempio). Il valore 1.5 non è spiegato nel `why`.
+
+4. **Field of the Dead**, cambia i risultati (moderato, solo a partita avanzata).
+   - Testo: "create a 2/2 black Zombie creature token".
+   - Tag: solo `finisher`; nessuna pedina in `makes` o `hits`, e il `why` non dichiara l'assenza.
+   - Limite del formato: non c'è un evento landfall e gli `hits` non hanno condizioni.
+   - Soglia: il tag chiede `play:land 7` (altre carte, quindi 8 terre in tutto), mentre il testo ne chiede 7 con nomi diversi, Field compreso. Lo scarto è dichiarato come approssimazione, con 6 Forest, 5 Swamp e 4 Island in lista: trascurabile.
+
+5. **Icetill Explorer**, trascurabile (tocca solo la percentuale di `selfmill`).
+   - Testo: "You may play lands from your graveyard."
+   - Tag: seconda alternativa di `selfmill` = `graveyard:land 1` **e** `play:gylands 1`.
+   - Giusto: basta `graveyard:land 1`. `play:` conta solo le altre carte, quindi oggi Icetill non soddisfa la condizione da solo, pur essendo lui stesso ciò che permette di giocare la terra.
+
+6. **The Meathook Massacre**, trascurabile o moderato (limite del formato).
+   - Testo: "Whenever a creature you control dies, each opponent loses 1 life."
+   - Tag: `payoff` contato, ma nessun drain; il `why` lo nomina, però non dice che non è simulato.
+   - Non esiste un evento "muore" negli `hits`. `fill:creature` sarebbe sbagliato perché include le carte macinate.
+
+7. **Perpetual Timepiece**, trascurabile.
+   - Testo: "{T}: Mill two cards." È un artefatto non creatura, quindi si tappa anche nel turno d'ingresso.
+   - Tag: solo `mill_turn 2`, che parte dal turno dopo.
+   - Giusto: anche `mill: 2`.
+
+8. **Springbloom Druid**, trascurabile (limite del formato).
+   - Testo: "you may sacrifice a land".
+   - Tag: la terra sacrificata non finisce mai nel cimitero, dove Muldrotha potrebbe rigiocarla. Il netto di +1 mana è giusto.
+
+9. **Hedge Maze**, trascurabile.
+   - Testo: "surveil 1... You may put it into your graveyard."
+   - Tag: `mill 1`, cioè la carta va sempre nel cimitero.
+   - È ottimistico, ma `mill` viene troncato a intero (`int()` in `sim.py`), quindi 0.5 diventerebbe 0. Lascerei così.
+
+---
+
+# Secondo giro, parte B
+
+CONTROLLO TAG `/home/user/Codici_Claude_Code/mtg/tag/muldrotha.json` (29 carte; testo letto con `scryfall.py card`; non ho modificato nulla). Ho controllato i comportamenti anche su `mtg/sim.py`.
+
+**Corrette**
+Toxic Deluge, Sol Ring, Talisman of Dominance, Talisman of Resilience, Millikin, Sylvan Caryatid, Nature's Lore, Three Visits, Stitcher's Supplier (la parte "or dies" manca, ma è dichiarata), Executioner's Capsule, Reanimate, Swan Song, An Offer You Can't Refuse, Cyclonic Rift, Overwhelming Stampede, The One Ring (`cards_turn` 2 è prudente).
+
+**Errori che cambiano i risultati**
+
+1. **Finale of Devastation**
+   - Testo: "If X is 10 or more, creatures you control get +X/+X and gain haste".
+   - Tag: `cost "{8}{G}{G}"` (10 mana, X=8), `overrun "creatures"`.
+   - Giusto: `cost "{10}{G}{G}"` (12 mana) e `overrun 10` (X, non il numero di creature).
+   - La rapidità data a tutte le creature non è esprimibile: `haste` vale solo per la carta stessa. Il testo non dà travolgere, mentre il simulatore tratta ogni overrun come evasivo (limite del simulatore).
+   - La ricerca della creatura non è modellata, ed è dichiarato solo in parte nel `why`.
+
+2. **Earthshaker Giant**
+   - Testo: "When this creature enters, other creatures you control get +3/+3".
+   - Tag: `finisher` senza `when` (quindi `any`).
+   - Giusto: `when: "cast"`. Ora, se entra con meno di 4 creature, il compito resta in attesa e si conta più tardi, quando l'ETB è già passato.
+
+3. **Mystic Remora**
+   - Testo: "Cumulative upkeep {1}... sacrifice it unless you pay".
+   - Tag: `cards_turn 0.8` senza limite di durata.
+   - Il simulatore non fa pagare l'upkeep e non la sacrifica mai, quindi pesca fino a fine partita e la pescata è molto sovrastimata.
+   - Proposta (stima, il numero 2 è mio): `cards: 2`, `cards_turn: 0`, `sac: true`, così finisce nel cimitero ed è rigiocabile con Muldrotha.
+
+4. **Kishla Skimmer**
+   - Testo: "Whenever a card leaves your graveyard during your turn, draw a card... only once each turn".
+   - Tag: `cards_turn 0.8`. Dopo una sola uscita dal cimitero pesca per sempre.
+   - Giusto, ed esprimibile: `hits: [{"on": "left:any", "draw": 1, "limit": 1}]` con `cards_turn 0`, mantenendo i tag.
+
+5. **Lord of Extinction**
+   - Testo: solo forza e costituzione uguali alle carte nei cimiteri, senza rapidità né travolgere.
+   - Tag: `finisher` contato subito (`when any`).
+   - Giusto: `when: "next_turn"`, come Avacyn e Ibex. L'eccezione è Jarad in campo, che può sacrificarlo subito.
+
+6. **Pathbreaker Ibex**
+   - Testo: "Whenever this creature attacks, creatures you control... get +X/+X".
+   - Tag: `finisher` senza alcuna condizione né `opp`. Si conta anche con l'Ibex da sola in campo.
+   - Stampede e Giant richiedono `play:creature 4`; per coerenza qui servirebbe `play:creature 3` (le altre). La soglia è una convenzione, non sta nel testo.
+   - È in sideboard, quindi pesa solo nei confronti.
+
+7. **Morbid Opportunist** (stima ottimistica, non un errore di lettura)
+   - Testo: "Whenever one or more other creatures die, draw a card".
+   - Tag: `cards_turn 0.8`, `opp 80`, nessuna condizione. Pesca anche senza alcuna fonte di morti.
+   - Il formato non ha un evento "muore", quindi non è esprimibile esattamente. Un confronto simulato con Palantír favorisce probabilmente Morbid oltre il reale.
+
+**Errori trascurabili**
+
+| Carta | Testo | Tag | Giusto |
+|---|---|---|---|
+| Undercity Sewers, Underground Mortuary | "You may put it into your graveyard" | `mill 1`, sempre nel cimitero e contata come macinata | leggermente sotto 1 |
+| Pernicious Deed | "{X}, Sacrifice this enchantment" (nessun tap né attesa) | `when next_turn` | attivabile subito se c'è il mana |
+| Wayfarer's Bauble | "{2}, {T}, Sacrifice" (è un artefatto, niente attesa) | `next_turn` | attivabile lo stesso turno con 3 mana |
+| Avacyn, Angel of Horror | "another nontoken creature you control dies" | `protection` con `play:creature 1` | la condizione conta anche le pedine; Avacyn protegge già se stessa |
+| Hedron Crab | "target player mills three" per ogni terra | `mill_turn 2` | stima ragionevole, ma il `why` non la dichiara prudente; `mill_turn` si applica anche se `needs` è falso |
+
+**Limite del simulatore, non del tag**
+Il mana di attivazione di Bauble, Capsule e Deed non viene mai speso: `needs mana` controlla solo il totale disponibile.
+
+**Nota sulla lista**
+Lord of Extinction, Overwhelming Stampede, Earthshaker Giant, Finale of Devastation, Kishla Skimmer e Morbid Opportunist non sono in `mtg/liste/muldrotha-finale.txt`, quindi i loro errori pesano solo se vengono provate come candidate. Pathbreaker Ibex è in sideboard.
