@@ -19,7 +19,7 @@ def spell(name="x", mv=0, tags_=None, groups=("creature",), **kw):
     return {"name": name, "tags": tags_ or {}, "land": False, "generic": mv, "pips": [], "mv": mv,
             "mana": 0, "cards": 0, "cards_turn": 0, "src": G, "prio": 4, "groups": set(groups) | {"any"},
             "makes": {}, "mill": 0, "mill_turn": 0, "sac": False, "replay": [], "hits": [], "reanimate": 0, "bury": 0,
-            "overrun": 0, "power": 0, "threat": 0, "rate": 0.4, "stays": "sorcery" not in groups, "tapped": False, **kw}
+            "overrun": 0, "discard": 0, "loot": 0, "outlet": 0, "power": 0, "threat": 0, "rate": 0.4, "stays": "sorcery" not in groups, "tapped": False, **kw}
 
 
 def land(src=G, tapped=False):
@@ -183,6 +183,23 @@ class Danno(unittest.TestCase):
         resto = [big] * 5 + [land()] * 44
         self.assertGreater(self.danni([r] * 25 + [b] * 25 + resto)[2], self.danni([r] * 50 + resto)[2] + 1)
         self.assertEqual(self.danni([r] * 50 + resto)[2], 0)
+
+
+    def test_scarto_abilita_la_rianimazione(self):
+        big = spell("big", mv=9, power=10, threat=10)
+        r = spell("r", mv=1, groups=("sorcery",), reanimate=1, prio=2)
+        resto = [big] * 15 + [r] * 20 + [land()] * 39
+        nulla = self.danni([spell("n", mv=1)] * 25 + resto)[2]
+        self.assertEqual(nulla, 0)
+        for extra in ({"outlet": 9}, {"discard": 2}, {"loot": 1}):
+            d = self.danni([spell("o", mv=1, prio=1, **extra)] * 25 + resto, 4)
+            self.assertGreater(d[3], 1, extra)
+
+    def test_lo_scarto_libero_tiene_le_carte_lanciabili(self):
+        res = sim.play([spell("o", mv=1, prio=1, outlet=9)] * 40 + [land()] * 59, [], {"a": 1}, 50, 3,
+                       mulligan=False)
+        base = sim.play([spell("o", mv=1, prio=1)] * 40 + [land()] * 59, [], {"a": 1}, 50, 3, mulligan=False)
+        self.assertEqual([g["stuck"] for g in res], [g["stuck"] for g in base])
 
 
 class Tag(unittest.TestCase):

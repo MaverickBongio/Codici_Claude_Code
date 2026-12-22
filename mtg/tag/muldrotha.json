@@ -2,7 +2,8 @@
  "plan_tags": {
   "selfmill": "mette carte del proprio mazzo/mano nel proprio cimitero",
   "payoff": "trasforma entrata/uscita di carte dal cimitero in pedine, drain o vantaggio",
-  "engine": "rigioca ripetutamente dal cimitero o rianima"
+  "engine": "rigioca ripetutamente dal cimitero o rianima",
+  "discard": "Scarta volontariamente una minaccia per poi rianimarla."
  },
  "groups": {
   "gylands": "!\"Muldrotha, the Gravetide\" or !\"Ramunap Excavator\" or !\"Icetill Explorer\" or !\"Mole Man, Moloid Master\" or !\"Glacierwood Siege\"",
@@ -1124,10 +1125,11 @@
   "Swan Song": {
    "tags": {
     "counterspell": {
-     "opp": 70
+     "when": "any",
+     "opp": 80
     }
    },
-   "why": "Counter di incantesimo, istantaneo o stregoneria."
+   "why": "Neutralizza incantesimo, istantaneo o stregoneria per {U}."
   },
   "Swiftfoot Boots": {
    "tags": {
@@ -2001,6 +2003,159 @@
     }
    ],
    "why": "Sacrifica una creatura: ogni avversario perde vita pari alla forza. Stima prudente 2 a turno."
+  },
+  "Psychic Frog": {
+   "tags": {
+    "discard": {
+     "needs": {
+      "hand:creature": 1
+     }
+    },
+    "draw": {
+     "when": "next_turn",
+     "opp": 60
+    }
+   },
+   "outlet": 9,
+   "cards_turn": 0.4,
+   "why": "Scarta gratis quante carte vuoi; pesca se colpisce."
+  },
+  "Putrid Imp": {
+   "tags": {
+    "discard": {
+     "needs": {
+      "hand:creature": 1
+     }
+    }
+   },
+   "outlet": 9,
+   "why": "Scarta gratis quante carte vuoi, dal turno 1."
+  },
+  "Oblivion Crown": {
+   "tags": {
+    "discard": {
+     "needs": {
+      "hand:creature": 1,
+      "play:creature": 1
+     }
+    }
+   },
+   "outlet": 9,
+   "why": "Lampo, aura: scarto gratis; serve una creatura."
+  },
+  "Merfolk Looter": {
+   "tags": {
+    "discard": {
+     "needs": {
+      "hand:creature": 1
+     }
+    },
+    "draw": {
+     "when": "next_turn"
+    }
+   },
+   "loot": 1,
+   "cards_turn": 1,
+   "why": "Pesca e scarta ogni turno dal successivo."
+  },
+  "Likeness Looter": {
+   "tags": {
+    "discard": {
+     "needs": {
+      "hand:creature": 1
+     }
+    },
+    "draw": {
+     "when": "next_turn"
+    }
+   },
+   "loot": 1,
+   "cards_turn": 1,
+   "why": "Volante, pesca e scarta ogni turno dal successivo."
+  },
+  "Smuggler's Copter": {
+   "tags": {
+    "discard": {
+     "needs": {
+      "hand:creature": 1,
+      "play:creature": 1
+     },
+     "when": "next_turn"
+    },
+    "draw": {
+     "needs": {
+      "play:creature": 1
+     },
+     "when": "next_turn"
+    }
+   },
+   "loot": 1,
+   "cards_turn": 0.8,
+   "why": "Attaccando pesca e scarta; serve una creatura per equipaggiarlo."
+  },
+  "Careful Study": {
+   "tags": {
+    "discard": {
+     "needs": {
+      "hand:creature": 1
+     }
+    },
+    "draw": {}
+   },
+   "cards": 2,
+   "discard": 2,
+   "why": "Pesca due, scarta due."
+  },
+  "Frantic Search": {
+   "tags": {
+    "discard": {
+     "needs": {
+      "hand:creature": 1
+     }
+    },
+    "draw": {}
+   },
+   "cards": 2,
+   "discard": 2,
+   "why": "Pesca due, scarta due, stappa tre terre (non simulato)."
+  },
+  "An Offer You Can't Refuse": {
+   "tags": {
+    "counterspell": {
+     "when": "any",
+     "opp": 90
+    }
+   },
+   "why": "Neutralizza una magia non creatura per {U}."
+  },
+  "Arcane Denial": {
+   "tags": {
+    "counterspell": {
+     "when": "any",
+     "opp": 95
+    }
+   },
+   "why": "Neutralizza qualsiasi magia, regala carte."
+  },
+  "Counterspell": {
+   "tags": {
+    "counterspell": {
+     "when": "any",
+     "opp": 95
+    }
+   },
+   "why": "Neutralizza qualsiasi magia; {U}{U}."
+  },
+  "Drown in the Loch": {
+   "tags": {
+    "counterspell": {
+     "opp": 55
+    },
+    "removal": {
+     "opp": 65
+    }
+   },
+   "why": "Neutralizza o distrugge, limitato dal cimitero avversario."
   }
  }
 }

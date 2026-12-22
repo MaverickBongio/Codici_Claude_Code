@@ -34,6 +34,9 @@ hits        danno: lista di {"on": evento, "drain": N, "tokens": forza, "count":
             per carta e non per gruppo di carte; limit = massimo per turno. drain può essere "tokens"
             (numero di creature in gioco) o "graveyard" (creature nel cimitero)
             reanimate in un hit = rianima N creature a ogni evento
+discard     carte da scartare quando si risolve (Careful Study = 2)
+loot        carte da scartare a ogni tuo turno, dal successivo (Merfolk Looter = 1, con cards_turn 1)
+outlet      minacce che può scartare gratis in ogni turno, anche subito (Putrid Imp = 9)
 overrun     forza extra a ogni creatura nel turno in cui entra ("creatures" = quante ne hai)
 power       forza, solo se diversa da quella stampata (es. carte con *)
 replay      gruppi da cui, a ogni turno, permette di giocare UNA carta permanente dal cimitero
@@ -49,7 +52,8 @@ from decklist import load, norm
 
 CORE = {"ramp", "draw", "tutor", "removal", "sweeper", "counterspell", "protection", "recursion",
         "finisher"}
-NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn", "reanimate", "bury", "overrun")
+NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn", "reanimate", "bury", "overrun",
+           "discard", "loot", "outlet")
 LIMITS = {"reanimate": 99, "bury": 99, "overrun": 20}
 HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate"}
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",

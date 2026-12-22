@@ -1,59 +1,63 @@
-# Critica: muldrotha-finale (Muldrotha, the Gravetide, bracket 3)
+# Critica: Muldrotha, the Gravetide (bracket 3)
 
-**Verdetto:** il mazzo costruisce bene e regge le distruzioni di massa, ma perde contro l'esilio del cimitero e contro chi vince sulla pila; il drenaggio promesso logora più di quanto chiuda, e le chiusure vere sono poche.
+**Verdetto.** Mazzo pericoloso e interattivo, nessun difetto bloccante. Perde quando gli tolgo il cimitero in modo permanente o quando rispondo a Muldrotha appena entra: i drain "da 1" logorano ma non chiudono, e la chiusura vera sta in poche carte grosse.
 
-L'incarico non conteneva risultati né percentuali. Turni e conti sono stime mie, non simulazioni.
+I turni indicati sono stime di gioco, non misure. Nell'incarico non c'erano risultati o giustificazioni da ignorare.
 
-## 1. Cosa temo?
-1. **Avacyn, Angel of Horror**, turno 4 (3 con mano ottima). Buried Alive la mette nel cimitero, poi Reanimate, Animate Dead o Necromancy la rianimano. Ogni mia distruzione diventa inutile, perché le creature non pedina tornano alla fine del turno. Con Spore Frog annulla il combattimento a ogni turno; con Plaguecrafter ogni giocatore sacrifica a ogni sottofase finale.
-2. **Muldrotha**, turno 4-5. Se resta un giro, rilancia ogni turno Animate Dead o Pernicious Deed, Executioner's Capsule, una creatura e Oko.
-3. **Syr Konrad, the Grim**, turno 4-5, soprattutto con **Mesmeric Orb**: conta anche le creature macinate dagli avversari, una per una.
+## 1. Cosa temo
+1. **Buried Alive + una rianimazione** (Reanimate, Animate Dead, Dance of the Dead, Necromancy), turni 3-4: Archon of Cruelty o Avacyn sul tavolo. È la partenza più pericolosa.
+2. **Muldrotha**, turno 4-5 con buon ramp. Fa paura dal turno successivo, quando ricompra ogni turno Pernicious Deed, Executioner's Capsule, Seal of Primordium o Haywire Mite.
+3. **Oko**, turno 2-3: non dipende dal cimitero e va affrontato subito.
 
-Trovarne tre è stato facile: la qualità delle carte non è il problema.
+Poco sotto: The One Ring e Living Death. Trovarne tre è facile, quindi la minaccia c'è.
 
-## 2. Come vince?
-**Costruiscono, non chiudono:** Teval, Tormod, Sidisi, Insidious Roots, Kheru Goldkeeper, Field of the Dead. Undead Hand Ninja e Blastoneuron tolgono 1 vita per *evento* ("one or more"), non per carta: da soli servirebbero circa 40 eventi.
+## 2. Come vince
+**Costruiscono:** Sidisi, Teval, Tormod (Zombie); Syr Konrad, Dreadhound, Undead Hand Ninja, Blastoneuron, The Meathook Massacre (drain).
 
 **Chiudono:**
-- **Avacyn + Jarad.** Con {1}{B}{G} Jarad sacrifica Avacyn (forza 8): 8 danni a ogni avversario, e lei torna alla sottofase finale. Con 3 mana in ogni turno del giro sono circa 32 a testa, quindi due giri. È la linea migliore: Buried Alive trova entrambi. Partita realistica: turno 7-8.
-- **Craterhoof Behemoth.** Per 120 danni servono circa 10 creature già pronte ad attaccare, senza contare i bloccanti. I generatori fanno di solito una pedina per evento: più turni indisturbati.
-- **Syr Konrad** con Mesmeric Orb o Living Death. Con Living Death può togliere molte vite in un colpo, se cimitero e tavolo sono pieni; con Orb servono alcuni giri.
-- **Archon of Cruelty** colpisce un avversario alla volta: vantaggio, non chiusura.
+- **Craterhoof Behemoth**, lanciato o rianimato. Con altre 6 creature da 2 di forza pronte ad attaccare sono circa 66 danni non bloccati: un avversario intatto, forse due indeboliti. Per 120 danni ne servono circa 9 pronte.
+- **Living Death con Syr Konrad in campo**: conta le creature che lasciano il tuo cimitero e tutte le altre che muoiono. Con 10 e 10 sono 20 danni a testa: chiude solo dopo un logoramento.
+- **Avacyn + Jarad + Archon of Cruelty**: 3 mana, sacrifichi Archon, 6 a testa; Archon torna alla end step successiva e rientra con il suo innesco. Chiude in circa due giri solo con 12 mana a giro (un'attivazione per turno di ciascuno), e chiede tre pezzi.
 
-La vittoria esiste, ma passa da Jarad, Craterhoof o Konrad. I tutor che li trovano sono solo Buried Alive e Grim Tutor.
+La sequenza esiste, ma richiede un campo già costruito per qualche turno o avversari già feriti.
 
-## 3. Cosa ignoro?
-Signet e Talisman, Perpetual Timepiece, Millikin, Skull Prophet, Satyr Wayfinder, Undead Hand Ninja, Insidious Roots all'inizio. Risparmio le risposte per Avacyn, Muldrotha, Konrad e Jarad.
+## 3. Cosa ignoro
+- **Careful Study, Millikin, Skull Prophet**: preparano, non minacciano.
+- **Undead Hand Ninja e Blastoneuron** senza Muldrotha attiva: un punto per volta.
+- **Tormod** a cimitero fermo: un 4 mana che non fa nulla da solo.
 
-## 4. Come lo fermo?
-**La risposta peggiore per lui:** Rest in Peace o Dauthi Voidwalker nei primi 3 turni. Spengono insieme self-mill, rianimazione, Muldrotha e quasi tutti i drenaggi.
+## 4. Come lo fermo
+**Risposta più dannosa:** odio permanente al cimitero. Rest in Peace è il peggiore, soprattutto dopo che ha macinato; Dauthi Voidwalker ferma solo le carte che arrivano dopo.
 
-| Caso | Che cosa risponde |
+| Caso | Risposte nella lista |
 |---|---|
-| Rimuovo Muldrotha due volte | Il terzo lancio costa 10. Contro la distruzione: Avacyn, oppure lasciarla nel cimitero e usare Reanimate, Animate Dead, Dance of the Dead, Necromancy, Victimize. Contro Swords to Plowshares: **nessuna** protezione. Glen Elendra Archmage può neutralizzare la magia se è già in gioco. |
-| Esilio il cimitero | Contro Bojuka Bog: solo Perpetual Timepiece, che salva alcune carte rimescolandole. Contro Rest in Peace: Haywire Mite, Seal of Primordium, Pernicious Deed, Cyclonic Rift, ma devono essere in mano o in gioco. Farewell: solo Glen Elendra. Restano Oko, The One Ring, Black Market Connections e le creature lanciate a costo pieno. |
-| Distruggo tutte le creature | Risponde bene: Avacyn, Living Death, Muldrotha, le rianimazioni, Sheoldred. Le pedine però sono perse. |
+| Comandante rimosso due volte (terzo lancio a 10 mana) | Prevenire: Swan Song, An Offer You Can't Refuse, Glen Elendra Archmage (solo magie, non abilità). Giocare senza: Teval, Sidisi, Oko, The One Ring, Sheoldred, rianimazioni. Regge. |
+| Cimitero esiliato una volta (Bojuka Bog) | In risposta: Perpetual Timepiece (2 mana, rimescola le carte scelte), Necromancy (a velocità istantaneo, ma la creatura resta solo fino al cleanup), Nyx Weaver (salva una carta). Contro la terra i counter non servono. |
+| Rest in Peace già in campo | Haywire Mite, Seal of Primordium, Pernicious Deed con X=2 (distrugge anche i propri Signet), Cyclonic Rift (solo tempo). Ciò che era nel cimitero è perso. |
+| Dauthi Voidwalker già in campo | Toxic Deluge, The Meathook Massacre, Pernicious Deed, Oko, Plaguecrafter se è l'unica creatura, Cyclonic Rift. Executioner's Capsule no: è nero. |
+| Tutte le creature distrutte | Muldrotha (rilanciata), Living Death, Reanimate, Animate Dead, Necromancy, Dance of the Dead. Spesso il mazzo ne esce avvantaggiato. Se invece vengono esiliate (Farewell) non recupera nulla. |
 
 ## 5. Contro chi è più veloce
-- **Contro le creature** regge: Executioner's Capsule e Spore Frog (turno 1-2), Oko, Plaguecrafter e Toxic Deluge (2-3), Pernicious Deed e The Meathook Massacre (4-5).
-- **Contro una combo o una magia decisiva** quasi nulla: l'unico counter è Glen Elendra Archmage, 4 mana più {U}, e non ferma le creature. A velocità istantanea, dalla mano, ci sono solo Cyclonic Rift e Necromancy (che può togliere il bersaglio da un cimitero).
+Buone risposte nei primi 4-5 turni: Swan Song, An Offer You Can't Refuse, Executioner's Capsule, Cyclonic Rift (singolo), Seal of Primordium, Haywire Mite, Oko, Toxic Deluge, Pernicious Deed, Plaguecrafter, The Meathook Massacre. Spore Frog compra un combattimento.
+
+Buco: nessuna carta neutralizza una **magia creatura** e quasi tutto il resto va usato nel proprio turno o preparato prima. Contro una creatura che vince o genera valore entrando, restano solo risposte tardive.
 
 ## 6. Mantiene la promessa?
-- **Rampa:** in buona parte. Conto 18 carte dedicate; si arriva a 20 e oltre solo includendo Uro, Icetill Explorer, Black Market Connections o Kheru Goldkeeper. Solo Sol Ring e Birds of Paradise danno mana extra già al turno 2.
-- **Self-mill e riuso:** sì.
-- **Pedine:** sì. **Drenaggio:** presente, ma lento senza Konrad, Dreadhound o Jarad.
-- **Nessuna combo infinita:** non ne ho trovate.
-- **Bracket 3:** rispettato, al limite di 3 Game Changer (Cyclonic Rift, Field of the Dead, The One Ring). Avacyn con Plaguecrafter o Spore Frog non è infinita, ma al tavolo si sente come un blocco: meglio dirlo prima.
+- **Ramp:** sì. Circa 18 acceleratori veri, 20 con Icetill Explorer e Black Market Connections. Però di turno 1 accelerano subito solo Sol Ring e Birds of Paradise; Wayfarer's Bauble costa altri 2 mana.
+- **Self-mill e riuso:** sì, è la parte migliore.
+- **Token e drain:** presenti, ma sono supporto più che piano di vittoria.
+- **Pericoloso presto:** sì con Buried Alive, Oko o Muldrotha di turno 4; meno con mani di solo ramp e macina.
+- **Bracket 3:** 3 Game Changer (Cyclonic Rift, Field of the Dead, The One Ring), al limite consentito. Non ho visto combo infinite né distruzione di massa delle terre, ma non ho fatto una ricerca esaustiva.
 
 ## Obiezioni
 
-| # | Gravità | Carte | Scenario | Sicurezza |
-|---|---|---|---|---|
-| 1 | **Seria** | Muldrotha, 7 magie di rianimazione, Teval, Tormod, Kheru, Roots, Ninja, Blastoneuron | Rest in Peace o Voidwalker entro il turno 3: motore e drenaggi si spengono insieme. Le risposte macinate vengono esiliate, quindi contano solo quelle pescate. Manca un piano indipendente dal cimitero. | Alta. Cambierei idea se in partite di prova vincesse spesso con Rest in Peace in gioco. |
-| 2 | **Seria** | Glen Elendra Archmage, Cyclonic Rift | Al turno 5-7 un avversario lancia la magia che vince, o Farewell. Senza Archmage già in gioco con {U}, non c'è risposta sulla pila. Manca interazione istantanea a basso costo. | Alta sul testo, media sulla frequenza: dipende dal tavolo. |
-| 3 | **Seria** | Jarad, Craterhoof, Konrad; Undead Hand Ninja, Blastoneuron | Turno 7-9: tavolo pieno, drenaggi da 1 e nessuna chiusura trovata. Il tavolo ha il tempo di pescare la risposta. Esiliare Jarad o Avacyn rompe la linea migliore. | Media. Cambierei idea con partite chiuse regolarmente entro il turno 8. |
-| 4 | **Seria** | Avacyn, Archon, Craterhoof, Sheoldred, Massacre Wurm, Dreadhound | Pescate in mano nei primi turni costano 6-8 mana e non c'è modo volontario di scartarle. Rianimarle presto richiede Buried Alive o un mill fortunato. | Alta sull'assenza di scarto, media sul peso: la rampa aiuta a lanciarle. |
-| 5 | **Minore** | Pernicious Deed, Toxic Deluge, The Meathook Massacre, Living Death | Contro aggro al turno 4-5 colpiscono anche Birds, Cobra e le pedine. Deed con X=2 distrugge pure Signet, Talisman e Roots: si salva ma perde la rampa. | Alta sul testo, media sull'impatto. |
-| 6 | **Minore** | Mesmeric Orb, Living Death | Orb riempie anche i cimiteri altrui: contro un altro mazzo da cimitero lo accelera, e Living Death restituisce creature a tutti. In partite lunghe Orb consuma anche il proprio grimorio, e solo Timepiece lo ricarica. | Media. Dipende dagli avversari. |
+| # | Gravità | Carte | Scenario | Sicurezza | Cosa mi farebbe cambiare idea |
+|---|---|---|---|---|---|
+| 1 | Seria | Muldrotha, rianimazioni, Living Death, Victimize, Tormod, Undead Hand Ninja, Blastoneuron | Rest in Peace al turno 3-4: tutte queste carte si spengono insieme. Voidwalker è più lento: blocca le carte nuove, ma quelle già nel cimitero restano usabili. Le risposte esistono, ma se non sono già in mano o in campo la macina non aiuta più a trovarle. | Alta | Partite in cui, con l'odio in campo, vince comunque con Oko, The One Ring o creature lanciate a costo pieno |
+| 2 | Seria | Syr Konrad, Dreadhound, Undead Hand Ninja, Blastoneuron, The Meathook Massacre; Craterhoof, Jarad | Turno 7-8, tavolo sopra le 25 vite: i drain fanno pochi punti a giro e, senza Craterhoof o Living Death, il mazzo controlla ma non finisce. L'unico tutor generico è Grim Tutor; Buried Alive trova solo creature. | Media | Partite chiuse con regolarità entro 2 turni dal motore attivo, senza Craterhoof |
+| 3 | Seria | Muldrotha, Teval, Sidisi | Turno 4-5: spende tutto per Muldrotha, io la rimuovo prima del suo turno successivo. Ha ricavato al massimo una terra dal cimitero e ora costa 8. Proteggerla chiede 1 blu libero e uno dei due counter da 1 mana, oppure Glen Elendra già in campo. Nessuna carta le dà anti-bersaglio o rapidità. | Alta | Vedere che di solito la si lancia con un counter pronto |
+| 4 | Seria | 34 terre + circa 18 acceleratori; pesca ripetuta solo da The One Ring, Black Market Connections e Ripples of Undeath | Mano di terre, Signet e creature da mana: al turno 4 ha 7 mana e solo il comandante da lanciare. Se quello cade (obiezione 3), pesca altro ramp. | Media | Mani di prova che al turno 5 hanno quasi sempre una minaccia oltre a Muldrotha |
+| 5 | Minore | Mesmeric Orb, Hedron Crab, Ripples of Undeath contro Living Death, Victimize, Toxic Deluge, Cyclonic Rift | La macina butta anche istantanei e stregonerie, che Muldrotha non rilancia: li recuperano solo Eternal Witness e Nyx Weaver. Mesmeric Orb riempie anche i cimiteri altrui, quindi Living Death può restituire più a loro che a te. | Alta sul meccanismo, media sul peso | Vedere che le copie macinate raramente erano necessarie |
+| 6 | Minore | Avacyn + Plaguecrafter; Avacyn + Spore Frog | Non sono infinite, ma si ripetono a ogni end step: ogni turno tutti sacrificano o scartano, oppure ogni combattimento è annullato. A un tavolo bracket 3 possono risultare sgradite. | Alta sul meccanismo, media sulla reazione | Un gruppo che accetta i lock morbidi |
 
-Nessuna obiezione bloccante: il mazzo fa ciò che promette, ma con un solo punto di rottura molto esposto.
+**Funzioni che mancano:** protezione del comandante che non dipenda dal mana blu libero; una chiusura ridondante rispetto a Craterhoof; vantaggio carte che funzioni a cimitero spento.

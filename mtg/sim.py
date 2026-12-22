@@ -103,7 +103,8 @@ def build(card, entry, groups, identity, goal, commander=False):
            "mill_turn": entry.get("mill_turn", 0), "sac": entry.get("sac", False),
            "replay": entry.get("replay") or [], "hits": entry.get("hits") or [],
            "reanimate": entry.get("reanimate", 0), "bury": entry.get("bury", 0),
-           "overrun": entry.get("overrun", 0),
+           "overrun": entry.get("overrun", 0), "discard": entry.get("discard", 0),
+           "loot": entry.get("loot", 0), "outlet": entry.get("outlet", 0),
            "power": entry.get("power", power(card)) if "creature" in groups else 0,
            "rate": EVASIVE if re.search(r"\b(flying|can't be blocked|trample|menace)\b",
                                         text.split(" // ")[0].lower()) else ATTACK,
@@ -123,6 +124,8 @@ def build(card, entry, groups, identity, goal, commander=False):
                    3 if set(tags) & set(goal) else 5 if tags and set(tags) <= REACTIVE else 4)
     if out["reanimate"]:  # aspetta un bersaglio che valga la pena
         out["prio"] = 2
+    elif out["discard"] or out["loot"] or out["outlet"]:  # prima si scarta, poi si rianima
+        out["prio"] = 1
     return out
 
 
@@ -237,6 +240,30 @@ class Game:
             if self.where.get(j) == "graveyard":
                 self.resolve(j)
 
+    def discard(self, n, forced=True):
+        """Scarta prima le minacce non ancora lanciabili, poi (se obbligato) terre in più e carte care."""
+        for _ in range(n):
+            big = [i for i in self.hand if "creature" in self.cards[i]["groups"]
+                   and self.cards[i]["threat"] >= 5 and self.cards[i]["mv"] > self.mana + 1]
+            if big:
+                i = max(big, key=lambda i: self.cards[i]["threat"])
+            elif forced and self.hand:
+                lands = [i for i in self.hand if self.cards[i]["land"]]
+                i = lands[0] if len(lands) > 2 or len(lands) == len(self.hand) else max(
+                    (i for i in self.hand if not self.cards[i]["land"]), key=lambda i: self.cards[i]["mv"])
+            else:
+                return
+            self.hand.remove(i)
+            self.move(i, "graveyard")
+
+    def outlets(self):
+        """Scarti d'inizio turno di chi è già in gioco."""
+        for i in [i for i, z in self.where.items() if z == "play"]:
+            c = self.cards[i]
+            if c["loot"] or c["outlet"]:
+                self.discard(c["loot"])
+                self.discard(c["outlet"], forced=False)
+
     def combat(self):
         """Attacco a fine turno: solo chi era già in gioco; i dork (mana) non attaccano."""
         for i, since in list(self.board.items()):
@@ -327,6 +354,8 @@ class Game:
                 self.pending.append((i, t, alts, self.turn + (when == "next_turn")))
         self.zones["play"].update(c["makes"])
         self.mill(c["mill"])
+        self.discard(c["discard"])
+        self.discard(c["outlet"], forced=False)
         self.enter(i)
         if c["replay"] and i not in self.replayers:
             self.replayers.append(i)
@@ -395,6 +424,7 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
         g.slots = Counter(x for i in g.replayers for x in cards[i]["replay"])
         g.mill(g.mill_rate)
         g.draw(1 + g.per_turn)
+        g.outlets()
         g.check_pending()
         while True:
             if not played:

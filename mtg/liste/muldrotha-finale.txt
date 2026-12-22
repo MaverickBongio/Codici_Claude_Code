@@ -24,9 +24,7 @@ Deck
 1 Haywire Mite
 1 Hedge Maze
 1 Icetill Explorer
-1 Insidious Roots
 4 Island
-1 Kheru Goldkeeper
 1 Living Death
 1 Lotus Cobra
 1 Mesmeric Orb
@@ -58,7 +56,6 @@ Deck
 1 Toxic Deluge
 1 Undercity Sewers
 1 Underground Mortuary
-1 Uro, Titan of Nature's Wrath
 1 Watery Grave
 1 Woodland Cemetery
 1 Zagoth Triome
@@ -89,3 +86,6 @@ Deck
 1 Craterhoof Behemoth
 1 Jarad, Golgari Lich Lord
 1 Avacyn, Angel of Horror
+1 Careful Study
+1 An Offer You Can't Refuse
+1 Swan Song
