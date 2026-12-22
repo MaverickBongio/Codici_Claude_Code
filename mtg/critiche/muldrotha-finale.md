@@ -1,63 +1,62 @@
+> Critica cieca della versione con Spore Frog. Dopo questa revisione Morbid Opportunist ha preso il suo posto, in risposta alle obiezioni 4 e 6.
+
 # Critica: Muldrotha, the Gravetide (bracket 3)
 
-**Verdetto:** è un mazzo pericoloso già dal turno 3-4, ma lo è come mazzo reanimator; il piano dichiarato (self-mill, token e drain con Muldrotha) è più lento, e un solo esilio del cimitero ben piazzato toglie quasi tutte le chiusure. Nessuna obiezione bloccante.
-
-Nota sui dati: `analyze` segnala "carta non trovata: Reanimate", ma la carta esiste ed è legale (verificata a parte). La lista ha 100 carte; i conteggi dello strumento escludono Reanimate. I turni indicati sono stime a tavolino, non misure.
+**Verdetto:** parte forte e regge bene le rimozioni di massa, ma perde contro chi esilia il cimitero al momento giusto. Chiude davvero la partita solo con due carte che non sa cercare né proteggere (Living Death e Craterhoof Behemoth). Nessuna obiezione bloccante.
 
 ## 1. Cosa temo
-1. **Buried Alive**, turno 3-4. Mette nel cimitero Archon of Cruelty, Archfiend of Despair e Avacyn; poi basta una fra Reanimate, Animate Dead, Dance of the Dead, Necromancy e Victimize. Con una buona accelerazione l'Archon attacca dal turno 4-5.
-2. **Living Death**, dal turno 5-6. Rade i miei campi e riempie il suo. Con Syr Konrad già in gioco è anche una chiusura.
-3. **Oko, Thief of Crowns**, turno 2-3 con un mana dork o Sol Ring. Neutralizza il mio comandante e non dipende dal cimitero.
+- **Buried Alive + una rianimazione** (Reanimate, Animate Dead, Necromancy, Dance of the Dead, Victimize) su Archon of Cruelty o Sheoldred, Whispering One: turno 3-4. È la vera partenza pericolosa, ma Buried Alive è una sola copia e nulla la cerca.
+- **Muldrotha** con mana avanzato: turno 4-5 grazie al ramp. Temo il turno dopo, quando rilancia più permanenti dal cimitero.
+- **Syr Konrad, the Grim + Living Death**: dal turno 6-7, con il cimitero pieno.
 
-Muldrotha viene dopo: costa 6 e di solito la vedo arrivare. Trovare tre minacce è stato facile: la pericolosità precoce c'è.
+Trovarne tre è facile. Sono minacciose anche Oko, Thief of Crowns (turno 2-3) e The One Ring (turno 3-4).
 
 ## 2. Come vince
-**Sequenza più credibile:** Syr Konrad in gioco, cimitero con 7-8 creature fra cui Archfiend of Despair, poi Living Death. Konrad vede le creature sacrificate da tutti e le carte creatura che lasciano il suo cimitero; con circa 18 eventi sono circa 18 danni a testa, e Archfiend, appena rientrato, li raddoppia nella sottofase finale: circa 36. Con un minimo di danno precedente elimina il tavolo. Richiede però Konrad vivo per un giro, un cimitero intatto e Living Death non neutralizzata.
+**Chiusura A, la migliore.** Konrad in gioco, poi Living Death dalla mano (5 mana) con Gray Merchant of Asphodel e Archfiend of Despair nel cimitero.
+- Konrad infligge 1 danno per ogni creatura che lascia il mio cimitero e per ogni altra creatura che muore.
+- Gray Merchant rientra e drena; a fine turno Archfiend fa perdere a ciascuno altrettanta vita.
+- Esempio: 10 creature nel cimitero + 4 altre morte + devozione 6 = 20, raddoppiati a 40 per avversario. Funziona, ma chiede quattro carte precise e una partita già avanzata. Living Death restituisce anche le creature degli avversari.
 
-**Alternativa:** Craterhoof Behemoth, lanciato o rianimato in fase principale. Con 6 creature che possono attaccare elimina uno o due avversari, raramente tre.
+**Chiusura B.** Craterhoof Behemoth con i token di Sidisi, Teval e Field of the Dead. Per 120 danni totali servono circa 9 altre creature già pronte ad attaccare; con 5-6 elimina di solito un solo giocatore.
 
-- **Chiudono:** Craterhoof, Living Death con Konrad, Archfiend insieme a un'altra fonte di danno, Gray Merchant (di più con Archfiend).
-- **Costruiscono soltanto:** Sidisi, Teval, Blastoneuron, Dreadhound, Black Market Connections, Field of the Dead, The Meathook Massacre.
-- **Logorano:** Archon e Sheoldred, che però puntano un avversario alla volta o tolgono risorse.
+**Il resto costruisce o logora.** Teval, Sidisi, Dreadhound, Blastoneuron, Braids, Jarad, The Meathook Massacre, Archon e Sheoldred fanno pochi punti a turno. Blastoneuron e Teval si innescano una volta per gruppo di carte, non per carta. Senza A o B servono parecchi turni indisturbati.
 
 ## 3. Cosa ignoro
-- Signet, Talisman e Wayfarer's Bauble, soprattutto dal turno 5 in poi.
-- Perpetual Timepiece, Satyr Wayfinder, Careful Study.
-- Blastoneuron: 1 vita quando una o più carte lasciano il cimitero. Senza molti eventi separati è un orologio lentissimo.
-- Mesmeric Orb: spesso riempie anche il mio cimitero, e può farmi comodo.
+Perpetual Timepiece, Millikin, Skull Prophet, Satyr Wayfinder, Hedron Crab, Grave Researcher, Wayfarer's Bauble e tutti i Signet. Lascio risolvere anche Mesmeric Orb: macina pure me e può riempire il mio cimitero.
 
 ## 4. Come lo fermo
-**La risposta che fa più danno:** esiliare il cimitero in risposta alla magia di rianimazione dopo Buried Alive. Perde la magia e tre delle migliori creature.
+**La risposta peggiore per lui:** esiliare il cimitero in risposta a Living Death o a una rianimazione. Un effetto una tantum da terra, tipo Bojuka Bog, non è neutralizzabile dai suoi counter, che colpiscono solo magie.
 
-| Scenario | Cosa può rispondere |
-|---|---|
-| Comandante rimosso due volte | Regge. Swan Song e An Offer You Can't Refuse (dal turno 1), Glen Elendra Archmage fermano le rimozioni non creatura. Se lascia Muldrotha nel cimitero può rianimarla senza tassa con Reanimate, Animate Dead o Necromancy. Senza di lei restano Teval, Icetill Explorer, Sheoldred e il pacchetto reanimator. Se invece torna ogni volta nella zona di comando, il terzo lancio costa 10. |
-| Cimitero esiliato una volta | Prima: Necromancy a velocità istantanea salva una creatura; Perpetual Timepiece rimescola i bersagli. Swan Song, Offer e Glen Elendra fermano solo magie, non una terra come Bojuka Bog. Dopo, per recuperare le carte esiliate: **nessuna**. |
-| Esilio permanente (es. Rest in Peace) | Haywire Mite, Seal of Primordium, Pernicious Deed, Cyclonic Rift, ma vanno pescate: se erano nel cimitero sono perse. |
-| Tutte le creature distrutte | Buona tenuta: Living Death, Reanimate, Animate Dead, Dance of the Dead, Necromancy, rilancio di Muldrotha; i mana rock restano. Victimize invece è bloccata senza una creatura da sacrificare. |
+| Caso | Carte che rispondono | Giudizio |
+|---|---|---|
+| Comandante rimosso due volte | Protezione da rimozioni mirate: An Offer You Can't Refuse, Swan Song (solo istantanei, stregonerie, incantesimi), Glen Elendra Archmage. Se lo lascia nel cimitero: Animate Dead, Necromancy, Dance of the Dead, Reanimate, Victimize, Grave Researcher, Living Death, Sheoldred | Discreto se muore. Se viene esiliato, il terzo lancio costa 10 mana |
+| Cimitero esiliato, effetto una tantum | Perpetual Timepiece in risposta (2 mana, salva le carte rimettendole nel mazzo); Nyx Weaver in risposta (salva una carta) | Debole: ciò che è esiliato non torna |
+| Odio permanente (Rest in Peace, Grafdigger's Cage) | Seal of Primordium, Haywire Mite, Pernicious Deed, Cyclonic Rift; An Offer You Can't Refuse per entrambe, Swan Song solo per Rest in Peace | Buono, se la risposta è in mano: nel cimitero è persa o bloccata |
+| Tutte le creature distrutte | Avacyn, Angel of Horror (solo non token), Muldrotha rilanciata, Living Death, Sheoldred se torna in gioco, rianimazioni, The Meathook Massacre (drena) | Forte. Spariscono però i token e i cinque produttori di mana su creatura |
 
 ## 5. Contro chi è più veloce
-Entro il turno 4-5 ha: Swan Song, An Offer You Can't Refuse, Executioner's Capsule, Cyclonic Rift a 2 mana, Toxic Deluge, Pernicious Deed, Plaguecrafter, Oko, Spore Frog, Glen Elendra (turno 3-4).
+**Risposte nei turni 1-5:** Swan Song, An Offer You Can't Refuse, Executioner's Capsule, Haywire Mite, Seal of Primordium, Cyclonic Rift singola, Spore Frog, Oko, Plaguecrafter, Toxic Deluge, Pernicious Deed. Il numero è adeguato.
 
-Contro aggro e magie chiave non creatura è sufficiente. Il buco sono le creature che vincono appena entrano o attivano: nessuna di quelle risposte neutralizza una magia creatura, e a velocità istantanea contro una creatura risolta ci sono solo Rift, Capsule (che non colpisce le nere) e Deed già in gioco, pagando X pari al suo costo.
+**Buco preciso:** nessun counter ferma una magia creatura. Contro un comandante nero esplosivo, Capsule non ha bersaglio; restano Rift, Oko, Plaguecrafter (sceglie l'avversario) e le rimozioni di massa. Deed con X=2 distrugge anche 13 suoi artefatti e le sue cinque creature da mana.
 
 ## 6. Mantiene la promessa?
-- **Ramp veloce:** sì, circa 20 carte come richiesto. Ha un costo, vedi obiezione 3.
-- **Self-mill per Muldrotha:** sì, ma 13 carte (10 stregonerie e 3 istantanei) non sono rilanciabili da lei se macinate, comprese Living Death e Buried Alive.
-- **Token e drain dal cimitero:** solo in parte, vedi obiezione 2.
-- **Pericoloso presto:** sì, grazie al reanimator.
-- **Bracket 3:** esattamente 3 Game Changer (Cyclonic Rift, Field of the Dead, The One Ring), quindi al limite ma dentro. Leggendo le carte non ho trovato combo infinite.
-- **Per eccesso:** Avacyn con Plaguecrafter fa sacrificare una creatura o un planeswalker a ogni giocatore in ogni turno; Avacyn con Spore Frog può annullare il combattimento in ogni turno. Non sono combo infinite, ma sono blocchi da dichiarare prima della partita.
+- **Ramp, 20 carte:** sì, contando Black Market Connections e Icetill Explorer; 18 sono ramp pura. È veloce.
+- **Self-mill e riuso con Muldrotha:** sì. Però 11 carte sono istantanei o stregonerie, che Muldrotha non rilancia.
+- **Token o drenaggio dal cimitero:** sì, ma con cinque carte vere (Konrad, Dreadhound, Blastoneuron, Teval, Sidisi), tutte da 4-6 mana.
+- **Pericoloso presto:** solo con Buried Alive o una macinata fortunata.
+- **6-7 fonti di pesca:** no, ne conto cinque: The One Ring, Black Market Connections, Mystic Remora, Ripples of Undeath, Braids.
+- **Bracket 3:** rispettato, al limite di 3 Game Changer (Cyclonic Rift, Field of the Dead, The One Ring). Non ho trovato combo infinite.
+- **Eccesso:** Avacyn + Plaguecrafter è un blocco ripetuto. Plaguecrafter sacrifica se stesso e rientra a ogni fine turno, quindi gli avversari sacrificano o scartano a ogni turno. Avacyn + Spore Frog annulla il danno da combattimento a ogni turno. Non sono infinite, ma al tavolo vanno dichiarate.
 
 ## Obiezioni
 
-| # | Gravità | Carte | Scenario | Sicurezza | Cosa mi farebbe cambiare idea |
+| # | Gravità | Problema e carte | Scenario | Sicurezza | Cosa mi farebbe cambiare idea |
 |---|---|---|---|---|---|
-| 1 | **Seria** | Buried Alive, Living Death, Victimize, Reanimate, Animate Dead, Dance of the Dead, Muldrotha | Turno 3-4: Buried Alive, poi un avversario attiva una terra o un artefatto che esilia il cimitero. Le tre creature migliori sono perse, le magie di rianimazione in mano restano senza buoni bersagli e nessuna carta recupera dall'esilio. | Alta | Partite in cui, dopo un esilio al turno 4-5, il mazzo chiude comunque lanciando le minacce dalla mano |
-| 2 | **Seria** | Sidisi, Teval, Blastoneuron, Dreadhound, Syr Konrad, The Meathook Massacre, Jarad | Turno 6-8 senza Living Death né Craterhoof: i trigger valgono 1 vita o un 2/2, e Teval e Blastoneuron scattano una volta per gruppo di carte. Jarad è l'unico sbocco di sacrificio ripetibile per creature qualsiasi, a 3 mana per attivazione. Il drain logora, non chiude contro tre avversari da 40. | Medio-alta | Partite vinte con questo motore senza le carte da 8 mana |
-| 3 | **Seria** | 34 terre e circa 20 ramp, contro The One Ring, Black Market Connections e Ripples of Undeath come sole fonti ripetute e precoci di carte | Oltre metà mazzo produce mana. Dopo una rimozione al turno 5-6 si pescano Signet, Farseek o Nature's Lore invece di una minaccia. Con Muldrotha in gioco artefatti e creature si riciclano, ma il problema nasce quando lei non c'è. | Media | Prove in cui le mani con 3 o più ramp trovano regolarmente una minaccia entro il turno 5 |
-| 4 | **Seria** | Swan Song, An Offer You Can't Refuse, Glen Elendra Archmage, Executioner's Capsule | Turno 4-6: un avversario risolve una creatura che vince subito o un comandante nero decisivo. I tre counter non possono bersagliarla e Capsule non tocca le nere: a velocità istantanea restano Rift, oppure Deed già in gioco con abbastanza mana. | Alta sul testo, media sulla frequenza | Un tavolo abituale che chiude soprattutto con magie non creatura |
-| 5 | **Minore** | Pernicious Deed, Toxic Deluge, Living Death, Plaguecrafter contro Birds of Paradise, Lotus Cobra, Skull Prophet, Millikin, Signet e Talisman | Turno 4-5 contro aggro: Deed con X=2 distrugge quasi tutto il ramp non terra; Deluge uccide i mana dork. Ci si salva tornando indietro di diversi turni di mana. | Medio-alta | Se il ramp usato fino a quel punto è soprattutto di terre |
-| 6 | **Minore** | Archon of Cruelty, Avacyn, Archfiend of Despair, Craterhoof, Sheoldred, Careful Study | Mano iniziale con due di queste e niente Buried Alive: Careful Study è l'unico modo semplice di scartarle. Costano 7-8, quindi restano ferme fino al turno 6 circa. | Media | Se il ramp le rende lanciabili con costanza al turno 5 |
+| 1 | Seria | **Chiude con poche carte.** Living Death e Craterhoof non sono cercabili dalla mano (Buried Alive porta Craterhoof solo nel cimitero). Living Death macinata torna solo con Eternal Witness o Nyx Weaver | Turno 7-8: controlla il tavolo, ma fa pochi punti a turno e un avversario pesca una rimozione di massa o la sua combo | Alta | Partite reali in cui vince spesso entro il turno 8-9 senza queste due carte |
+| 2 | Seria | **Esilio del cimitero al momento giusto.** Rispondono solo Perpetual Timepiece e Nyx Weaver, già in gioco e con mana libero | Turno 5-6: Buried Alive risolta o Living Death in pila, un avversario gioca l'esilio e spariscono anche i finisher | Alta | Un gruppo che non gioca odio per il cimitero |
+| 3 | Seria | **Carte pesanti bloccate in mano.** Archon, Avacyn, Archfiend, Craterhoof (8), Sheoldred (7), Massacre Wurm e Dreadhound (6). Non c'è un modo affidabile di scartarle | Mano iniziale con due di queste e Reanimate: la rianimazione non ha bersaglio e i primi turni sono solo ramp | Alta | Mani di prova in cui raramente ne restano due ferme al turno 5 |
+| 4 | Seria | **Pesca sotto l'obiettivo e pagata in vita.** Cinque fonti; Black Market Connections è contata anche come ramp. Con 34 terre e 20 ramp, 54 carte su 99 producono mana | Turno 6, Muldrotha rimossa: pesca altro mana. Se ha Ripples, Connections e l'Anello, perde molta vita a turno contro un mazzo aggressivo | Alta sul conteggio, media sull'effetto | Prove in cui la macinata sostituisce la pesca anche senza Muldrotha |
+| 5 | Seria | **Creature veloci poco contrastate.** Swan Song, Offer e Glen Elendra non toccano magie creatura; Deed e Deluge colpiscono anche il suo sviluppo | Turno 3-4: comandante nero avversario già attivo. Per fermarlo distrugge le proprie creature da mana e perde il vantaggio del ramp | Media | Un gruppo con pochi comandanti creatura decisivi nei primi turni |
+| 6 | Minore | **Blocchi malvisti.** Avacyn con Plaguecrafter o Spore Frog | Dal turno 5-6 gli avversari non mantengono creature o non fanno danni, mentre il mazzo non ha ancora una chiusura | Alta sull'interazione, media sulla reazione del tavolo | Il gruppo accetta questi blocchi prima della partita |
 
-**Funzioni che mancano:** protezione preventiva del cimitero, uno sbocco di sacrificio economico e ripetibile, una risposta istantanea alle creature senza limiti di colore.
+Sono giudizi da avversario, non misure: non ho eseguito simulazioni.

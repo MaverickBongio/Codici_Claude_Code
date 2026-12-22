@@ -20,7 +20,7 @@ Scryfall ed EDHREC in parallelo su minacce, rianimazione e chiusure. Entomb escl
 - Archfiend of Despair e Gray Merchant, 2 cambi: tavolo eliminato entro il turno 10 dal 51% al 60%.
 
 ### 5. Critica
-Tre revisioni cieche, nessuna obiezione bloccante. Testo integrale: `mtg/critiche/muldrotha-finale.md`.
+Prime tre revisioni cieche, nessuna obiezione bloccante.
 
 | Obiezione dell'ultima critica | Replica |
 |---|---|
@@ -32,18 +32,41 @@ Tre revisioni cieche, nessuna obiezione bloccante. Testo integrale: `mtg/critich
 | Minacce costose ferme in mano | Misurata su una versione precedente: quelle partite andavano quasi come le altre (49,0% contro 49,5%) |
 
 ### 6. Verifica finale
-Legale, 100 carte, 3 Game Changer su 3, nessuna combo completa tra quelle controllate su EDHREC. Terre ricontrollate da 32 a 38 dopo l'aumento del costo medio: vedi la categoria Terre.
+Legale, 100 carte, 3 Game Changer su 3, nessuna combo completa tra quelle controllate su EDHREC. Terre ricontrollate da 32 a 38 (versione di allora) dopo l'aumento del costo medio: vedi la categoria Terre.
 
 ### 7. Regole
 Fase introdotta dopo la consegna della lista e applicata a posteriori. Esito: la pesca non rispetta la regola dell'utente (4 fonti vere contro 8-9). Muldrotha compensa in parte, ma non è un caso previsto dall'utente: **decisione in attesa**. Fino alla risposta il controllo del report dà FAIL, ed è voluto.
 
+### 8. Scelta: pesca a 6-7
+Risposta dell'utente: 6-7 fonti. Tre cambi: Braids, Mystic Remora e Morbid Opportunist al posto di Careful Study, Grim Tutor e Spore Frog.
+- Braids e Mystic Remora erano già state nella lista: le aveva tolte il supervisore con il primo pacchetto di minacce, guardando solo il danno. Ripensamento.
+- **Conteggio corretto dal critico:** il supervisore contava anche Archon of Cruelty, che costa 8 mana e non dà carte quando servono. Fonti vere: 5, portate a 6 con Morbid Opportunist.
+- Corretto il simulatore: la pesca di Archon non era contata.
+- Senza Muldrotha il tavolo cade entro il turno 10 nel 32,5% delle simulazioni, prima 24,1%. Con Muldrotha da 61,0% a 63,4%.
+- Sacrificato: l'unico tutor generico (il simulatore non dà valore ai tutor, quindi il costo reale è sottostimato), lo scarto volontario di Careful Study e la protezione di Spore Frog, anch'essa non misurata.
+
+### 9. Critica: versione con più pesca
+Nessuna obiezione bloccante. Testo integrale: `mtg/critiche/muldrotha-finale.md`.
+
+| Obiezione | Replica |
+|---|---|
+| Chiude con poche carte, non cercabili | Aperta, sulla velocità di vittoria: decide l'utente. Senza Grim Tutor pesa un po' di più |
+| Esilio del cimitero al momento giusto | Rischio accettato: natura del comandante |
+| Carte pesanti bloccate in mano | Rischio accettato. Misurato su una versione precedente, pesava poco; ora manca anche Careful Study |
+| Pesca sotto l'obiettivo e pagata in vita | Corretta sul numero con Morbid Opportunist. Il costo in vita resta |
+| Creature veloci poco contrastate | Aperta |
+| Blocchi malvisti con Avacyn | Corretta a metà: tolto Spore Frog, resta Plaguecrafter |
+
+### 10. Verifica finale: versione attuale
+Legale, 100 carte, 20 ramp sopra il 90%, 3 Game Changer su 3, nessuna combo completa tra quelle controllate su EDHREC. Terre ricontrollate da 32 a 37.
+
 ## Regole
 
 ### pesca
-Valore: 8-9
-Stato: da chiedere
-Motivo: oggi 4 fonti vere. Careful Study è scarto-e-pesca in pari, Grim Tutor è un tutor, Satyr Wayfinder prende solo una terra: non contano. Sostituzione: con Muldrotha in gioco il cimitero fa da seconda mano (fino a una terra e una carta per tipo di permanente ogni turno), dal turno 5-6. Rimozione: se viene tolta due volte restano solo le 4 fonti, e il critico ha segnalato proprio questo.
-Carte: The One Ring; Black Market Connections; Ripples of Undeath; Archon of Cruelty
+Valore: 6-7
+Stato: adattata
+Motivo: deciso dall'utente. Muldrotha compensa in parte perché usa il cimitero come seconda mano, ma se viene rimossa due volte servono fonti che funzionino da sole: tutte e sei lo fanno. Mystic Remora e Braids dipendono dalle scelte degli avversari (stimate al 70%), Morbid Opportunist dalle morti (stimato all'80%). Archon of Cruelty non è contato: 8 mana.
+Carte: The One Ring; Black Market Connections; Ripples of Undeath; Mystic Remora; Braids, Arisen Nightmare; Morbid Opportunist
 
 ### ramp
 Valore: 20
@@ -54,7 +77,7 @@ Carte: Arcane Signet; Birds of Paradise; Black Market Connections; Dimir Signet;
 ### terre
 Valore: 34
 Stato: confermata
-Motivo: estremo basso della fascia, per i 20 ramp quasi tutti da 1-2 mana. Misurato da 32 a 38: vedi la categoria Terre.
+Motivo: estremo basso della fascia, per i 20 ramp quasi tutti da 1-2 mana. Misurato da 32 a 37: vedi la categoria Terre.
 Carte: Clearwater Pathway; Command Tower; Darkbore Pathway; Dreamroot Cascade; Drowned Catacomb; Fabled Passage; Field of the Dead; 6 Forest; Hedge Maze; 4 Island; Morphic Pool; Overgrown Tomb; Polluted Delta; Reflecting Pool; Shifting Woodland; Shipwreck Marsh; 5 Swamp; Undercity Sewers; Underground Mortuary; Watery Grave; Woodland Cemetery; Zagoth Triome
 
 ### rimozioni
@@ -92,19 +115,18 @@ Carte: Mesmeric Orb; Perpetual Timepiece; Ripples of Undeath; Satyr Wayfinder; S
 ### Terre (34)
 Carte: Clearwater Pathway; Command Tower; Darkbore Pathway; Dreamroot Cascade; Drowned Catacomb; Fabled Passage; Field of the Dead; 6 Forest; Hedge Maze; 4 Island; Morphic Pool; Overgrown Tomb; Polluted Delta; Reflecting Pool; Shifting Woodland; Shipwreck Marsh; 5 Swamp; Undercity Sewers; Underground Mortuary; Watery Grave; Woodland Cemetery; Zagoth Triome
 Perché questo numero: la lista originale ne aveva 35 su 124 carte, cioè 28 ogni 100. Con 34 terre e 20 ramp le fonti di mana sono 54. Quasi tutto il ramp costa 1-2 mana, quindi serve soprattutto arrivare a 2-3 terre, poi accelera lui.
-Verifica: 6.000 partite per ogni valore, sulla lista attuale. Margine circa 1,2 punti.
+Verifica: 5.000 partite per ogni valore, sulla versione definitiva. Margine circa 1,3 punti.
 
 | Terre | Muldrotha entro T6 | 20+ danni entro T8 | Tavolo eliminato entro T10 | Quarta terra saltata | Mulligan |
 |---|---|---|---|---|---|
-| 32 | 83,8% | 56,5% | 57,7% | 30,4% | 28,8% |
-| 33 | 85,5% | 57,8% | 58,6% | 28,0% | 27,0% |
-| **34** | **86,1%** | **57,8%** | **60,2%** | **26,2%** | **24,9%** |
-| 35 | 87,4% | 57,1% | 58,2% | 24,5% | 23,0% |
-| 36 | 88,8% | 53,8% | 54,9% | 22,4% | 21,4% |
-| 37 | 90,4% | 55,0% | 56,4% | 20,5% | 19,9% |
-| 38 | 90,9% | 54,4% | 53,9% | 19,6% | 18,3% |
+| 32 | 85,0% | 54,1% | 59,3% | 29,8% | 28,9% |
+| 33 | 86,5% | 57,1% | 62,8% | 27,5% | 27,1% |
+| **34** | **87,3%** | **57,5%** | **62,8%** | **25,9%** | **24,8%** |
+| 35 | 88,6% | 57,0% | 62,3% | 24,1% | 22,9% |
+| 36 | 89,8% | 57,2% | 60,4% | 22,2% | 21,2% |
+| 37 | 90,7% | 56,9% | 59,1% | 20,8% | 19,8% |
 
-Alternative scartate: da 36 in su Muldrotha arriva prima ma il mazzo è meno pericoloso (dipende anche dalle carte tolte: Perpetual Timepiece, Blastoneuron, Grim Tutor, Satyr Wayfinder, in quest'ordine). 35 terre e 19 ramp, o 36 e 18, valgono quanto la lista attuale ma violano la richiesta dei 20 ramp.
+Alternative scartate: da 36 in su Muldrotha arriva prima ma il mazzo vince un po' più tardi (dipende anche dalle carte tolte: Perpetual Timepiece, Nyx Weaver, Satyr Wayfinder, in quest'ordine). Su una versione precedente 35 terre e 19 ramp, o 36 e 18, valevano altrettanto ma violano la richiesta dei 20 ramp.
 Confidenza: alta che la zona giusta sia 33-35; bassa che 34 sia meglio di 35, la differenza è minima. Il simulatore non distrugge artefatti e creature: contro molte distruzioni di massa 35 è più prudente.
 
 ### Ramp (20)
@@ -142,16 +164,16 @@ Verifica: almeno un payoff attivo entro il turno 6 nel 46% delle partite, entro 
 Alternative scartate: Insidious Roots, Kheru Goldkeeper, Undead Hand Ninja, Tormod, Teval's Judgment: tolte perché incidevano poco sul danno. Il tema pedine ne esce indebolito.
 Confidenza: media. È la categoria dove i gusti dell'utente contano di più.
 
-### Risposte (13)
-Carte: Glen Elendra Archmage; Haywire Mite; Oko, Thief of Crowns; Plaguecrafter; Seal of Primordium; Spore Frog; The Meathook Massacre; Toxic Deluge; Executioner's Capsule; Pernicious Deed; Cyclonic Rift; An Offer You Can't Refuse; Swan Song
+### Risposte (12)
+Carte: Glen Elendra Archmage; Haywire Mite; Oko, Thief of Crowns; Plaguecrafter; Seal of Primordium; The Meathook Massacre; Toxic Deluge; Executioner's Capsule; Pernicious Deed; Cyclonic Rift; An Offer You Can't Refuse; Swan Song
 Perché questo numero: preferiti i permanenti che Muldrotha rilancia; le due contromagie da 1 mana coprono le magie decisive.
-Verifica: contromagia pronta entro il turno 5 nel 19% delle partite, entro il 7 nel 27%. Il simulatore non premia l'interazione, quindi il numero totale è un giudizio.
+Verifica: contromagia pronta entro il turno 5 nel 19% delle partite, entro il 7 nel 25%. Il simulatore non premia l'interazione, quindi il numero totale è un giudizio.
 Alternative scartate: Counterspell (doppio blu, disponibile meno spesso), Mana Drain (Game Changer), Baleful Strix.
 Confidenza: bassa sul numero: dipende dal tavolo. Mancano risposte istantanee alle magie creatura.
 
-### Pesca e tutor (3)
-Carte: The One Ring; Careful Study; Grim Tutor
-Perché questo numero: Black Market Connections e Ripples, contate altrove, danno altre carte, e il cimitero fa da seconda mano.
-Verifica: almeno una pescata entro il turno 6 nel 51% delle partite. Careful Study era la migliore di 8 carte da scarto, con un guadagno piccolo.
-Alternative scartate: Merfolk Looter, Psychic Frog, Putrid Imp, Frantic Search.
-Confidenza: bassa. Il simulatore non dà valore ai tutor e il critico considera poche le fonti di carte: è il primo punto da osservare al tavolo.
+### Pesca (4)
+Carte: The One Ring; Mystic Remora; Braids, Arisen Nightmare; Morbid Opportunist
+Perché questo numero: con Black Market Connections (Ramp) e Ripples of Undeath (Macina) le fonti vere sono 6, come chiesto dall'utente. Tutti permanenti, quindi Muldrotha li rilancia.
+Verifica: almeno una pescata entro il turno 4 nel 38% delle partite, entro il 6 nel 64%. Provati 10 motori, con e senza Muldrotha.
+Alternative scartate: Secrets of the Dead e River Kelpie (popolari, ma quasi inutili senza Muldrotha), Phyrexian Arena e The Gitrog Monster (leggermente peggio), Kishla Skimmer (alla pari, ma non funziona senza carte che escono dal cimitero: prima riserva).
+Confidenza: media. Le percentuali di Remora, Braids e Morbid Opportunist dipendono da stime sugli avversari. Una settima fonte non è stata provata sulla versione definitiva.

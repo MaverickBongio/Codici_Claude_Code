@@ -842,7 +842,7 @@
      "opp": 70
     }
    },
-   "cards_turn": 1,
+   "cards_turn": 0.8,
    "why": "Pesca quando gli avversari lanciano non creature senza pagare; upkeep cumulativo."
   },
   "Necromancy": {
@@ -1038,17 +1038,12 @@
    "tags": {
     "draw": {
      "needs": {
-      "left:nonland": 1
-     }
-    },
-    "payoff": {
-     "needs": {
-      "left:nonland": 1
+      "left:any": 2
      }
     }
    },
-   "cards_turn": 0.8,
-   "why": "Pesca solo per magie lanciate dal cimitero (left:nonland)."
+   "cards_turn": 1.5,
+   "why": "Pesca per ogni magia lanciata dal cimitero: quasi solo con Muldrotha."
   },
   "Sidisi, Brood Tyrant": {
    "tags": {
@@ -1926,6 +1921,9 @@
    "tags": {
     "finisher": {
      "when": "next_turn"
+    },
+    "draw": {
+     "when": "any"
     }
    },
    "hits": [
@@ -1938,7 +1936,9 @@
      "drain": 1
     }
    ],
-   "why": "All'ingresso e all'attacco un avversario perde 3, sacrifica e scarta: drain 1 = 3 danni totali."
+   "why": "All'ingresso e all'attacco un avversario perde 3, sacrifica e scarta: drain 1 = 3 danni totali.",
+   "cards": 1,
+   "cards_turn": 0.8
   },
   "Sheoldred, Whispering One": {
    "tags": {
@@ -2271,6 +2271,42 @@
    },
    "overrun_attack": true,
    "why": "Attaccando dà +X/+X e travolgere, X = forza più alta."
+  },
+  "Phyrexian Arena": {
+   "tags": {
+    "draw": {
+     "when": "next_turn"
+    }
+   },
+   "cards_turn": 1,
+   "why": "Una carta in più a ogni mantenimento, senza condizioni."
+  },
+  "Sylvan Library": {
+   "tags": {
+    "draw": {
+     "when": "next_turn"
+    }
+   },
+   "cards_turn": 0.6,
+   "why": "Selezione gratis; carte vere a 4 vite l'una: stimate 0,6 a turno."
+  },
+  "Tatyova, Benthic Druid": {
+   "tags": {
+    "draw": {
+     "when": "next_turn"
+    }
+   },
+   "cards_turn": 1,
+   "why": "Pesca per ogni terra che entra."
+  },
+  "Morbid Opportunist": {
+   "tags": {
+    "draw": {
+     "opp": 80
+    }
+   },
+   "cards_turn": 0.8,
+   "why": "Pesca una volta a turno se muore una creatura qualsiasi."
   }
  }
 }

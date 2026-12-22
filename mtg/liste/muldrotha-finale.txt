@@ -20,7 +20,6 @@ Deck
 1 Glen Elendra Archmage
 1 Golgari Signet
 1 Grave Researcher // Reanimate
-1 Grim Tutor
 1 Haywire Mite
 1 Hedge Maze
 1 Icetill Explorer
@@ -46,7 +45,6 @@ Deck
 1 Sidisi, Brood Tyrant
 1 Simic Signet
 1 Skull Prophet
-1 Spore Frog
 1 Springbloom Druid
 5 Swamp
 1 Syr Konrad, the Grim
@@ -84,8 +82,10 @@ Deck
 1 Craterhoof Behemoth
 1 Jarad, Golgari Lich Lord
 1 Avacyn, Angel of Horror
-1 Careful Study
 1 An Offer You Can't Refuse
 1 Swan Song
 1 Archfiend of Despair
 1 Gray Merchant of Asphodel
+1 Braids, Arisen Nightmare
+1 Mystic Remora
+1 Morbid Opportunist
