@@ -204,6 +204,8 @@ Carte: Mesmeric Orb; Perpetual Timepiece; Ripples of Undeath; Satyr Wayfinder; S
 
 ## Ragionamento per categoria
 
+> Le percentuali in questa sezione vengono dal modello precedente alla correzione: valgono come storia della scelta, non come misura. I numeri validi sono in `mtg/misure/muldrotha.md`.
+
 ### Terre (34)
 Carte: Clearwater Pathway; Command Tower; Darkbore Pathway; Dreamroot Cascade; Drowned Catacomb; Fabled Passage; Field of the Dead; 6 Forest; Hedge Maze; 4 Island; Morphic Pool; Overgrown Tomb; Polluted Delta; Reflecting Pool; Shifting Woodland; Shipwreck Marsh; 5 Swamp; Undercity Sewers; Underground Mortuary; Watery Grave; Woodland Cemetery; Zagoth Triome
 Perché questo numero: la lista originale ne aveva 35 su 124 carte, cioè 28 ogni 100. Con 34 terre e 20 ramp le fonti di mana sono 54. Quasi tutto il ramp costa 1-2 mana, quindi serve soprattutto arrivare a 2-3 terre, poi accelera lui.
@@ -245,7 +247,7 @@ Confidenza: alta sul pacchetto, media sul numero esatto, che non è stato provat
 ### Chiusure (9)
 Carte: Archon of Cruelty; Sheoldred, Whispering One; Massacre Wurm; Craterhoof Behemoth; Jarad, Golgari Lich Lord; Avacyn, Angel of Horror; Archfiend of Despair; Gray Merchant of Asphodel; Pathbreaker Ibex
 Perché questo numero: abbastanza da trovarne una o rianimarla, senza riempire la mano di carte da 7-8 mana.
-Verifica: 10 candidate provate allo stesso posto. Archfiend e Gray Merchant insieme: 60% di tavoli eliminati entro il turno 10, prima 51%.
+Verifica: `mtg-math`, modello corretto. Togliendole una alla volta il mazzo peggiora con Archfiend (-4,6 punti) e Craterhoof (-3,1); Jarad è un pareggio. Le altre non sono state misurate singolarmente.
 Alternative scartate: The Scarab God (effetto quasi nullo), Triumph of the Hordes, Exsanguinate, Finale of Devastation (guadagni piccoli). Wound Reflection (6 mana e da sola non fa nulla), Lord of Extinction (pareggio). Pathbreaker Ibex deve sopravvivere un turno per attaccare.
 Confidenza: media. I danni di Massacre Wurm e Jarad sono stime mie; gli attacchi non incontrano bloccanti veri.
 
