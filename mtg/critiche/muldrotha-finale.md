@@ -1,4 +1,4 @@
-> Critica cieca della versione con Spore Frog. Dopo questa revisione Morbid Opportunist ha preso il suo posto, in risposta alle obiezioni 4 e 6.
+> Critica cieca di una versione precedente: poi Spore Frog, Dreadhound e Dance of the Dead sono usciti per Morbid Opportunist, Wound Reflection e Life // Death.
 
 # Critica: Muldrotha, the Gravetide (bracket 3)
 

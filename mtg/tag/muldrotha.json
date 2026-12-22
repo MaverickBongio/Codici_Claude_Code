@@ -1897,7 +1897,8 @@
     }
    },
    "reanimate": 1,
-   "why": "Rianima (tappata); incantesimo rigiocabile con Muldrotha."
+   "why": "Rianima, ma la creatura resta tappata finché non paghi {1}{B} a ogni mantenimento: simulata senza pagare.",
+   "locked": true
   },
   "Victimize": {
    "tags": {
@@ -2307,6 +2308,97 @@
    },
    "cards_turn": 0.8,
    "why": "Pesca una volta a turno se muore una creatura qualsiasi."
+  },
+  "Life // Death": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    }
+   },
+   "cost": "{1}{B}",
+   "reanimate": 1,
+   "why": "Solo la metà Death: rianima per 2 mana, perdi vita pari al costo."
+  },
+  "Exhume": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    }
+   },
+   "reanimate": 1,
+   "why": "Rianima, ma lo fa ogni giocatore."
+  },
+  "Persist": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    }
+   },
+   "reanimate": 1,
+   "why": "Solo non leggendarie (il simulatore non applica il limite)."
+  },
+  "Stitch Together": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1,
+      "graveyard:any": 7
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1,
+      "graveyard:any": 7
+     }
+    }
+   },
+   "reanimate": 1,
+   "why": "Rianima solo con 7 carte nel cimitero."
+  },
+  "Diabolic Servitude": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    }
+   },
+   "reanimate": 1,
+   "why": "Incantesimo da 4 mana: rianima; se la creatura muore torna in mano."
+  },
+  "Kokusho, the Evening Star": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn"
+    }
+   },
+   "why": "Volante 5/5; il drain alla morte non è simulato."
   }
  }
 }

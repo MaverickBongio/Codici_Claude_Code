@@ -104,7 +104,7 @@ def build(card, entry, groups, identity, goal, commander=False):
            "replay": entry.get("replay") or [], "hits": entry.get("hits") or [],
            "reanimate": entry.get("reanimate", 0), "bury": entry.get("bury", 0),
            "overrun": entry.get("overrun", 0), "discard": entry.get("discard", 0),
-           **{k: bool(entry.get(k)) for k in ("infect", "double", "x_drain", "overrun_attack")},
+           **{k: bool(entry.get(k)) for k in ("locked", "infect", "double", "x_drain", "overrun_attack")},
            "loot": entry.get("loot", 0), "outlet": entry.get("outlet", 0),
            "power": entry.get("power", power(card)) if "creature" in groups else 0,
            "rate": EVASIVE if re.search(r"\b(flying|can't be blocked|trample|menace)\b",
@@ -242,7 +242,7 @@ class Game:
                         key=lambda j: -self.cards[j]["threat"])[:c["bury"]]:
             self.lib.remove(j)
             self.move(j, "graveyard")
-        self.reanimate(c["reanimate"])
+        self.reanimate(c["reanimate"], c["locked"])
 
     def top_power(self):
         return max([self.cards[i]["power"] for i in self.board] + [p for p, _ in self.tokens], default=0)
@@ -253,11 +253,13 @@ class Game:
                 if h["on"] == "upkeep":
                     self.hit(i, n, h)
 
-    def reanimate(self, n):
+    def reanimate(self, n, locked=False):
         for j in sorted((j for j in self.grave if "creature" in self.cards[j]["groups"]),
                         key=lambda j: -self.cards[j]["threat"])[:n]:
             if self.where.get(j) == "graveyard":
                 self.resolve(j)
+                if locked:
+                    self.board.pop(j, None)
 
     def discard(self, n, forced=True):
         """Scarta prima le minacce non ancora lanciabili, poi (se obbligato) terre in più e carte care."""

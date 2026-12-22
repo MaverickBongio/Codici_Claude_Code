@@ -19,7 +19,7 @@ def spell(name="x", mv=0, tags_=None, groups=("creature",), **kw):
     return {"name": name, "tags": tags_ or {}, "land": False, "generic": mv, "pips": [], "mv": mv,
             "mana": 0, "cards": 0, "cards_turn": 0, "src": G, "prio": 4, "groups": set(groups) | {"any"},
             "makes": {}, "mill": 0, "mill_turn": 0, "sac": False, "replay": [], "hits": [], "reanimate": 0, "bury": 0,
-            "overrun": 0, "discard": 0, "infect": False, "double": False,
+            "overrun": 0, "discard": 0, "infect": False, "locked": False, "double": False,
             "x_drain": False, "overrun_attack": False, "loot": 0, "outlet": 0, "power": 0, "threat": 0, "rate": 0.4, "stays": "sorcery" not in groups, "tapped": False, **kw}
 
 
@@ -202,6 +202,15 @@ class Danno(unittest.TestCase):
         base = sim.play([spell("o", mv=1, prio=1)] * 40 + [land()] * 59, [], {"a": 1}, 50, 3, mulligan=False)
         self.assertEqual([g["stuck"] for g in res], [g["stuck"] for g in base])
 
+
+    def test_rianimata_tappata_non_attacca(self):
+        big = spell("big", mv=9, power=10, threat=10)
+        b = spell("b", mv=1, groups=("sorcery",), bury=1, prio=0)
+        def con(locked):
+            r = spell("r", mv=1, groups=("enchantment",), reanimate=1, locked=locked)
+            return self.danni([r] * 25 + [b] * 25 + [big] * 5 + [land()] * 44)[2]
+        self.assertGreater(con(False), 1)
+        self.assertEqual(con(True), 0)
 
     def test_chiusure(self):
         def con(turns=4, **kw):

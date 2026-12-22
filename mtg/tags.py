@@ -42,6 +42,7 @@ overrun     forza extra a ogni creatura nel turno in cui entra ("creatures" = qu
             "power" = la forza più alta)
 overrun_attack  vero se dà quel bonus ogni volta che attacca (Pathbreaker Ibex)
 infect      vero se quel turno i danni da combattimento sono veleno (30 in tutto = vittoria)
+locked      vero se la creatura rianimata resta tappata (Dance of the Dead): conta l'ingresso, non attacca
 double      vero se a fine turno raddoppia la vita persa
 x_drain     vero se ogni avversario perde X; si lancia con X >= 6 e usa tutto il mana
 power       forza, solo se diversa da quella stampata (es. carte con *)

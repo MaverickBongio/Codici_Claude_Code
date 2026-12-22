@@ -73,9 +73,7 @@ Deck
 1 Cyclonic Rift
 1 Buried Alive
 1 Reanimate
-1 Dance of the Dead
 1 Victimize
-1 Dreadhound
 1 Archon of Cruelty
 1 Sheoldred, Whispering One
 1 Massacre Wurm
@@ -89,3 +87,5 @@ Deck
 1 Braids, Arisen Nightmare
 1 Mystic Remora
 1 Morbid Opportunist
+1 Wound Reflection
+1 Life // Death

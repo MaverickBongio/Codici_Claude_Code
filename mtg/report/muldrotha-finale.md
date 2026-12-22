@@ -60,6 +60,13 @@ Nessuna obiezione bloccante. Testo integrale: `mtg/critiche/muldrotha-finale.md`
 ### 10. Verifica finale: versione attuale
 Legale, 100 carte, 20 ramp sopra il 90%, 3 Game Changer su 3, nessuna combo completa tra quelle controllate su EDHREC. Terre ricontrollate da 32 a 37.
 
+### 11. Scelta: revisione di quattro carte su richiesta dell'utente
+- **Dreadhound** fuori: con una carta vuota al suo posto le vittorie entro il turno 10 calavano solo di 2 punti. Entra Wound Reflection.
+- **Dance of the Dead** fuori, entra Life // Death. Il simulatore sbagliava: faceva attaccare la creatura rianimata, che invece resta tappata senza pagare {1}{B} a ogni mantenimento. Corretto, con un test.
+- **Blastoneuron** resta: una carta vuota al suo posto costa circa 3-4 punti.
+- **Gray Merchant**: in attesa di decisione. Devozione simulata al suo ingresso: 3,8 entro il turno 5, 5,9 al turno 6, 7,8 al turno 7, 11,1 all'8. È ottimistica, perché nessuno rimuove i permanenti. Con un drain fisso di 3-4 rende quanto una carta qualsiasi.
+- Costo medio invariato, quindi terre non ricontrollate. La critica cieca sarà ripetuta dopo la decisione su Gray Merchant.
+
 ## Regole
 
 ### pesca
@@ -93,10 +100,10 @@ Motivo: una in più della fascia, perché dopo una distruzione di massa questo m
 Carte: The Meathook Massacre; Toxic Deluge; Pernicious Deed; Massacre Wurm; Living Death
 
 ### chiusure
-Valore: 8
+Valore: 9
 Stato: adattata
 Motivo: più della fascia, perché i drain piccoli logorano ma non chiudono e l'utente vuole pericolosità. Quasi tutte si rianimano.
-Carte: Archon of Cruelty; Sheoldred, Whispering One; Massacre Wurm; Craterhoof Behemoth; Jarad, Golgari Lich Lord; Avacyn, Angel of Horror; Archfiend of Despair; Gray Merchant of Asphodel
+Carte: Archon of Cruelty; Sheoldred, Whispering One; Massacre Wurm; Craterhoof Behemoth; Jarad, Golgari Lich Lord; Avacyn, Angel of Horror; Archfiend of Despair; Gray Merchant of Asphodel; Wound Reflection
 
 ### protezione
 Valore: 2-4
@@ -108,7 +115,7 @@ Carte: Glen Elendra Archmage; Swan Song; An Offer You Can't Refuse
 Valore: 20-30
 Stato: confermata
 Motivo: macina, rianimazione e payoff. Basso nella fascia perché macinano anche due fonti di ramp e Muldrotha è metà del piano.
-Carte: Mesmeric Orb; Perpetual Timepiece; Ripples of Undeath; Satyr Wayfinder; Stitcher's Supplier; Hedron Crab; Animate Dead; Eternal Witness; Grave Researcher // Reanimate; Living Death; Necromancy; Nyx Weaver; Buried Alive; Reanimate; Dance of the Dead; Victimize; Sidisi, Brood Tyrant; Syr Konrad, the Grim; Teval, the Balanced Scale; Blastoneuron; Dreadhound
+Carte: Mesmeric Orb; Perpetual Timepiece; Ripples of Undeath; Satyr Wayfinder; Stitcher's Supplier; Hedron Crab; Animate Dead; Eternal Witness; Grave Researcher // Reanimate; Living Death; Necromancy; Nyx Weaver; Buried Alive; Reanimate; Life // Death; Victimize; Sidisi, Brood Tyrant; Syr Konrad, the Grim; Teval, the Balanced Scale; Blastoneuron
 
 ## Ragionamento per categoria
 
@@ -138,30 +145,30 @@ Confidenza: alta sul funzionamento, media sul numero: sostituirne 1-2 con terre 
 
 ### Macina (6)
 Carte: Mesmeric Orb; Perpetual Timepiece; Ripples of Undeath; Satyr Wayfinder; Stitcher's Supplier; Hedron Crab
-Perché questo numero: macinano anche Sidisi, Teval, Dreadhound, Millikin e Skull Prophet, quindi le carte dedicate possono essere poche.
+Perché questo numero: macinano anche Sidisi, Teval, Millikin e Skull Prophet, quindi le carte dedicate possono essere poche.
 Verifica: almeno una fonte attiva entro il turno 4 nel 67% delle partite, entro il 6 nel 90%. Togliere Mesmeric Orb o Ripples costava 3-4 punti di vittorie entro il turno 10.
 Alternative scartate: Altar of Dementia, perché chiede creature da sacrificare; non è stato simulato nella versione attuale.
 Confidenza: alta su Orb e Ripples, media su Perpetual Timepiece, la più debole del gruppo.
 
 ### Rianimazione (10)
-Carte: Animate Dead; Eternal Witness; Grave Researcher // Reanimate; Living Death; Necromancy; Nyx Weaver; Buried Alive; Reanimate; Dance of the Dead; Victimize
-Perché questo numero: servono sia il bersaglio nel cimitero sia la magia. Animate Dead, Dance of the Dead e Necromancy si rilanciano con Muldrotha.
+Carte: Animate Dead; Eternal Witness; Grave Researcher // Reanimate; Living Death; Necromancy; Nyx Weaver; Buried Alive; Reanimate; Life // Death; Victimize
+Perché questo numero: servono sia il bersaglio nel cimitero sia la magia. Animate Dead e Necromancy si rilanciano con Muldrotha.
 Verifica: creatura con forza 6+ entro il turno 7 da 0% a 52% con il primo pacchetto. Togliere Living Death costava 4,4 punti di vittorie entro il turno 10.
-Alternative scartate: Entomb (Game Changer), Unmarked Grave (non prende le leggendarie), Dread Return (4 mana, poco giocata).
+Alternative scartate: Dance of the Dead (creatura tappata), Exhume (rianima anche per gli avversari), Diabolic Servitude (4 mana, riutilizzabile: prima riserva), Entomb (Game Changer), Unmarked Grave (non prende le leggendarie), Dread Return (4 mana, poco giocata).
 Confidenza: alta sul pacchetto, media sul numero esatto, che non è stato provato valore per valore.
 
-### Chiusure (8)
-Carte: Archon of Cruelty; Sheoldred, Whispering One; Massacre Wurm; Craterhoof Behemoth; Jarad, Golgari Lich Lord; Avacyn, Angel of Horror; Archfiend of Despair; Gray Merchant of Asphodel
+### Chiusure (9)
+Carte: Archon of Cruelty; Sheoldred, Whispering One; Massacre Wurm; Craterhoof Behemoth; Jarad, Golgari Lich Lord; Avacyn, Angel of Horror; Archfiend of Despair; Gray Merchant of Asphodel; Wound Reflection
 Perché questo numero: abbastanza da trovarne una o rianimarla, senza riempire la mano di carte da 7-8 mana.
 Verifica: 10 candidate provate allo stesso posto. Archfiend e Gray Merchant insieme: 60% di tavoli eliminati entro il turno 10, prima 51%.
-Alternative scartate: The Scarab God (effetto quasi nullo), Triumph of the Hordes, Exsanguinate, Finale of Devastation (guadagni piccoli). Pathbreaker Ibex era alla pari con Archfiend: è la prima riserva.
+Alternative scartate: The Scarab God (effetto quasi nullo), Triumph of the Hordes, Exsanguinate, Finale of Devastation (guadagni piccoli). Pathbreaker Ibex rende bene solo se sopravvive un turno: è la prima riserva.
 Confidenza: media. I danni di Massacre Wurm e Jarad sono stime mie; gli attacchi non incontrano bloccanti veri.
 
-### Payoff (5)
-Carte: Sidisi, Brood Tyrant; Syr Konrad, the Grim; Teval, the Balanced Scale; Blastoneuron; Dreadhound
+### Payoff (4)
+Carte: Sidisi, Brood Tyrant; Syr Konrad, the Grim; Teval, the Balanced Scale; Blastoneuron
 Perché questo numero: trasformano macina e riuso in pedine e danni, ma da soli non chiudono. Ridotti per fare posto alle chiusure.
 Verifica: almeno un payoff attivo entro il turno 6 nel 46% delle partite, entro il 7 nel 66%.
-Alternative scartate: Insidious Roots, Kheru Goldkeeper, Undead Hand Ninja, Tormod, Teval's Judgment: tolte perché incidevano poco sul danno. Il tema pedine ne esce indebolito.
+Alternative scartate: Dreadhound (6 mana per poco), Insidious Roots, Kheru Goldkeeper, Undead Hand Ninja, Tormod, Teval's Judgment: tolte perché incidevano poco sul danno. Il tema pedine ne esce indebolito.
 Confidenza: media. È la categoria dove i gusti dell'utente contano di più.
 
 ### Risposte (12)
