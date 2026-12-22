@@ -103,18 +103,46 @@ Due giri di controllo su 77 carte, tag corretti da `mtg-tagger` (alcune contesta
 - Il consiglio di Lord of Extinction dato in precedenza non è sostenuto dalle misure.
 - Aperto: l'ultima versione dei tag non è stata ricontrollata dopo le correzioni; la critica va rifatta sulla lista definitiva.
 
+### 17. Scelta: Pathbreaker Ibex al posto di Wound Reflection
+Decisione dell'utente. Pari con Muldrotha, meglio senza (`mtg-math`). Sideboard vuota.
+
+### 18. Critica: versione definitiva
+Nessuna obiezione bloccante. Testo integrale: `mtg/critiche/muldrotha-finale.md`.
+
+| Obiezione | Gravità | Via scelta |
+|---|---|---|
+| Creature grosse bloccate in mano, un solo modo di metterle nel cimitero | Seria | Prova chiesta a `mtg-math`: togliere Buried Alive o aggiungere uno scarto sposta meno di 3 punti. Resta vero che il mazzo non è pericoloso prima del turno 6-7: portata all'utente |
+| Esilio del cimitero da un'abilità: nessuna risposta | Seria | Portata all'utente |
+| Contro le creature, una sola risposta istantanea dalla mano | Seria | Portata all'utente |
+| Le vite spese contro mazzi aggressivi | Seria | Portata all'utente; il simulatore non conta le vite |
+| Tre fonti di pesca su sei dipendono dagli avversari | Minore | Scelte dell'utente |
+| Il drain da cimitero logora e raramente chiude | Minore | Portata all'utente |
+
+### 19. Verifica finale: versione definitiva
+Controllo dei tag: 26 carte approvate su 30, quattro correzioni applicate con i valori del controllore. Misura finale di `mtg-math`: `mtg/misure/muldrotha.md`. 20 carte di ramp sopra il 90%; 20+ danni in un turno entro l'8 al 57,4%; tavolo eliminato entro il 10 al 64,7% (42,1% senza Muldrotha); prima creatura con forza 6+ entro il turno 4 al 4,0%, entro il 6 al 27,2%.
+
 ## Prove
+
+### tag
+Autore: mtg-scryfall
+File: mtg/tag/muldrotha.json
+Impronta: tag=b31e3d2b
 
 ### misura
 Autore: mtg-math
 File: mtg/tag/muldrotha.json
-Impronta: lista=4125505a tag=4d650797 modello=be0251c0
+Impronta: lista=d807b7c9 tag=b31e3d2b modello=be0251c0
+
+### critica
+Autore: mtg-avversario
+File: mtg/critiche/muldrotha-finale.md
+Impronta: lista=d807b7c9
 
 ## Scelte dell'utente
 
 ### Tenere Gray Merchant, Pathbreaker Ibex in sideboard
 Parere contrario: nessuno. mtg-math: Gray Merchant minaccia prima, Ibex chiude un po' meglio senza Muldrotha
-Decisione: resta Gray Merchant
+Decisione: resta Gray Merchant. Ibex è poi entrata al posto di Wound Reflection
 
 ### Palantír of Orthanc al posto di Morbid Opportunist
 Parere contrario: nessuno. mtg-math: pareggio
@@ -122,7 +150,7 @@ Decisione: applicata
 
 ### Dubbio su Wound Reflection
 Parere contrario: nessuno a toglierla. mtg-math: pareggio con Muldrotha, Pathbreaker Ibex meglio senza
-Decisione: in attesa
+Decisione: esce, entra Pathbreaker Ibex
 
 ## Regole
 
@@ -160,7 +188,7 @@ Carte: The Meathook Massacre; Toxic Deluge; Pernicious Deed; Massacre Wurm; Livi
 Valore: 9
 Stato: adattata
 Motivo: più della fascia, perché i drain piccoli logorano ma non chiudono e l'utente vuole pericolosità. Quasi tutte si rianimano.
-Carte: Archon of Cruelty; Sheoldred, Whispering One; Massacre Wurm; Craterhoof Behemoth; Jarad, Golgari Lich Lord; Avacyn, Angel of Horror; Archfiend of Despair; Gray Merchant of Asphodel; Wound Reflection
+Carte: Archon of Cruelty; Sheoldred, Whispering One; Massacre Wurm; Craterhoof Behemoth; Jarad, Golgari Lich Lord; Avacyn, Angel of Horror; Archfiend of Despair; Gray Merchant of Asphodel; Pathbreaker Ibex
 
 ### protezione
 Valore: 2-4
@@ -215,10 +243,10 @@ Alternative scartate: Dance of the Dead (creatura tappata), Exhume (rianima anch
 Confidenza: alta sul pacchetto, media sul numero esatto, che non è stato provato valore per valore.
 
 ### Chiusure (9)
-Carte: Archon of Cruelty; Sheoldred, Whispering One; Massacre Wurm; Craterhoof Behemoth; Jarad, Golgari Lich Lord; Avacyn, Angel of Horror; Archfiend of Despair; Gray Merchant of Asphodel; Wound Reflection
+Carte: Archon of Cruelty; Sheoldred, Whispering One; Massacre Wurm; Craterhoof Behemoth; Jarad, Golgari Lich Lord; Avacyn, Angel of Horror; Archfiend of Despair; Gray Merchant of Asphodel; Pathbreaker Ibex
 Perché questo numero: abbastanza da trovarne una o rianimarla, senza riempire la mano di carte da 7-8 mana.
 Verifica: 10 candidate provate allo stesso posto. Archfiend e Gray Merchant insieme: 60% di tavoli eliminati entro il turno 10, prima 51%.
-Alternative scartate: The Scarab God (effetto quasi nullo), Triumph of the Hordes, Exsanguinate, Finale of Devastation (guadagni piccoli). Pathbreaker Ibex rende bene solo se sopravvive un turno: è la prima riserva.
+Alternative scartate: The Scarab God (effetto quasi nullo), Triumph of the Hordes, Exsanguinate, Finale of Devastation (guadagni piccoli). Wound Reflection (6 mana e da sola non fa nulla), Lord of Extinction (pareggio). Pathbreaker Ibex deve sopravvivere un turno per attaccare.
 Confidenza: media. I danni di Massacre Wurm e Jarad sono stime mie; gli attacchi non incontrano bloccanti veri.
 
 ### Payoff (4)

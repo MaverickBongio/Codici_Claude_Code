@@ -86,9 +86,6 @@ Deck
 1 Gray Merchant of Asphodel
 1 Braids, Arisen Nightmare
 1 Mystic Remora
-1 Wound Reflection
 1 Life // Death
 1 Palantír of Orthanc
-
-Sideboard
 1 Pathbreaker Ibex

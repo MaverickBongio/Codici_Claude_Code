@@ -1,3 +1,95 @@
+# Misura finale (lista definitiva)
+
+**Verdetto sull'obiezione: smentita nella parte causale.** Senza Buried Alive creatura 6+, threat e kill si muovono di meno di 3 punti (PAREGGIO). È vero che il mazzo è lento nei primi turni, ma lo è anche con Buried Alive: creatura 6+ entro T4 4,0% ed entro T6 27,0% (10000 partite).
+
+Il meccanismo descritto dall'obiezione inoltre non regge. Secondo il tag, Buried Alive prende creature dal grimorio e non dalla mano, quindi non libera le creature grosse già pescate. Non ho misurato quante creature grosse restano in mano.
+
+## 1. Piano e pericolosità (`run`, 10000 partite, % cumulativa, margine del goal 1,0)
+
+**Con Muldrotha.** Goal al 50% a T9, l'80% non arriva entro T10. La prima creatura 6+ supera il 50% a T7, threat a T8, kill a T10 (64,7%).
+
+| Turno | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Goal | 0 | 0 | 0 | 0 | 0,5 | 4,7 | 15,2 | 31,6 | 50,0 | 66,5 |
+| ramp | 5,7 | 53,4 | 79,4 | 88,3 | 92,7 | 94,7 | 96,2 | 97,6 | 98,5 | 99,1 |
+| selfmill | 11,7 | 22,6 | 45,9 | 66,6 | 80,4 | 89,1 | 93,5 | 95,9 | 97,2 | 98,1 |
+| payoff | 0 | 0,1 | 1,9 | 7,2 | 16,0 | 35,5 | 55,6 | 71,3 | 82,2 | 89,2 |
+| draw (almeno una) | 2,7 | 6,0 | 22,9 | 36,4 | 47,0 | 62,0 | 75,9 | 84,1 | 89,9 | 93,4 |
+| Creatura 6+ | 0 | 0,1 | 1,0 | 4,0 | 9,1 | 27,2 | 53,4 | 71,3 | 83,8 | 91,6 |
+| Threat | 0 | 0 | 0 | 0,2 | 1,1 | 5,9 | 25,1 | 57,4 | 80,5 | 91,0 |
+| Kill | 0 | 0 | 0 | 0 | 0 | 0,1 | 0,8 | 8,1 | 32,6 | 64,7 |
+| Comandante | 0 | 0 | 1,3 | 18,0 | 53,7 | 85,4 | 92,5 | 96,0 | 98,0 | 98,9 |
+
+**Senza comandante** (costo {40}{B}{G}{U}). Il goal non arriva al 50% (39,1% a T10).
+
+| Turno | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Goal | 0 | 0 | 0 | 0,1 | 1,2 | 4,8 | 11,5 | 20,4 | 29,4 | 39,1 |
+| ramp | 5,7 | 53,4 | 79,4 | 88,3 | 92,7 | 95,0 | 96,6 | 97,8 | 98,7 | 99,3 |
+| selfmill | 11,7 | 22,6 | 46,2 | 68,8 | 83,9 | 91,3 | 94,2 | 95,9 | 97,3 | 98,1 |
+| payoff | 0 | 0,1 | 2,0 | 8,9 | 20,8 | 36,7 | 50,1 | 61,3 | 69,1 | 75,4 |
+| draw (almeno una) | 2,7 | 6,0 | 23,2 | 39,0 | 50,3 | 58,3 | 64,7 | 70,6 | 75,5 | 79,4 |
+| Creatura 6+ | 0 | 0,1 | 1,0 | 5,4 | 16,3 | 36,4 | 54,6 | 67,4 | 76,2 | 82,5 |
+| Threat | 0 | 0 | 0 | 0,3 | 1,8 | 7,8 | 22,7 | 44,6 | 62,9 | 74,7 |
+| Kill | 0 | 0 | 0 | 0 | 0 | 0,1 | 0,9 | 5,9 | 21,0 | 42,1 |
+| Comandante | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- **Ramp, con Muldrotha:** 21 carte, 20 con works_pct >= 90. Sotto c'è solo Teval (88,6%, opp 90).
+- **Ramp, senza:** 20 su 21 >= 90. Teval 89,2%.
+- **Collo di bottiglia:** payoff, con 50% a T7 e 80% a T9. Senza comandante l'80% non arriva.
+- **Mana:** con Muldrotha `avg_spent` a T6 è 6,83 contro `avg_mana` 7,72, con 5,79 carte bloccate a fine partita. `color_screw` va da 7,1% a T1 a 0,7% a T10.
+- **Stime `opp`:** con x0.8 e x1.2 il goal a T9 va da 48,9 a 52,1 (con Muldrotha), quindi la conclusione non cambia.
+
+**Carte con works_pct sotto 70** (con Muldrotha; non ho riletto in tag.json le condizioni mancanti di ciascuna):
+
+| Carta | works_pct | opp |
+|---|---|---|
+| Living Death (engine/recursion; sweeper) | 34,9; 31,9 | 100; 90 |
+| Cyclonic Rift (sweeper) | 40,9 | 90 |
+| Field of the Dead | 64,6 | 70 |
+| Braids | 68,9 | 70 |
+| Palantír | 69,3 (nessuna condizione) | 70 |
+| Haywire Mite | 69,6 | 70 |
+| Seal of Primordium | 69,8 (nessuna condizione) | 70 |
+
+## 2. Verifica dell'obiezione (5000 partite, stessi semi, margine 95% appaiato)
+
+| Misura | Lista | Forest al posto di Buried Alive | Careful Study al posto di Blastoneuron |
+|---|---|---|---|
+| 6+ T4 | 4,0 | 3,0 (-1,0 ±0,3) PAREGGIO | 4,9 (+0,9 ±0,3) PAREGGIO |
+| 6+ T5 | 8,8 | 7,1 (-1,7 ±0,4) PAREGGIO | 10,2 (+1,4 ±0,4) PAREGGIO |
+| 6+ T6 | 27,0 | 24,4 (-2,6 ±0,6) PAREGGIO | 29,9 (+2,9 ±0,6) PAREGGIO |
+| Threat T7 | 25,0 | 23,5 (-1,5 ±0,7) PAREGGIO | 24,5 (-0,5 ±0,7) PAREGGIO |
+| Threat T8 | 57,6 | 55,9 (-1,7 ±0,7) PAREGGIO | 55,6 (-2,0 ±0,8) PAREGGIO |
+| Kill T9 | 32,8 | 33,9 (+1,1 ±0,7) PAREGGIO | 31,8 (-1,1 ±0,8) PAREGGIO |
+| Kill T10 | 64,8 | 64,6 (-0,1 ±0,7) PAREGGIO | 63,9 (-0,8 ±0,8) PAREGGIO |
+| Goal T7 | 15,1 | 16,1 (+1,0 ±0,4) PAREGGIO | 11,3 (-3,8 ±0,6) meglio la lista |
+| Goal T8 | 32,3 | 33,6 (+1,3 ±0,6) PAREGGIO | 24,6 (-7,7 ±0,9) meglio la lista |
+| Goal T9 | 50,6 | 51,6 (+1,0 ±0,6) PAREGGIO | 41,0 (-9,5 ±0,9) meglio la lista |
+| Goal T10 | 66,4 | 66,8 (+0,4 ±0,6) PAREGGIO | 58,2 (-8,3 ±0,9) meglio la lista |
+
+- **Senza Buried Alive:** i cali sulla creatura 6+ sono statisticamente reali ma sotto la soglia di 3 punti. Si indebolisce Living Death (engine/recursion da 34,2 a 28,2; sweeper da 31,2 a 26,0).
+- **Careful Study:** è la prima in ordine alfabetico tra le carte taggate `discard`/`loot`/`outlet` mostrate da tag.json, ed è legale nei colori. Il suo `discard` lavora all'89,6%. Il calo del goal dipende anche dal fatto che si toglie un payoff del goal (Blastoneuron).
+- **Limite di questa prova:** è uno scarto una tantum. Non misura un outlet ripetibile come Putrid Imp.
+- **Non misurato:** le due varianti senza comandante.
+
+## Comandi e metodo
+- `deck.py analyze` sulla lista.
+- `tags.py validate` con `muldrotha.json` e con `senza2.json`. Non ho visto `ERRORE`; ho letto solo la coda dell'output, con note "solo Scryfall".
+- `sim.py run ... --goal ramp:2,selfmill:2,payoff:2 --games 10000`, nei due scenari.
+- `sim.py compare` dà il margine solo sul goal. Per 6+, threat e kill ho usato uno script temporaneo, `/tmp/claude-0/s/206943203193/scratchpad/m/cmp.py`, che importa `sim.py` e applica la stessa formula appaiata con gli stessi semi.
+- Non ho modificato liste, tag o script. `mtg/liste/muldrotha-finale.txt` e `mtg/tag/muldrotha.json` risultavano già modificati e non committati in git all'inizio.
+
+**Impronta:** `lista=d807b7c9 modello=be0251c0 tag=b31e3d2b`
+
+**Limiti che contano qui:** non ci sono bloccanti, rimozioni o avversari. X vale 0. Non sono simulate copie, scelta dei bersagli, terre extra per turno né la pedina-copia di Blastoneuron.
+
+**Memoria:** ho visto solo l'indice nello snapshot, che segnala una nota "le scelte dell'utente prevalgono su quelle degli agenti". Non l'ho aperta perché non incide su questa misura. Non ho nulla di nuovo da salvare.
+
+---
+
+# Misura precedente: confronti tra carte, con Wound Reflection ancora in lista
+
 Autore: `mtg-math`. Testo integrale.
 
 ## Misura del mazzo Muldrotha (muldrotha-finale)

@@ -222,3 +222,54 @@ Il mana di attivazione di Bauble, Capsule e Deed non viene mai speso: `needs man
 
 **Nota sulla lista**
 Lord of Extinction, Overwhelming Stampede, Earthshaker Giant, Finale of Devastation, Kishla Skimmer e Morbid Opportunist non sono in `mtg/liste/muldrotha-finale.txt`, quindi i loro errori pesano solo se vengono provate come candidate. Pathbreaker Ibex è in sideboard.
+
+---
+
+# Controllo finale
+
+Controllo tag di `/home/user/Codici_Claude_Code/mtg/tag/muldrotha.json`, 30 carte, senza leggere `mtg/controlli/`. Nessun file della repo modificato.
+
+**Carte corrette (26):** Craterhoof Behemoth; Archfiend of Despair; Jarad, Golgari Lich Lord; Syr Konrad, the Grim; Teval, the Balanced Scale; Sidisi, Brood Tyrant; Living Death; Archon of Cruelty; Braids, Arisen Nightmare; Massacre Wurm; Palantír of Orthanc; Gray Merchant of Asphodel; Black Market Connections; Oko, Thief of Crowns; Field of the Dead; Icetill Explorer; The Meathook Massacre; Perpetual Timepiece; Mystic Remora; Pathbreaker Ibex; Hedron Crab; Hedge Maze; Undercity Sewers; Underground Mortuary; Pernicious Deed; Wayfarer's Bauble.
+
+**Errori residui**
+
+Le percentuali vengono da una prova mia: 20.000 partite su `muldrotha-finale.txt`, goal `ramp:2,selfmill:2,payoff:2`, con le condizioni corrette applicate solo in memoria (script nello scratchpad, `/tmp/claude-0/s/206943203193/scratchpad/m.py`).
+
+1. **Grave Researcher // Reanimate**, engine e recursion. **Cambia i risultati** (percentuale della carta).
+   - Testo: "if there are three or more creature cards in your graveyard, this creature becomes prepared".
+   - Tag: `needs {"graveyard:creature": 3}`, `when next_turn`.
+   - Problema: in `sim.py` l'hit di mantenimento rianima (riga 654) prima di `check_pending` (riga 655). Con esattamente 3 creature ne restano 2 e il compito, appena svolto, non viene contato.
+   - Valore giusto (approssimato): `[{"graveyard:creature": 3}, {"graveyard:creature": 2, "left:creature": 1}]`. In alternativa si corregge l'ordine o il conteggio in `sim.py`.
+   - Effetto: works da 84,7% a 93,2%.
+
+2. **Sheoldred, Whispering One**, engine e recursion. Stesso difetto. **Effetto piccolo**.
+   - Testo: "At the beginning of your upkeep, return target creature card from your graveyard to the battlefield".
+   - Tag: `needs {"graveyard:creature": 1}`. Se il bersaglio è l'unico, l'hit lo toglie prima del controllo.
+   - Valore giusto: `[{"graveyard:creature": 1}, {"left:creature": 1}]`.
+   - Effetto: works da 92,5% a 95,1%.
+
+3. **Blastoneuron**, payoff. **Trascurabile**.
+   - Testo: "When this creature enters, exile target creature card with mana value 3 or less from your graveyard".
+   - Tag: `needs [{"left:any": 1}, {"graveyard:smallcreature": 1}]`, `when any`.
+   - Problema: la seconda alternativa conta il payoff anche se una creatura piccola entra nel cimitero dopo l'ETB, quando non succede nulla.
+   - Valore giusto: `{"left:any": 1}`. L'esilio dell'ETB la soddisfa già, perché la base è presa prima di `enter`.
+   - Effetto: works da 99,7% a 99,5%.
+
+4. **Victimize**, solo il `why`. **Trascurabile**.
+   - Testo: "Choose two target creature cards".
+   - Il `why` dice che "il motore può lanciarla con un solo bersaglio nel cimitero". Non è più vero: `ready()` (riga 521) ne richiede due. I valori del tag sono giusti.
+
+Sul totale del goal, le correzioni 1-3 insieme non spostano niente di rilevante (turno 10: 66,1% prima e dopo). Il goal usato non include engine e recursion.
+
+**Approssimazioni non dichiarate (limiti del simulatore, non errori di tag)**
+- **Wayfarer's Bauble** e **Pernicious Deed**: il mana di attivazione ({2} e {X}) non viene pagato, quindi resta disponibile per altri lanci. Per la Bauble può gonfiare un po' i primi turni. Non l'ho misurato.
+- **Pernicious Deed**: non distrugge i tuoi permanenti.
+
+**Osservazione, a tua discrezione**
+- **Gray Merchant**: è `finisher` senza soglia, mentre Craterhoof, Syr Konrad e Ibex ne hanno una. Il danno è simulato correttamente. Nella prova la devozione all'ingresso è al massimo 5 nel 16,6% dei casi (drain di 5 o meno per avversario), e in quei casi il tag conta comunque una chiusura. Non lo considero un errore bloccante.
+
+**Verdetto: da correggere.** L'unico errore che sposta davvero un numero è Grave Researcher. Sheoldred va sistemata nello stesso modo, mentre Blastoneuron e Victimize sono rifiniture.
+
+Dalla memoria non ho usato nulla e non ho niente di nuovo da salvare.
+
+Le quattro correzioni sono state applicate da `mtg-tagger` con i valori indicati qui sopra (impronta `b31e3d2b`).

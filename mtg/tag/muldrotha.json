@@ -1831,14 +1831,9 @@
   "Blastoneuron": {
    "tags": {
     "payoff": {
-     "needs": [
-      {
-       "left:any": 1
-      },
-      {
-       "graveyard:smallcreature": 1
-      }
-     ]
+     "needs": {
+      "left:any": 1
+     }
     }
    },
    "hits": [
@@ -2059,7 +2054,7 @@
    },
    "reanimate": 2,
    "sacrifice": 1,
-   "why": "Sacrifica una creatura, ne rianima due tappate. Approssimazioni: tornano non bloccate (locked impedirebbe anche gli attacchi successivi); il motore può lanciarla con un solo bersaglio nel cimitero, mentre il testo ne richiede due."
+   "why": "Sacrifica una creatura, ne rianima due tappate. Approssimazioni: tornano non bloccate (locked impedirebbe anche gli attacchi successivi)."
   },
   "Archon of Cruelty": {
    "tags": {
@@ -2142,9 +2137,14 @@
      "when": "next_turn"
     },
     "engine": {
-     "needs": {
-      "graveyard:creature": 1
-     },
+     "needs": [
+      {
+       "graveyard:creature": 1
+      },
+      {
+       "left:creature": 1
+      }
+     ],
      "when": "next_turn"
     },
     "removal": {
@@ -2152,9 +2152,14 @@
      "opp": 90
     },
     "recursion": {
-     "needs": {
-      "graveyard:creature": 1
-     },
+     "needs": [
+      {
+       "graveyard:creature": 1
+      },
+      {
+       "left:creature": 1
+      }
+     ],
      "when": "next_turn"
     }
    },
@@ -2172,15 +2177,27 @@
      "when": "next_turn"
     },
     "recursion": {
-     "needs": {
-      "graveyard:creature": 3
-     },
+     "needs": [
+      {
+       "graveyard:creature": 3
+      },
+      {
+       "graveyard:creature": 2,
+       "left:creature": 1
+      }
+     ],
      "when": "next_turn"
     },
     "engine": {
-     "needs": {
-      "graveyard:creature": 3
-     },
+     "needs": [
+      {
+       "graveyard:creature": 3
+      },
+      {
+       "graveyard:creature": 2,
+       "left:creature": 1
+      }
+     ],
      "when": "next_turn"
     }
    },
