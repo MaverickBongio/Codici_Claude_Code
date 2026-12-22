@@ -324,6 +324,9 @@ class Eventi(unittest.TestCase):
         self.metti(g, 0, "play")
         self.assertEqual((g.where[1], g.where[2], g.command, g.new_rocks), ("play", "graveyard", [cmd], []))
         self.assertEqual(g.casts, 1)
+        g.take(cmd)
+        g.resolve(cmd)  # rilanciato
+        self.assertEqual((g.where[cmd], g.casts), ("play", 2))
 
     def test_sepolte_e_scartate_innescano(self):
         konrad = spell("k", hits=[{"on": "fill:creature", "drain": 1, "each": True}])

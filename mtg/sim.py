@@ -548,7 +548,7 @@ class Game:
         self.listeners = [x for x in self.listeners if x[0] != i]
         self.age.pop(i, None)
         if i >= self.size:  # il comandante torna nella zona di comando
-            self.where[i] = "command"
+            self.where[i] = None  # fuori da ogni zona, finché non viene rilanciato
             self.zones["play"].subtract(self.cards[i]["groups"])
             self.command.append(i)
             self.event("fill", [i])
