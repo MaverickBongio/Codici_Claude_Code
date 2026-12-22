@@ -1,7 +1,7 @@
 """Controlla ed esporta il report di un mazzo.
 
 python3 mtg/report.py check  <report.md> <lista.txt>            FAIL se manca una carta, un ragionamento o una fase
-python3 mtg/report.py export <report.md> <lista.txt> --out F    testo per Archidekt, con le categorie del report
+python3 mtg/report.py export <report.md> <lista.txt> --out F    testo per Archidekt: mazzo, poi #Commander (senza sideboard)
 
 Formato delle regole, sotto "## Regole" (una per ogni id di mtg/regole.md):
 ### pesca
@@ -25,7 +25,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from decklist import load, norm, parse_all
+from decklist import load, norm
 
 FIELDS = ("Carte", "Perché questo numero", "Verifica", "Alternative scartate", "Confidenza")
 STATES = ("confermata", "adattata", "sospesa", "da chiedere")
@@ -135,10 +135,8 @@ def main():
     if a.cmd == "check":
         print(json.dumps({"result": "FAIL" if errors else "PASS", "errors": errors}, ensure_ascii=False, indent=1))
         sys.exit(bool(errors))
-    full = {norm(c): c for c in cards}
-    lines = [f"1x {c} [Commander{{top}}]" for c in commanders]
-    lines += [f"{q}x {full[norm(c)]} [{name}]" for name, _, cs, _ in categories(text) for c, q in cs.items()]
-    lines += [f"{q}x {c} [Sideboard]" for c, q in parse_all(Path(a.deck).read_text())[2].items()]
+    lines = [f"{q} {c}" for c, q in cards.items()]
+    lines += ["", "#Commander", *(f"1 {c}" for c in commanders)]
     out = "\n".join(lines) + "\n"
     Path(a.out).write_text(out) if a.out else print(out, end="")
 
