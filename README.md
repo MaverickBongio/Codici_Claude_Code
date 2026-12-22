@@ -15,7 +15,7 @@ Le regole di partenza (8-9 fonti di pesca, terre, ramp…) stanno in `mtg/regole
 
 Il supervisore aggiorna `mtg/report/<nome>.md` a ogni fase e motiva il numero di carte di ogni categoria. `mtg/report.py check` boccia il report se manca una carta, una fase o un ragionamento, se una tua decisione è in sospeso, o se critica, tag e misure si riferiscono a una versione diversa di lista, tag o simulatore; `export` produce il testo per Archidekt.
 
-Le critiche integrali finiscono in `mtg/critiche/`. I controlli dei tag finiscono in `mtg/controlli/`. In caso di conflitto il supervisore segue questo ordine: tue scelte, vincoli, pericolosità, resistenza, costruzione, popolarità.
+Le critiche integrali finiscono in `mtg/critiche/`. I controlli dei tag finiscono in `mtg/controlli/`, le misure in `mtg/misure/`. In caso di conflitto il supervisore segue questo ordine: tue scelte, vincoli, pericolosità, resistenza, costruzione, popolarità.
 
 ## Come nascono le percentuali
 

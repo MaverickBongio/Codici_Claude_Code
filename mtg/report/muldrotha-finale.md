@@ -94,18 +94,34 @@ Segnalata dall'utente al posto di Morbid Opportunist. **Lacuna di ricerca del su
 - Conseguenza: **le percentuali scritte finora in questo report sono da rifare** e la lista è provvisoria. Gli errori vanno in entrambe le direzioni: non si sa ancora quali scelte cambino.
 - Nessuna correzione applicata: prima il tagger sui tag, poi il modello con i suoi test, poi `mtg-math`.
 
+### 16. Diagnosi: tag e modello corretti, nuove misure
+Due giri di controllo su 77 carte, tag corretti da `mtg-tagger` (alcune contestazioni respinte con motivo), simulatore corretto con 13 nuovi test. Misure di `mtg-math`: `mtg/misure/muldrotha.md`. **Sostituiscono tutti i numeri delle fasi precedenti.**
+- Mazzo: 20+ danni in un turno entro il turno 8 al 56,5%, tavolo eliminato entro il 10 al 63,2% (38,4% senza Muldrotha).
+- Pareggi: Palantír e Morbid Opportunist; Wound Reflection e tutte le alternative con Muldrotha; 33, 34 e 35 terre.
+- Netti: Gray Merchant rende il mazzo minaccioso prima di Ibex (3-5 punti ai turni 7-8 con Muldrotha); Ibex al posto di Wound Reflection è meglio senza Muldrotha (+3,8 al turno 10).
+- Contraddizione aperta: per math Living Death e Jarad valgono quanto una Forest; per il critico Living Death è il turno esplosivo. Math non vede le creature avversarie distrutte.
+- Il consiglio di Lord of Extinction dato in precedenza non è sostenuto dalle misure.
+- Aperto: l'ultima versione dei tag non è stata ricontrollata dopo le correzioni; la critica va rifatta sulla lista definitiva.
+
+## Prove
+
+### misura
+Autore: mtg-math
+File: mtg/tag/muldrotha.json
+Impronta: lista=4125505a tag=4d650797 modello=be0251c0
+
 ## Scelte dell'utente
 
 ### Tenere Gray Merchant, Pathbreaker Ibex in sideboard
-Parere contrario: nessuno netto; le misure erano alla pari, ma vanno rifatte
+Parere contrario: nessuno. mtg-math: Gray Merchant minaccia prima, Ibex chiude un po' meglio senza Muldrotha
 Decisione: resta Gray Merchant
 
 ### Palantír of Orthanc al posto di Morbid Opportunist
-Parere contrario: nessuno
+Parere contrario: nessuno. mtg-math: pareggio
 Decisione: applicata
 
 ### Dubbio su Wound Reflection
-Parere contrario: da raccogliere con le misure corrette
+Parere contrario: nessuno a toglierla. mtg-math: pareggio con Muldrotha, Pathbreaker Ibex meglio senza
 Decisione: in attesa
 
 ## Regole
