@@ -9,6 +9,9 @@ Un supervisore analizza la lista rispetto all'obiettivo, assegna le ricerche, co
 | `mtg-edhrec` | carte per uso reale (lift, synergy, average deck, temi) |
 | `mtg-tagger` | compiti di ogni carta e condizioni che servono perché funzioni |
 | `mtg-math` | simulazione: quanto spesso funziona ogni carta, in che turno si completa il piano |
+| `mtg-avversario` | critico indipendente: vede solo lista e obiettivo e cerca come batterla |
+
+Le critiche integrali finiscono in `mtg/critiche/`. In caso di conflitto il supervisore segue questo ordine: vincoli, pericolosità, resistenza, costruzione, popolarità.
 
 ## Come nascono le percentuali
 
