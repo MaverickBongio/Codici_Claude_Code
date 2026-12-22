@@ -1,0 +1,12 @@
+{
+  "name": "codici-claude",
+  "description": "Plugin Claude Code personali",
+  "owner": { "name": "MaverickBongio" },
+  "plugins": [
+    {
+      "name": "agent-radar",
+      "source": "./agent-radar",
+      "description": "Mappa, regole e chiamate reali degli agenti Claude Code di ogni progetto"
+    }
+  ]
+}

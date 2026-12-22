@@ -1,0 +1,6 @@
+{
+  "name": "agent-radar",
+  "version": "0.1.0",
+  "description": "UI locale che mostra gli agenti Claude Code: connessioni, regole, quando e come vengono chiamati",
+  "author": { "name": "MaverickBongio" }
+}

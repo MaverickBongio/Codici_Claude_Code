@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Radar</title>
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef0f4,#0a0f1d);--panel:light-dark(#fff,#131a2c);--soft:light-dark(#f4f5f8,#1b2439);
+ --ink:light-dark(#111a2e,#e8ecf6);--dim:light-dark(#566078,#9aa6c0);--line:light-dark(#d5dae4,#2b3650);
+ --edge:light-dark(#8792a8,#66738f);--bar:light-dark(#2c5fc4,#6d9bf2);--hot:light-dark(#c70d53,#ff5c94);
+ --bad:light-dark(#b3261e,#ff8a80);--warn:light-dark(#8a5300,#f2b45c);--ok:light-dark(#1c7040,#6fcf97)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+header{background:#0b1f4b;color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:20px;margin:0;font-weight:700}
+header select{background:#1b3268;color:#fff;border:1px solid #47609c;border-radius:6px;padding:8px;max-width:min(340px,100%)}
+#live{margin-left:auto;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:16px;padding:16px 20px;align-items:start}
+section,aside{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+section{margin-bottom:16px}
+h2{font-size:17px;margin:0}
+h3{font-size:14px;margin:20px 0 6px;color:var(--dim);font-weight:600}
+.head{padding:14px 16px 6px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.head label{margin-left:auto;font-size:14px}
+.legend{font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 18px;padding:0 16px 8px}
+.legend svg{vertical-align:middle;margin-right:5px}
+.scroll{overflow:auto}
+#map{position:relative;margin:4px 16px 16px}
+#map svg{position:absolute;inset:0;pointer-events:none}
+.node{position:absolute;height:62px;text-align:left;background:var(--soft);border:1px solid var(--edge);border-radius:8px;padding:7px 11px;overflow:hidden}
+.node b,.node span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node span{font-size:13px;color:var(--dim)}
+.node.idle{border-style:dashed}
+.node.main{background:#0b1f4b;border-color:#0b1f4b;color:#fff}.node.main span{color:#c9d5f2}
+.node.on,.row.on{box-shadow:0 0 0 2px var(--hot)}
+.node.live{border:2px solid var(--hot)}
+.turn{border-top:1px solid var(--line);padding:12px 16px}
+.ask{margin:0 0 6px;font-size:14px;display:flex;gap:10px}
+.ask time{color:var(--dim);flex:none}
+.ask q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:minmax(110px,34%) 1fr 72px;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:5px 6px;border-radius:6px}
+.row:hover{background:var(--soft)}
+.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .d{font-size:13px;color:var(--dim);text-align:right}
+.track{position:relative;height:14px;background:var(--soft);border-radius:4px}
+.track i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--bar);min-width:3px}
+.row.err i{background:var(--bad)}.row.live i{background:var(--hot)}.row.cut i{opacity:.45}
+aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:16px}
+aside h2{overflow-wrap:anywhere}
+.back{border:0;background:none;color:var(--bar);padding:0 0 8px}
+.sub{color:var(--dim);font-size:14px;margin:2px 0 0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:8px;padding:12px;margin:0;font:13px/1.5 ui-monospace,Consolas,monospace;max-height:420px;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips>*{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{font-weight:600;color:var(--dim);font-size:13px}
+td.r,th.r{text-align:right;white-space:nowrap}
+.link{border:0;background:none;padding:0;color:var(--bar);text-align:left;overflow-wrap:anywhere}
+.check{border-top:1px solid var(--line);padding:8px 0;font-size:14px;overflow-wrap:anywhere}
+.errore,.interrotto{color:var(--bad)}.avviso{color:var(--warn)}.finito{color:var(--ok)}.nota{color:var(--dim)}.corso{color:var(--hot)}
+.empty{padding:16px;color:var(--dim)}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr);padding:12px}aside{position:static;max-height:none}header{padding:12px}#live{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Agent Radar</h1>
+ <select id="project" aria-label="Progetto"></select>
+ <select id="session" aria-label="Sessione"></select>
+ <span id="live" role="status"></span>
+</header>
+<main>
+ <div>
+  <section>
+   <div class="head"><h2>Connessioni</h2><label id="plugwrap"><input type="checkbox" id="plug"> <span id="pluglabel"></span></label></div>
+   <div class="legend">
+    <span><svg width="34" height="8"><path d="M0 4h34" stroke="var(--bar)" stroke-width="3"/></svg>chiamata avvenuta, col numero</span>
+    <span><svg width="34" height="8"><path d="M0 4h34" stroke="var(--edge)" stroke-width="1.5" stroke-dasharray="4 4"/></svg>scritta nelle regole, mai avvenuta</span>
+    <span>La sessione può comunque chiamare ogni agente in base alla sua descrizione.</span>
+   </div>
+   <div class="scroll"><div id="map"></div></div>
+  </section>
+  <section>
+   <div class="head"><h2>Chiamate</h2><span class="sub">Raggruppate per la richiesta che le ha provocate</span></div>
+   <div id="calls"></div>
+  </section>
+ </div>
+ <aside id="panel" aria-live="off"></aside>
+</main>
+<script>
+{
+const STATIC = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const hash = new URLSearchParams(location.hash.slice(1));
+let data = STATIC, etag = "", pick = null, session = "", mapKey = "", panelKey = "", callsKey = "";
+let project = STATIC ? STATIC.project.id : hash.get("project") || "";
+let root = hash.get("root") || "";
+
+const NAMES = {main: "Sessione principale"};
+const label = id => NAMES[id] || id;
+const day = t => new Date(t * 1000).toLocaleString("it", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+const hour = t => new Date(t * 1000).toLocaleTimeString("it", {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+const num = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " M" : n >= 1e4 ? Math.round(n / 1e3) + " mila" : n.toLocaleString("it");
+const span = s => s < 10 ? s.toFixed(1).replace(".", ",") + " s" : s < 60 ? Math.round(s) + " s" : s < 3600 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
+const work = r => r.segments.reduce((t, [a, b]) => t + b - a, 0);
+const model = m => String(m || "").replace(/^claude-/, "");
+const list = v => Array.isArray(v) ? v.join(", ") : String(v ?? "");
+const runs = () => data.runs.filter(r => !session || r.session === session);
+const sessions = () => data.sessions.filter(s => !session || s.id === session);
+const key = r => r.session + "/" + r.id;
+const status = r => `<span class="${r.status === "in corso" ? "corso" : esc(r.status)}">${esc(r.status)}</span>`;
+const go = (kind, id, text) => `<button class="link" data-kind="${kind}" data-id="${esc(id)}">${esc(text ?? label(id))}</button>`;
+
+/* ---- collegamenti osservati e dichiarati ---- */
+function graph() {
+  const nodes = new Map(), edges = new Map(), used = new Map();
+  const add = (id, kind, info = {}) => nodes.has(id) || nodes.set(id, {id, kind, ...info});
+  const link = (from, to, count) => {
+    const k = JSON.stringify([from, to]), e = edges.get(k) || {from, to, count: 0};
+    e.count += count; edges.set(k, e);
+  };
+  add("main", "main");
+  for (const s of data.skills) add("/" + s.id, "skill", {def: s});
+  for (const a of data.agents) add(a.id, "agent", {def: a});
+  for (const s of sessions()) {
+    if (s.agent) { add(s.agent, "agent"); link("main", s.agent, 1); used.set(s.agent, (used.get(s.agent) || 0) + 1); }
+    for (const k of s.skills) if (nodes.has("/" + k.id)) { link("main", "/" + k.id, 1); used.set("/" + k.id, (used.get("/" + k.id) || 0) + 1); }
+  }
+  for (const r of runs()) {
+    add(r.type, "agent"); add(r.caller, "agent");
+    link(r.caller, r.type, 1); used.set(r.type, (used.get(r.type) || 0) + 1);
+  }
+  for (const e of data.edges) if (nodes.has(e.from) && nodes.has(e.to)) link(e.from, e.to, 0);
+  const linked = new Set([...edges.values()].flatMap(e => [e.from, e.to]));
+  const hidden = [...nodes.values()].filter(n => n.def?.scope === "plugin" && !used.has(n.id));
+  if (!$("plug").checked) hidden.forEach(n => nodes.delete(n.id));
+  /* le skill che non toccano agenti non dicono nulla sulla mappa */
+  for (const n of [...nodes.values()]) if (n.kind === "skill" && !data.edges.some(e => e.from === n.id)) nodes.delete(n.id);
+  return {nodes, edges: [...edges.values()].filter(e => nodes.has(e.from) && nodes.has(e.to)), used, linked, hidden};
+}
+
+function drawMap() {
+  const g = graph(), H = 62, GY = 18, room = $("map").parentElement.clientWidth - 34;
+  let W = 190, GX = 110;
+  const live = new Set(runs().filter(r => r.status === "in corso").map(r => r.type));
+  const k = JSON.stringify([[...g.nodes.keys()], g.edges, [...g.used], [...live], pick, room]);
+  $("plugwrap").hidden = !g.hidden.length;
+  $("pluglabel").textContent = `Mostra anche ${g.hidden.length} agenti di plugin mai usati`;
+  if (k === mapKey) return;
+  mapKey = k;
+  /* colonna = distanza dalla sessione; chi non ha chiamanti sta accanto alle skill */
+  const col = new Map([["main", 0]]);
+  for (const n of g.nodes.values()) if (n.kind === "skill") col.set(n.id, 1);
+  const inbound = id => g.edges.some(e => e.to === id && e.from !== id);
+  let wave = [...col.keys()];
+  for (const n of g.nodes.values()) if (!col.has(n.id) && !inbound(n.id)) { col.set(n.id, 1); wave.push(n.id); }
+  const place = () => { while (wave.length) {
+    const next = [];
+    for (const from of wave) for (const e of g.edges) if (e.from === from && !col.has(e.to)) { col.set(e.to, col.get(from) + 1); next.push(e.to); }
+    wave = next;
+  } };
+  place();
+  for (const id of g.nodes.keys()) if (!col.has(id)) { col.set(id, 1); wave = [id]; place(); }
+  /* chi delega va una colonna prima dei suoi delegati, se non ci sono cicli */
+  for (let i = 0; i < 6; i++) for (const e of g.edges) {
+    const back = g.edges.some(x => x.from === e.to && x.to === e.from);
+    if (!back && e.from !== e.to && col.get(e.to) <= col.get(e.from) && col.get(e.from) < 5) col.set(e.to, col.get(e.from) + 1);
+  }
+  const columns = [];
+  for (const id of g.nodes.keys()) (columns[col.get(id)] ||= []).push(id);
+  const cols = columns.filter(Boolean), pos = new Map();
+  /* con molte colonne stringe nodi e spazi prima di ricorrere allo scorrimento */
+  const step = Math.max(215, Math.min(300, (room + 70) / cols.length));
+  W = Math.min(190, step - 65); GX = step - W;
+  const tall = Math.max(...cols.map(c => c.length)) * (H + GY) - GY;
+  cols.forEach((ids, x) => {
+    const mean = id => { const ys = g.edges.filter(e => e.to === id && pos.has(e.from)).map(e => pos.get(e.from).y); return ys.length ? ys.reduce((a, b) => a + b) / ys.length : 1e9; };
+    ids.map(id => [id, mean(id)]).sort((a, b) => a[1] - b[1]).forEach(([id], y) =>
+      pos.set(id, {x: x * (W + GX), y: (tall - (ids.length * (H + GY) - GY)) / 2 + y * (H + GY)}));
+  });
+  const loops = g.edges.some(e => pos.get(e.to).x === (cols.length - 1) * (W + GX) && pos.get(e.from).x >= pos.get(e.to).x);
+  const width = cols.length * (W + GX) - GX + (loops ? 45 : 0);
+  let paths = "", tags = "";
+  for (const e of [...g.edges].sort((a, b) => a.count - b.count)) {
+    const a = pos.get(e.from), b = pos.get(e.to), sel = pick?.kind === "agent" && (pick.id === e.from || pick.id === e.to);
+    let x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, d;
+    if (b.x > a.x) { const c = Math.min(60, (x2 - x1) / 2); d = `M${x1} ${y1}C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`; }
+    else { x2 = b.x + W; if (e.from === e.to) { y1 -= 14; y2 += 14; } d = `M${x1} ${y1}C${x1 + 45} ${y1} ${x2 + 45} ${y2} ${x2} ${y2}`; }
+    const colour = sel ? "var(--hot)" : e.count ? "var(--bar)" : "var(--edge)";
+    paths += `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${e.count ? Math.min(6, 1.5 + Math.log2(e.count + 1)) : 1.3}" ${e.count ? "" : 'stroke-dasharray="4 4"'}/>`;
+    if (e.count) {
+      const tx = b.x > a.x ? x2 - 24 : Math.max(x1, x2) + 20, ty = b.x > a.x ? y2 : (y1 + y2) / 2;
+      tags += `<rect x="${tx - 12}" y="${ty - 10}" width="24" height="20" rx="5" fill="var(--panel)" stroke="${colour}"/><text x="${tx}" y="${ty + 4.5}" text-anchor="middle" font-size="13" fill="var(--ink)">${e.count}</text>`;
+    }
+  }
+  const nodes = [...pos].map(([id, p]) => {
+    const n = g.nodes.get(id), times = g.used.get(id) || 0;
+    const kind = n.kind === "skill" ? "skill" : n.def ? model(n.def.model) || "modello ereditato" : "integrato";
+    const text = id === "main" ? "tu e Claude" : `${kind} · ${times ? times + (times === 1 ? " uso" : " usi") : "mai usato"}`;
+    const css = ["node", id === "main" && "main", !times && id !== "main" && "idle", live.has(id) && "live", pick?.kind === "agent" && pick.id === id && "on"].filter(Boolean).join(" ");
+    return `<button class="${css}" style="left:${p.x}px;top:${p.y}px;width:${W}px" title="${esc(label(id))}" data-kind="agent" data-id="${esc(id)}"><b>${esc(label(id))}</b><span>${esc(live.has(id) ? "in corso ora" : text)}</span></button>`;
+  }).join("");
+  $("map").style.cssText = `width:${width}px;height:${tall}px`;
+  $("map").innerHTML = `<svg width="${width}" height="${tall}" aria-hidden="true">${paths}${tags}</svg>${nodes}`;
+}
+
+/* ---- chiamate nel tempo ---- */
+function drawCalls() {
+  const all = runs(), k = JSON.stringify([session, pick, all.map(r => [r.id, r.status, r.segments])]);
+  if (k === callsKey) return;
+  callsKey = k;
+  const groups = new Map();
+  for (const r of all) { const g = r.session + "|" + r.rootTurn; (groups.get(g) || groups.set(g, []).get(g)).push(r); }
+  const start = rs => Math.min(...rs.map(r => r.ts));
+  const sorted = [...groups.values()].sort((a, b) => start(b) - start(a));
+  $("calls").innerHTML = sorted.slice(0, 60).map(rs => {
+    const s = data.sessions.find(x => x.id === rs[0].session), t = s?.turns[rs[0].rootTurn];
+    const t0 = start(rs), t1 = Math.max(...rs.flatMap(r => r.segments.map(x => x[1]))), all = Math.max(t1 - t0, .1);
+    /* i figli subito sotto il padre */
+    const ids = new Set(rs.map(r => r.id)), tree = [];
+    const walk = parent => rs.filter(r => parent === null ? !ids.has(r.parent) : r.parent === parent).forEach(r => { tree.push(r); walk(r.id); });
+    walk(null);
+    return `<div class="turn"><p class="ask"><time>${esc(day(t?.ts || t0))}</time><q>${esc(t?.text || "richiesta non trovata")}</q></p>` + tree.map(r => {
+      const css = {"errore": "err", "in corso": "live", "interrotto": "cut"}[r.status] || "";
+      const on = pick?.kind === "run" && pick.id === key(r) ? "on" : "";
+      return `<button class="row ${css} ${on}" data-kind="run" data-id="${esc(key(r))}" title="${esc(`${label(r.caller)} → ${r.type}: ${r.description}`)}">
+<span class="n" style="padding-left:${r.depth * 16}px">${r.depth ? "↳ " : ""}<b>${esc(r.type)}</b> ${esc(r.description)}</span>
+<span class="track">${r.segments.map(([a, b]) => `<i style="left:${((a - t0) / all * 100).toFixed(2)}%;width:${((b - a) / all * 100).toFixed(2)}%"></i>`).join("")}</span>
+<span class="d">${r.status === "in corso" ? "in corso" : r.status === "finito" ? span(work(r)) : esc(r.status)}</span></button>`;
+    }).join("") + `</div>`;
+  }).join("") + (sorted.length > 60 ? `<p class="empty">Mostrate le 60 richieste più recenti su ${sorted.length}. Scegli una sessione per vedere le altre.</p>` : "")
+    || `<p class="empty">Nessun agente chiamato ${session ? "in questa sessione" : "nelle sessioni lette"}. Le chiamate compaiono qui appena avvengono.</p>`;
+}
+
+/* ---- pannello ---- */
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map((h, i) => `<th${i ? ' class="r"' : ""}>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+const block = (title, body) => body ? `<h3>${title}</h3>${body}` : "";
+const pre = text => text ? `<pre>${esc(text)}</pre>` : "";
+const checks = cs => cs.map(c => `<div class="check"><b class="${esc(c.level)}">${esc(c.level[0].toUpperCase() + c.level.slice(1))}</b> ${go("agent", c.agent)}<br>${esc(c.text)}</div>`).join("");
+
+function overview() {
+  const all = runs(), g = graph(), by = new Map();
+  for (const r of all) { const x = by.get(r.type) || {n: 0, t: 0, out: 0, err: 0}; x.n++; x.t += work(r); x.out += r.tokens.out; x.err += r.status === "errore"; by.set(r.type, x); }
+  const unused = data.agents.filter(a => a.scope !== "plugin" && !g.used.has(a.id));
+  return `<h2>${esc(data.project.root.split(/[\\/]/).pop())}</h2><p class="sub">${esc(data.project.root)}</p>
+<p>${all.length} ${all.length === 1 ? "chiamata" : "chiamate"} in ${sessions().length} ${sessions().length === 1 ? "sessione" : "sessioni"}. ${unused.length} agenti del progetto o tuoi non sono mai stati usati${session ? " qui" : ""}.</p>
+${data.hiddenSessions ? `<p class="sub">${data.hiddenSessions} sessioni più vecchie non lette: usa --sessions per includerle.</p>` : ""}
+${block("Uso per agente", by.size ? table(["Agente", "Chiamate", "Tempo", "Token scritti"], [...by].sort((a, b) => b[1].n - a[1].n).map(([id, x]) => `<tr><td>${go("agent", id)}${x.err ? ` <span class="errore">${x.err} in errore</span>` : ""}</td><td class="r">${x.n}</td><td class="r">${span(x.t)}</td><td class="r">${num(x.out)}</td></tr>`)) : "")}
+${block("Controlli sulle regole", checks(data.checks) || "<p>Nessun problema trovato.</p>")}
+${block("Mai usati", unused.length ? `<div class="chips">${unused.map(a => go("agent", a.id)).join("")}</div>` : "")}`;
+}
+
+function agentPanel(id) {
+  const g = graph(), n = g.nodes.get(id), defs = data.agents.filter(a => a.id === id);
+  const def = defs[0] || (id[0] === "/" && data.skills.find(s => "/" + s.id === id));
+  const near = (a, b) => g.edges.filter(e => e[a] === id).map(e => `<tr><td>${go("agent", e[b])}</td><td class="r">${e.count || "solo scritta"}</td></tr>`);
+  const mine = runs().filter(r => r.type === id).sort((a, b) => b.ts - a.ts);
+  let rules;
+  if (id === "main") rules = block("Regole comuni (CLAUDE.md)", data.memory.map(m => `<p class="sub">${esc(m.path)}</p>${pre(m.body)}`).join("") || "<p>Questo progetto non ha CLAUDE.md.</p>");
+  else if (!def) rules = `<p>Agente integrato in Claude Code, oppure non più presente: le sue regole non sono in un file leggibile. Prompt e risposte sì, qui sotto.</p>`;
+  else {
+    const skip = ["name", "description", "tools"];
+    const front = Object.entries(def.front).filter(([k]) => !skip.includes(k));
+    rules = block("Quando viene scelto", `<p style="margin:0">${esc(def.description || "Nessuna descrizione.")}</p>`)
+      + (id[0] === "/" ? "" : block("Strumenti", `<div class="chips">${def.tools ? def.tools.map(t => `<span>${esc(t)}</span>`).join("") : "<span>tutti (campo assente)</span>"}</div>`))
+      + block("Altre impostazioni", front.length ? table(["Campo", "Valore"], front.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r" style="white-space:pre-wrap">${esc(list(v))}</td></tr>`)) : "")
+      + block("Controlli", checks(data.checks.filter(c => c.agent === id)))
+      + block("Regole", pre(def.body) || "<p>Il file non contiene istruzioni.</p>");
+  }
+  return `<button class="back" data-kind="home">← Panoramica</button><h2>${esc(label(id))}</h2>
+<p class="sub">${def ? `${esc(def.scope)} · ${esc(def.path)}` : id === "main" ? "La conversazione da cui parte tutto" : "nessun file di definizione"}</p>
+${block("Chi lo chiama", near("to", "from").length ? table(["Da", "Chiamate"], near("to", "from")) : id === "main" ? "" : "<p style='margin:0'>Nessun collegamento scritto: lo sceglie Claude dalla descrizione, o tu per nome.</p>")}
+${block("Chi chiama", near("from", "to").length ? table(["Verso", "Chiamate"], near("from", "to")) : "")}
+${rules}
+${block("Ultime chiamate", mine.length ? table(["Compito", "Quando"], mine.slice(0, 30).map(r => `<tr><td>${go("run", key(r), r.description || "senza descrizione")}</td><td class="r">${day(r.ts)}</td></tr>`)) : "")}`;
+}
+
+function runPanel(id) {
+  const r = data.runs.find(x => key(x) === id);
+  if (!r) return overview();
+  const ask = data.sessions.find(s => s.id === r.session)?.turns[r.rootTurn], count = {};
+  r.tools.forEach(t => count[t.name] = (count[t.name] || 0) + 1);
+  return `<button class="back" data-kind="home">← Panoramica</button><h2>${esc(r.description || r.type)}</h2>
+<p class="sub">${go("agent", r.caller)} → ${go("agent", r.type)} · ${status(r)}</p>
+${table(["Dato", "Valore"], [["Inizio", day(r.ts)], ["Tempo di lavoro", span(work(r))], ["Modello", model(r.model) || "ignoto"], ["Modalità", r.background ? "in background" : "in primo piano"], ["Riprese", r.followups.length], ["Token letti nuovi", num(r.tokens.in)], ["Token letti da cache", num(r.tokens.cache)], ["Token scritti", num(r.tokens.out)]].map(([a, b]) => `<tr><td>${a}</td><td class="r">${esc(b)}</td></tr>`))}
+${block("Richiesta che l'ha provocata", pre(ask?.text))}
+${block("Incarico ricevuto", pre(r.prompt))}
+${r.followups.map((t, i) => block(`Ripresa ${i + 1}`, pre(t))).join("")}
+${block(r.status === "in corso" ? "Ultimo messaggio" : "Risposta", pre(r.report))}
+${block(`Strumenti usati (${r.toolCount})`, r.tools.length ? `<div class="chips">${Object.entries(count).map(([n, c]) => `<span>${esc(n)} × ${c}</span>`).join("")}</div><br>` + table(["Passo", "Durata"], r.tools.map(t => `<tr><td><span class="sub">${hour(t.ts)}</span> <b>${esc(t.name)}</b>${t.error ? ' <span class="errore">errore</span>' : ""}<br>${esc(t.info)}</td><td class="r">${t.end ? span(t.end - t.ts) : "–"}</td></tr>`)) : "")}`;
+}
+
+function drawPanel(moved) {
+  const html = !pick ? overview() : pick.kind === "agent" ? agentPanel(pick.id) : runPanel(pick.id);
+  if (html === panelKey) return;
+  panelKey = html;
+  const panel = $("panel"), top = panel.scrollTop, inner = [...panel.querySelectorAll("pre")].map(p => p.scrollTop);
+  panel.innerHTML = html;
+  if (moved) panel.scrollTop = 0;
+  else { panel.scrollTop = top; panel.querySelectorAll("pre").forEach((p, i) => p.scrollTop = inner[i] || 0); }
+}
+
+const option = (value, text, on) => `<option value="${esc(value)}"${on ? " selected" : ""}>${esc(text)}</option>`;
+function setOptions(el, html) { if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } }
+
+function draw(moved) {
+  if (session && !data.sessions.some(s => s.id === session)) session = "";
+  setOptions($("project"), data.projects.map(p => option(p.id, p.root.split(/[\\/]/).slice(-2).join("/"), p.id === data.project.id)).join(""));
+  const busy = new Map();
+  data.runs.forEach(r => busy.set(r.session, (busy.get(r.session) || 0) + 1));
+  setOptions($("session"), option("", "Tutte le sessioni", !session) + data.sessions.map(s => option(s.id, `${day(s.ts)} · ${busy.get(s.id) || 0} chiamate · ${s.title.slice(0, 50)}`, s.id === session)).join(""));
+  const live = data.runs.filter(r => r.status === "in corso").length;
+  $("live").textContent = STATIC ? "Copia statica" : live ? `${live} in corso ora` : "In ascolto";
+  drawMap(); drawCalls(); drawPanel(moved);
+}
+
+document.addEventListener("click", event => {
+  const el = event.target.closest("[data-kind]");
+  if (!el) return;
+  pick = el.dataset.kind === "home" ? null : {kind: el.dataset.kind, id: el.dataset.id};
+  const outside = !el.closest("aside");
+  draw(true);
+  if (outside && innerWidth <= 960) $("panel").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+});
+$("session").onchange = e => { session = e.target.value; if (pick?.kind === "run") pick = null; draw(true); };
+$("plug").onchange = () => draw();
+$("project").onchange = e => { project = e.target.value; root = ""; session = ""; pick = null; etag = ""; history.replaceState(null, "", "#project=" + encodeURIComponent(project)); load(); };
+
+addEventListener("resize", () => data && drawMap());
+
+let asked = 0;
+async function load() {
+  const mine = ++asked;
+  try {
+    const reply = await fetch(`api/data?project=${encodeURIComponent(project)}&root=${encodeURIComponent(root)}`, {headers: etag ? {"If-None-Match": etag} : {}, cache: "no-store"});
+    if (mine !== asked) return;
+    if (reply.status === 304) { if (data) draw(); return; }
+    if (!reply.ok) throw new Error((await reply.json()).error);
+    const next = await reply.json();
+    if (mine !== asked) return;
+    etag = reply.headers.get("ETag") || ""; data = next; draw();
+  } catch (error) {
+    if (mine !== asked) return;
+    etag = "";
+    $("live").textContent = error instanceof TypeError ? "Server spento: rilancia agent-radar" : `Errore: ${error.message}`;
+  }
+}
+if (STATIC) draw();
+else { const loop = async () => { if (!document.hidden) await load(); setTimeout(loop, 2000); }; loop(); }
+}
+</script>
+</body>
+</html>
