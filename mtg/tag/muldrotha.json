@@ -97,7 +97,8 @@
      }
     }
    },
-   "why": "Rianima una creatura; 'any' perché un giocatore la tiene in mano finché c'è un bersaglio (considerate solo le proprie)."
+   "why": "Rianima una creatura; 'any' perché un giocatore la tiene in mano finché c'è un bersaglio (considerate solo le proprie).",
+   "reanimate": 1
   },
   "Arboreal Grazer": {
    "tags": {
@@ -208,7 +209,13 @@
     }
    },
    "cards_turn": 1,
-   "why": "Sacrifica un altro permanente nel proprio turno finale; drain e pesca se l'avversario non sacrifica."
+   "why": "Sacrifica un altro permanente nel proprio turno finale; drain e pesca se l'avversario non sacrifica.",
+   "hits": [
+    {
+     "on": "turn",
+     "drain": 1
+    }
+   ]
   },
   "Cultivate": {
    "tags": {
@@ -495,7 +502,8 @@
     }
    },
    "sac": true,
-   "why": "Rianima tappandosi e sacrificandosi."
+   "why": "Rianima tappandosi e sacrificandosi.",
+   "reanimate": 1
   },
   "Dryad of the Ilysian Grove": {
    "tags": {
@@ -670,7 +678,13 @@
     }
    },
    "mana": 1,
-   "why": "Tutto parte da creature che lasciano il cimitero: pedina Plant che poi dà mana."
+   "why": "Tutto parte da creature che lasciano il cimitero: pedina Plant che poi dà mana.",
+   "hits": [
+    {
+     "on": "left:creature",
+     "tokens": 1
+    }
+   ]
   },
   "Jin-Gitaxias, Core Augur": {
    "tags": {
@@ -737,7 +751,14 @@
      "opp": 90
     }
    },
-   "why": "Un serpente 3/3 a ogni mantenimento: chiude la partita."
+   "why": "Un serpente 3/3 a ogni mantenimento: chiude la partita.",
+   "hits": [
+    {
+     "on": "turn",
+     "tokens": 3,
+     "count": 2
+    }
+   ]
   },
   "Living Death": {
    "tags": {
@@ -758,7 +779,8 @@
      "opp": 90
     }
    },
-   "why": "Rianimazione di massa; entrambi i compiti richiedono creature nel proprio cimitero, per non lanciarla a vuoto."
+   "why": "Rianimazione di massa; entrambi i compiti richiedono creature nel proprio cimitero, per non lanciarla a vuoto.",
+   "reanimate": 99
   },
   "Lotus Cobra": {
    "tags": {
@@ -835,7 +857,8 @@
      }
     }
    },
-   "why": "Rianima una creatura; 'any' come Animate Dead."
+   "why": "Rianima una creatura; 'any' come Animate Dead.",
+   "reanimate": 1
   },
   "Nevinyrral's Disk": {
    "tags": {
@@ -867,7 +890,13 @@
      "opp": 90
     }
    },
-   "why": "+1 neutralizza creatura o artefatto."
+   "why": "+1 neutralizza creatura o artefatto.",
+   "hits": [
+    {
+     "on": "turn",
+     "tokens": 1.5
+    }
+   ]
   },
   "Out of the Tombs": {
    "tags": {
@@ -925,7 +954,13 @@
      "opp": 70
     }
    },
-   "why": "4/4 a ogni landfall."
+   "why": "4/4 a ogni landfall.",
+   "hits": [
+    {
+     "on": "turn",
+     "tokens": 4
+    }
+   ]
   },
   "Ravenous Chupacabra": {
    "tags": {
@@ -1027,7 +1062,13 @@
    },
    "mill": 3,
    "mill_turn": 2,
-   "why": "Macina 3 entrando e attaccando; Zombie quando macina creature."
+   "why": "Macina 3 entrando e attaccando; Zombie quando macina creature.",
+   "hits": [
+    {
+     "on": "fill:creature",
+     "tokens": 2
+    }
+   ]
   },
   "Simic Signet": {
    "tags": {
@@ -1127,7 +1168,19 @@
     }
    },
    "mill_turn": 0.5,
-   "why": "Drain su creature che muoiono, entrano nel cimitero o ne escono; attivata {1}{B} macina 1."
+   "why": "Drain su creature che muoiono, entrano nel cimitero o ne escono; attivata {1}{B} macina 1.",
+   "hits": [
+    {
+     "on": "fill:creature",
+     "drain": 1,
+     "each": true
+    },
+    {
+     "on": "left:creature",
+     "drain": 1,
+     "each": true
+    }
+   ]
   },
   "Teval's Judgment": {
    "tags": {
@@ -1143,7 +1196,14 @@
     }
    },
    "cards_turn": 0.8,
-   "why": "Quando carte lasciano il cimitero: carta, tesoro o Zombie (una volta per modalità a turno)."
+   "why": "Quando carte lasciano il cimitero: carta, tesoro o Zombie (una volta per modalità a turno).",
+   "hits": [
+    {
+     "on": "left:any",
+     "tokens": 2,
+     "limit": 1
+    }
+   ]
   },
   "The Gitrog Monster": {
    "tags": {
@@ -1397,7 +1457,13 @@
    "replay": [
     "land"
    ],
-   "why": "Terre dal cimitero; landfall crea Moloid che attaccando macinano."
+   "why": "Terre dal cimitero; landfall crea Moloid che attaccando macinano.",
+   "hits": [
+    {
+     "on": "turn",
+     "tokens": 1
+    }
+   ]
   },
   "Glacierwood Siege": {
    "tags": {
@@ -1445,7 +1511,13 @@
    },
    "mana": 1,
    "mill_turn": 2,
-   "why": "Attaccando macina 3 e riporta in campo una terra; Zombie quando carte lasciano il cimitero."
+   "why": "Attaccando macina 3 e riporta in campo una terra; Zombie quando carte lasciano il cimitero.",
+   "hits": [
+    {
+     "on": "left:any",
+     "tokens": 2
+    }
+   ]
   },
   "Sol Ring": {
    "tags": {
@@ -1593,7 +1665,13 @@
      }
     }
    },
-   "why": "Zombie quando carte lasciano il cimitero."
+   "why": "Zombie quando carte lasciano il cimitero.",
+   "hits": [
+    {
+     "on": "left:any",
+     "tokens": 2
+    }
+   ]
   },
   "Undead Hand Ninja": {
    "tags": {
@@ -1603,7 +1681,13 @@
      }
     }
    },
-   "why": "Drain quando carte creatura lasciano il cimitero."
+   "why": "Drain quando carte creatura lasciano il cimitero.",
+   "hits": [
+    {
+     "on": "left:creature",
+     "drain": 1
+    }
+   ]
   },
   "Blastoneuron": {
    "tags": {
@@ -1618,7 +1702,13 @@
      ]
     }
    },
-   "why": "Il suo ETB esilia una creatura con MV<=3 dal proprio cimitero (e innesca il drain), oppure drain quando altre carte escono. La copia è temporanea: niente recursion."
+   "why": "Il suo ETB esilia una creatura con MV<=3 dal proprio cimitero (e innesca il drain), oppure drain quando altre carte escono. La copia è temporanea: niente recursion.",
+   "hits": [
+    {
+     "on": "left:any",
+     "drain": 1
+    }
+   ]
   },
   "Desecrated Tomb": {
    "tags": {

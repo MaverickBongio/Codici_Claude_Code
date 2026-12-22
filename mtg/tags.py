@@ -26,6 +26,15 @@ mana/cards/cards_turn  mana extra per turno / carte nette subito / carte extra o
 makes/mill  pedine create, per gruppo / carte macinate dal proprio grimorio al lancio
 mill_turn   carte macinate a ogni turno successivo finché resta in gioco
 sac         true se dopo aver svolto il compito si sacrifica (e finisce nel cimitero)
+reanimate   quante creature del cimitero mette in gioco (sceglie le più forti); bury = quante ne porta
+            dal grimorio al cimitero
+hits        danno: lista di {"on": evento, "drain": N, "tokens": forza, "count": pedine, "each": bool, "limit": N}
+            on = cast (all'ingresso), turn (ogni tuo turno), attack (quando attacca), fill:G / left:G;
+            drain = vita persa da OGNI avversario; tokens = forza delle pedine create; each = una volta
+            per carta e non per gruppo di carte; limit = massimo per turno. drain può essere "tokens"
+            (numero di creature in gioco) o "graveyard" (creature nel cimitero)
+overrun     forza extra a ogni creatura nel turno in cui entra
+power       forza, solo se diversa da quella stampata (es. carte con *)
 replay      gruppi da cui, a ogni turno, permette di giocare UNA carta permanente dal cimitero
 """
 import argparse
@@ -39,7 +48,9 @@ from decklist import load, norm
 
 CORE = {"ramp", "draw", "tutor", "removal", "sweeper", "counterspell", "protection", "recursion",
         "finisher"}
-NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn")
+NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn", "reanimate", "bury", "overrun")
+LIMITS = {"reanimate": 99, "bury": 99, "overrun": 20}
+HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit"}
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
          "battle", "legendary", "basic"}
 BUILTIN = TYPES | {"any", "nonland", "commander"}  # gruppi sempre disponibili
@@ -103,8 +114,14 @@ def problems(data):
                 out.append(f"{name}: makes {g}={n!r} non valido")
         for k in NUMBERS:
             v = c.get(k, 0)
-            if not number(v, 0, 10):
-                out.append(f"{name}: {k}={v!r}, serve un numero tra 0 e 10")
+            if not number(v, 0, LIMITS.get(k, 10)):
+                out.append(f"{name}: {k}={v!r}, serve un numero tra 0 e {LIMITS.get(k, 10)}")
+        for h in c.get("hits") or []:
+            zone, _, what = str(h.get("on")).partition(":")
+            if not (h.get("on") in ("cast", "turn", "attack") or zone in ("fill", "left") and what in groups):
+                out.append(f"{name}: hits: evento sconosciuto {h.get('on')!r}")
+            if set(h) - HIT_KEYS or not (number(h.get("drain", 0), 0, 40) or h.get("drain") in ("tokens", "graveyard")):
+                out.append(f"{name}: hits non valido {h}")
         if not isinstance(c.get("sac", False), bool):
             out.append(f"{name}: sac deve essere true o false")
         out += [f"{name}: replay: gruppo sconosciuto '{g}'" for g in c.get("replay") or [] if g not in groups]

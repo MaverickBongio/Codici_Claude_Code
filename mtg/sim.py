@@ -13,6 +13,9 @@ Con 'replay' in gioco si rilanciano ogni turno permanenti dal cimitero; ogni nuo
 Istantanei e stregonerie aspettano in mano finché le condizioni non sono vere.
 NON modella: permanenti distrutti, sacrifici diversi da 'sac', rianimazioni, terre extra per turno, scelta dei bersagli, scarto, costi ridotti o
 alternativi, X (vale 0), mana usa e getta. Il mana del ramp arriva dal turno dopo.
+Danno: 3 avversari da 40 vite. Il drain colpisce tutti; una creatura attacca dal turno dopo e passa con
+ATTACK (EVASIVE se volante o simile) della sua forza. I dork restano a casa. 'kill' = 120 danni totali,
+'threat' = primo turno con almeno 20 danni inflitti in un solo turno. Non ci sono bloccanti né rimozioni.
 Gli avversari entrano solo tramite 'opp'.
 """
 import argparse
@@ -30,6 +33,7 @@ from _net import run
 from decklist import load, norm
 
 BIT = {c: 1 << i for i, c in enumerate("WUBRGC")}
+ATTACK, EVASIVE = 0.4, 0.8
 REACTIVE = {"removal", "sweeper", "counterspell", "protection"}
 
 
@@ -83,6 +87,11 @@ def compile_tag(tag):
     return alts, tag.get("when", "any"), tag.get("opp", 100) / 100
 
 
+def power(card):
+    p = (card.get("power") or (card.get("card_faces") or [{}])[0].get("power") or "0")
+    return int(p) if p.isdigit() else 0
+
+
 def build(card, entry, groups, identity, goal, commander=False):
     entry = entry or {}
     text = scryfall.text(card, "oracle_text")
@@ -92,10 +101,17 @@ def build(card, entry, groups, identity, goal, commander=False):
     out = {"name": card["name"], "tags": tags, "land": tagmod.is_land(card), "groups": groups,
            "makes": entry.get("makes") or {}, "mill": int(entry.get("mill", 0)),
            "mill_turn": entry.get("mill_turn", 0), "sac": entry.get("sac", False),
-           "replay": entry.get("replay") or [],
+           "replay": entry.get("replay") or [], "hits": entry.get("hits") or [],
+           "reanimate": entry.get("reanimate", 0), "bury": entry.get("bury", 0),
+           "overrun": entry.get("overrun", 0),
+           "power": entry.get("power", power(card)) if "creature" in groups else 0,
+           "rate": EVASIVE if re.search(r"\b(flying|can't be blocked|trample|menace)\b",
+                                        text.split(" // ")[0].lower()) else ATTACK,
            "mana": entry.get("mana", 0), "cards": entry.get("cards", 0),
            "cards_turn": entry.get("cards_turn", 0), "generic": 0, "pips": [], "mv": 0, "prio": 9,
            "stays": not groups & {"instant", "sorcery"}, "tapped": False}
+    flat = lambda h: 3 * h.get("drain", 0) if not isinstance(h.get("drain", 0), str) else 12
+    out["threat"] = out["power"] + sum(flat(h) + h.get("tokens", 0) * h.get("count", 1) for h in out["hits"])
     if out["land"]:
         fetch = not produced and "search your library" in text.lower()
         out["src"] = identity if fetch else produced
@@ -105,6 +121,8 @@ def build(card, entry, groups, identity, goal, commander=False):
     out.update(generic=generic, pips=pips, mv=generic + len(pips), src=produced or identity or BIT["C"])
     out["prio"] = (0 if out["mana"] else 2 if out["cards"] or out["cards_turn"] else
                    3 if set(tags) & set(goal) else 5 if tags and set(tags) <= REACTIVE else 4)
+    if out["reanimate"]:  # aspetta un bersaglio che valga la pena
+        out["prio"] = 2
     return out
 
 
@@ -143,6 +161,9 @@ class Game:
         self.zones = {z: Counter() for z in ("play", "hand", "graveyard", "library", "fill", "left")}
         self.where, self.grave, self.slots, self.base = {}, [], Counter(), {}
         self.replayers, self.mill_rate = [], 0.0
+        # danno: creature in gioco {indice: turno}, pedine [(forza, turno)], limiti per turno
+        self.board, self.tokens, self.fired = {}, [], Counter()
+        self.damage, self.boost, self.listeners = 0.0, 0, []
         for i in range(self.size):
             self.move(i, "library")
         for i in self.hand:
@@ -159,6 +180,7 @@ class Game:
         if old == "graveyard":
             self.grave.remove(i)
             self.zones["left"].update(groups)
+            self.event("left", [i])
         if zone == "graveyard":
             self.grave.append(i)
             self.zones["fill"].update(groups)
@@ -166,8 +188,71 @@ class Game:
 
     def mill(self, x):
         k = int(x) + (self.rng.random() < x % 1)
-        for _ in range(min(k, len(self.lib))):
-            self.move(self.lib.pop(), "graveyard")
+        batch = [self.lib.pop() for _ in range(min(k, len(self.lib)))]
+        for i in batch:
+            self.move(i, "graveyard")
+        self.event("fill", batch)
+
+    def event(self, zone, batch):
+        """Carte entrate/uscite insieme dal cimitero: innesca i danni di chi è in gioco."""
+        for src, n, h in self.listeners:
+            z, _, what = h["on"].partition(":")
+            if z == zone:
+                k = sum(what in self.cards[i]["groups"] for i in batch if i != src)
+                for _ in range(k if h.get("each") else min(k, 1)):
+                    self.hit(src, n, h)
+
+    def hit(self, src, n, h):
+        if self.fired[src, n] >= h.get("limit", 99):
+            return
+        self.fired[src, n] += 1
+        d = h.get("drain", 0)
+        if d == "tokens":
+            d = len(self.tokens) + len(self.board)
+        elif d == "graveyard":
+            d = self.zones["graveyard"]["creature"]
+        self.damage += 3 * d
+        if h.get("tokens"):
+            self.tokens += [(h["tokens"], self.turn)] * h.get("count", 1)
+
+    def enter(self, i):
+        c = self.cards[i]
+        self.listeners += [(i, n, h) for n, h in enumerate(c["hits"]) if ":" in h["on"]]
+        for n, h in enumerate(c["hits"]):
+            if h["on"] == "cast":
+                self.hit(i, n, h)
+        if c["power"]:
+            self.board[i] = self.turn
+        self.boost += c["overrun"]
+        by_power = lambda j: -self.cards[j]["threat"]
+        for j in sorted((j for j in self.lib if "creature" in self.cards[j]["groups"]),
+                        key=by_power)[:c["bury"]]:
+            self.lib.remove(j)
+            self.move(j, "graveyard")
+        for j in sorted((j for j in self.grave if "creature" in self.cards[j]["groups"]),
+                        key=by_power)[:c["reanimate"]]:
+            if self.where.get(j) == "graveyard":
+                self.resolve(j)
+
+    def combat(self):
+        """Attacco a fine turno: solo chi era già in gioco; i dork (mana) non attaccano."""
+        for i, since in list(self.board.items()):
+            c = self.cards[i]
+            if since < self.turn and not c["mana"]:
+                self.damage += (c["power"] + self.boost) * c["rate"]
+                for n, h in enumerate(c["hits"]):
+                    if h["on"] == "attack":
+                        self.hit(i, n, h)
+        for p, since in self.tokens:
+            if since < self.turn:
+                self.damage += (p + self.boost) * (EVASIVE if self.boost else ATTACK)
+        for i in list(self.where):
+            if self.where[i] == "play":
+                for n, h in enumerate(self.cards[i]["hits"]):
+                    if h["on"] == "turn":
+                        self.hit(i, n, h)
+        self.boost = 0
+        self.fired.clear()
 
     def slot(self, i):
         """Gruppo con cui la carta è rigiocabile dal cimitero in questo turno."""
@@ -203,6 +288,10 @@ class Game:
     def ready(self, i):
         """Un istantaneo/stregoneria si lancia solo se serve almeno a un compito."""
         c = self.cards[i]
+        if c["reanimate"]:
+            best = max((self.cards[j]["threat"] for j in self.grave if "creature" in self.cards[j]["groups"]),
+                       default=0)
+            return best >= 5 or self.turn >= 8 and best > 0
         return c["stays"] or not c["tags"] or any(self.holds(i, alts) for alts, _, _ in c["tags"].values())
 
     def use(self, i, tag):
@@ -232,6 +321,7 @@ class Game:
                 self.pending.append((i, t, alts, self.turn + (when == "next_turn")))
         self.zones["play"].update(c["makes"])
         self.mill(c["mill"])
+        self.enter(i)
         if c["replay"] and i not in self.replayers:
             self.replayers.append(i)
             self.slots.update(c["replay"])
@@ -240,6 +330,9 @@ class Game:
             self.leave(i)
 
     def leave(self, i):
+        self.board.pop(i, None)
+        self.listeners = [x for x in self.listeners if x[0] != i]
+        self.event("fill", [i])
         self.move(i, "graveyard")
         self.pending = [p for p in self.pending if p[0] != i]
         self.mill_rate -= self.cards[i]["mill_turn"]
@@ -287,6 +380,7 @@ class Game:
 def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
     g = Game(seed, deck, commanders, goal, opp_scale, mulligan)
     cards, colors, used, done, cmd_turn = g.cards, 0, [], None, None
+    dealt, kill, threat = [], None, None
     stats = {"lands": [], "mana": [], "spent": [], "screw": []}
     for t in range(1, turns + 1):
         g.turn, g.new_rocks = t, []
@@ -333,6 +427,11 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
             g.take(cast)
             g.resolve(cast)
             g.check_pending()
+        g.combat()
+        now = g.damage - (dealt[-1] if dealt else 0)
+        dealt.append(g.damage)
+        threat = threat or (t if now >= 20 else None)
+        kill = kill or (t if g.damage >= 120 else None)
         g.rocks += g.new_rocks
         used.append(dict(g.count))
         stats["lands"].append(len(g.lands))
@@ -342,6 +441,7 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
         if done is None and goal and all(g.count[k] >= n for k, n in goal.items()):
             done = t
     return {"first": g.first, "used": used, "used_by": g.used_by, "able": g.able, "done": done, "commander": cmd_turn,
+            "dealt": dealt, "kill": kill, "threat": threat,
             "seen": g.seen, "mulls": g.mulls, "stuck": len(g.hand), **stats}
 
 
@@ -386,6 +486,11 @@ def summary(res, turns, goal):
     avg = lambda k: [round(sum(g[k][t - 1] for g in res) / n, 2) for t in T]
     curve = [pct(sum((g["commander"] or 99) <= t for g in res) / n) for t in T]
     out["commander_cast_by_turn_pct"] = curve
+    if any(g["dealt"][-1] for g in res):
+        out["danger"] = {
+            "avg_total_damage_by_turn": [round(sum(g["dealt"][t - 1] for g in res) / n, 1) for t in T],
+            "threat_by_turn_pct": [pct(sum((g["threat"] or 99) <= t for g in res) / n) for t in T],
+            "kill_by_turn_pct": [pct(sum((g["kill"] or 99) <= t for g in res) / n) for t in T]}
     out["mana"] = {"avg_lands": avg("lands"), "avg_mana": avg("mana"), "avg_spent": avg("spent"),
                    "missed_land_drop_by_turn_pct": [
                        pct(sum(g["lands"][t - 1] < t for g in res) / n) for t in T],

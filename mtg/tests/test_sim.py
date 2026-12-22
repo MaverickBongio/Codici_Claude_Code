@@ -18,7 +18,8 @@ def tag(opp=100, when="any", **needs):
 def spell(name="x", mv=0, tags_=None, groups=("creature",), **kw):
     return {"name": name, "tags": tags_ or {}, "land": False, "generic": mv, "pips": [], "mv": mv,
             "mana": 0, "cards": 0, "cards_turn": 0, "src": G, "prio": 4, "groups": set(groups) | {"any"},
-            "makes": {}, "mill": 0, "mill_turn": 0, "sac": False, "replay": [], "stays": "sorcery" not in groups, "tapped": False, **kw}
+            "makes": {}, "mill": 0, "mill_turn": 0, "sac": False, "replay": [], "hits": [], "reanimate": 0, "bury": 0,
+            "overrun": 0, "power": 0, "threat": 0, "rate": 0.4, "stays": "sorcery" not in groups, "tapped": False, **kw}
 
 
 def land(src=G, tapped=False):
@@ -150,6 +151,38 @@ class Cimitero(unittest.TestCase):
         self.assertEqual(self.media([pay("fill_any")] * 40 + [land()] * 59), 0)
         self.assertEqual(self.media([pay("left_any")] * 40 + [spell("m", mill=2)] * 20 + [land()] * 39), 0)
         self.assertGreater(self.media([pay("fill_any")] * 40 + [spell("m", mill_turn=1)] * 30 + [land()] * 29), 2)
+
+
+class Danno(unittest.TestCase):
+    def danni(self, deck, turns=3):
+        res = sim.play(deck, [], {"a": 1}, 300, turns, mulligan=False)
+        return [sum(g["dealt"][t] for g in res) / len(res) for t in range(turns)]
+
+    def test_attacco_dal_turno_dopo(self):
+        d = self.danni([spell("x", mv=1, power=10)] * 50 + [land()] * 49)
+        self.assertEqual(d[0], 0)
+        self.assertGreater(d[1], 3)
+        self.assertLessEqual(d[1], 4.0001)
+
+    def test_drain(self):
+        c = spell("g", mv=1, groups=("creature",), hits=[{"on": "cast", "drain": 2}])
+        d = self.danni([c] * 60 + [land()] * 39, 1)
+        self.assertAlmostEqual(d[0], 6, delta=.3)
+
+    def test_eventi_per_gruppo_o_per_carta(self):
+        def con(each):
+            p = spell("p", groups=("enchantment",), hits=[{"on": "fill:creature", "drain": 1, "each": each}], prio=0)
+            m = spell("m", mv=1, groups=("sorcery",), mill=3)
+            return self.danni([p] * 1 + [m] * 40 + [spell("c", mv=9)] * 38 + [land()] * 20)[-1]
+        self.assertGreater(con(True), con(False) * 1.2)
+
+    def test_rianimare(self):
+        big = spell("big", mv=9, power=10, threat=10)
+        r = spell("r", mv=1, groups=("sorcery",), reanimate=1)
+        b = spell("b", mv=1, groups=("sorcery",), bury=1, prio=0)
+        resto = [big] * 5 + [land()] * 44
+        self.assertGreater(self.danni([r] * 25 + [b] * 25 + resto)[2], self.danni([r] * 50 + resto)[2] + 1)
+        self.assertEqual(self.danni([r] * 50 + resto)[2], 0)
 
 
 class Tag(unittest.TestCase):
