@@ -11,6 +11,8 @@ Un supervisore analizza la lista rispetto all'obiettivo, assegna le ricerche, co
 | `mtg-math` | simulazione: quanto spesso funziona ogni carta, in che turno si completa il piano |
 | `mtg-avversario` | critico indipendente: vede solo lista e obiettivo e cerca come batterla |
 
+Le regole di partenza (8-9 fonti di pesca, terre, ramp…) stanno in `mtg/regole.md`: puoi modificarle. Prima di ogni analisi il supervisore le mette alla prova sul mazzo, le adatta motivando e ti chiede dove c'è un dubbio.
+
 Il supervisore aggiorna `mtg/report/<nome>.md` a ogni fase e motiva il numero di carte di ogni categoria. `mtg/report.py check` boccia il report se manca una carta, una fase o un ragionamento; `export` produce il testo per Archidekt.
 
 Le critiche integrali finiscono in `mtg/critiche/`. In caso di conflitto il supervisore segue questo ordine: vincoli, pericolosità, resistenza, costruzione, popolarità.

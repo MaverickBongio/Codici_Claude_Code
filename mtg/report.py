@@ -3,6 +3,13 @@
 python3 mtg/report.py check  <report.md> <lista.txt>            FAIL se manca una carta, un ragionamento o una fase
 python3 mtg/report.py export <report.md> <lista.txt> --out F    testo per Archidekt, con le categorie del report
 
+Formato delle regole, sotto "## Regole" (una per ogni id di mtg/regole.md):
+### pesca
+Valore: 8-9
+Stato: confermata | adattata | sospesa | da chiedere
+Motivo: ...
+Carte: The One Ring; ...      (chi la soddisfa nella lista finale; non serve se sospesa)
+
 Formato delle categorie, sotto "## Ragionamento per categoria":
 ### Ramp (20)
 Carte: Sol Ring; Birds of Paradise; 6 Forest
@@ -21,7 +28,10 @@ from pathlib import Path
 from decklist import load, norm
 
 FIELDS = ("Carte", "Perché questo numero", "Verifica", "Alternative scartate", "Confidenza")
-PHASES = ("Input", "Diagnosi", "Ricerca", "Scelta", "Critica", "Verifica finale")
+STATES = ("confermata", "adattata", "sospesa", "da chiedere")
+RULE_FIELDS = ("Valore", "Stato", "Motivo", "Carte")
+RULES = Path(__file__).with_name("regole.md")
+PHASES = ("Input", "Regole", "Diagnosi", "Ricerca", "Scelta", "Critica", "Verifica finale")
 
 
 def section(text, title):
@@ -34,18 +44,60 @@ def blocks(text):
     return list(zip(parts[1::2], parts[2::2]))
 
 
+def fields_of(body, names):
+    alt = "|".join(names)
+    return {k: v.strip() for k, v in re.findall(rf"^({alt}):(.*?)(?=^(?:{alt}):|\Z)", body, re.M | re.S)}
+
+
+def card_list(value):
+    cards = {}
+    for item in filter(None, (x.strip() for x in value.split(";"))):
+        q = re.match(r"(\d+)x? +(.+)", item)
+        name = q[2] if q else item
+        cards[name] = cards.get(name, 0) + (int(q[1]) if q else 1)
+    return cards
+
+
+def rule_ids():
+    return re.findall(r"^\| ([a-z]+) \| (?!Regola)", RULES.read_text(), re.M)
+
+
+def check_rules(text, main):
+    errors, have = [], {norm(c): q for c, q in main.items()}
+    rules = {t.strip(): fields_of(b, RULE_FIELDS) for t, b in blocks(section(text, "Regole"))}
+    for rid in rule_ids():
+        f = rules.get(rid)
+        if f is None:
+            errors.append(f"regola {rid}: non revisionata")
+            continue
+        state = f.get("Stato", "")
+        if state not in STATES:
+            errors.append(f"regola {rid}: stato {state!r} non valido")
+        if not f.get("Motivo"):
+            errors.append(f"regola {rid}: manca il motivo")
+        if state == "da chiedere":
+            errors.append(f"regola {rid}: in attesa della risposta dell'utente")
+        if state not in ("confermata", "adattata"):
+            continue
+        m = re.fullmatch(r"(\d+)(?:-(\d+))?", f.get("Valore", ""))
+        if not m:
+            errors.append(f"regola {rid}: valore {f.get('Valore')!r}, serve N oppure N-M")
+            continue
+        cards = card_list(f.get("Carte", ""))
+        errors += [f"regola {rid}: {c} non è in lista ({q})" for c, q in cards.items() if have.get(norm(c), 0) < q]
+        n, low, high = sum(cards.values()), int(m[1]), int(m[2] or m[1])
+        if not low <= n <= high:
+            errors.append(f"regola {rid}: {n} carte, ne servono {f['Valore']}")
+    return errors
+
+
 def categories(text):
     """-> [(nome, numero dichiarato, {carta: quantità}, {campo: testo})]"""
     out = []
     for title, body in blocks(section(text, "Ragionamento per categoria")):
         m = re.fullmatch(r"(.+?)\s*\((\d+)\)", title)
-        fields = {k: v.strip() for k, v in re.findall(
-            rf"^({'|'.join(FIELDS)}):(.*?)(?=^(?:{'|'.join(FIELDS)}):|\Z)", body, re.M | re.S)}
-        cards = {}
-        for item in filter(None, (x.strip() for x in fields.get("Carte", "").split(";"))):
-            q = re.match(r"(\d+)x? +(.+)", item)
-            name = q[2] if q else item
-            cards[name] = cards.get(name, 0) + (int(q[1]) if q else 1)
+        fields = fields_of(body, FIELDS)
+        cards = card_list(fields.get("Carte", ""))
         out.append((m[1] if m else title, int(m[2]) if m else None, cards, fields))
     return out
 
@@ -54,6 +106,7 @@ def check(text, main):
     errors, seen = [], Counter()
     log = [t for t, body in blocks(section(text, "Diario")) if body.strip()]
     errors += [f"diario: manca la fase {p!r}" for p in PHASES if not any(p.casefold() in t.casefold() for t in log)]
+    errors += check_rules(text, main)
     cats = categories(text)
     if not cats:
         errors.append("manca '## Ragionamento per categoria'")
@@ -78,8 +131,8 @@ def main():
     a = p.parse_args()
     text = Path(a.report).read_text()
     commanders, cards = load(a.deck)
-    errors = check(text, cards)
-    if a.cmd == "check" or errors:
+    errors = check(text, cards) if a.cmd == "check" else []
+    if a.cmd == "check":
         print(json.dumps({"result": "FAIL" if errors else "PASS", "errors": errors}, ensure_ascii=False, indent=1))
         sys.exit(bool(errors))
     full = {norm(c): c for c in cards}

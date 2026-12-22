@@ -34,6 +34,59 @@ Tre revisioni cieche, nessuna obiezione bloccante. Testo integrale: `mtg/critich
 ### 6. Verifica finale
 Legale, 100 carte, 3 Game Changer su 3, nessuna combo completa tra quelle controllate su EDHREC. Terre ricontrollate da 32 a 38 dopo l'aumento del costo medio: vedi la categoria Terre.
 
+### 7. Regole
+Fase introdotta dopo la consegna della lista e applicata a posteriori. Esito: la pesca non rispetta la regola dell'utente (4 fonti vere contro 8-9). Muldrotha compensa in parte, ma non è un caso previsto dall'utente: **decisione in attesa**. Fino alla risposta il controllo del report dà FAIL, ed è voluto.
+
+## Regole
+
+### pesca
+Valore: 8-9
+Stato: da chiedere
+Motivo: oggi 4 fonti vere. Careful Study è scarto-e-pesca in pari, Grim Tutor è un tutor, Satyr Wayfinder prende solo una terra: non contano. Sostituzione: con Muldrotha in gioco il cimitero fa da seconda mano (fino a una terra e una carta per tipo di permanente ogni turno), dal turno 5-6. Rimozione: se viene tolta due volte restano solo le 4 fonti, e il critico ha segnalato proprio questo.
+Carte: The One Ring; Black Market Connections; Ripples of Undeath; Archon of Cruelty
+
+### ramp
+Valore: 20
+Stato: adattata
+Motivo: richiesta esplicita dell'utente. Costo: lascia meno posto alla pesca e, a partita avanzata, si pescano carte che danno solo mana.
+Carte: Arcane Signet; Birds of Paradise; Black Market Connections; Dimir Signet; Farseek; Golgari Signet; Icetill Explorer; Lotus Cobra; Sakura-Tribe Elder; Simic Signet; Skull Prophet; Springbloom Druid; Sol Ring; Talisman of Dominance; Talisman of Resilience; Wayfarer's Bauble; Millikin; Sylvan Caryatid; Nature's Lore; Three Visits
+
+### terre
+Valore: 34
+Stato: confermata
+Motivo: estremo basso della fascia, per i 20 ramp quasi tutti da 1-2 mana. Misurato da 32 a 38: vedi la categoria Terre.
+Carte: Clearwater Pathway; Command Tower; Darkbore Pathway; Dreamroot Cascade; Drowned Catacomb; Fabled Passage; Field of the Dead; 6 Forest; Hedge Maze; 4 Island; Morphic Pool; Overgrown Tomb; Polluted Delta; Reflecting Pool; Shifting Woodland; Shipwreck Marsh; 5 Swamp; Undercity Sewers; Underground Mortuary; Watery Grave; Woodland Cemetery; Zagoth Triome
+
+### rimozioni
+Valore: 8-10
+Stato: confermata
+Motivo: molte si rilanciano con Muldrotha e valgono più di una carta. Resta scoperta la risposta istantanea alle magie creatura. Il simulatore non le premia.
+Carte: Glen Elendra Archmage; Haywire Mite; Seal of Primordium; Oko, Thief of Crowns; Executioner's Capsule; Cyclonic Rift; An Offer You Can't Refuse; Swan Song; Plaguecrafter
+
+### sweeper
+Valore: 5
+Stato: adattata
+Motivo: una in più della fascia, perché dopo una distruzione di massa questo mazzo si riprende meglio degli altri. Due (Massacre Wurm, Living Death) sono anche minacce.
+Carte: The Meathook Massacre; Toxic Deluge; Pernicious Deed; Massacre Wurm; Living Death
+
+### chiusure
+Valore: 8
+Stato: adattata
+Motivo: più della fascia, perché i drain piccoli logorano ma non chiudono e l'utente vuole pericolosità. Quasi tutte si rianimano.
+Carte: Archon of Cruelty; Sheoldred, Whispering One; Massacre Wurm; Craterhoof Behemoth; Jarad, Golgari Lich Lord; Avacyn, Angel of Horror; Archfiend of Despair; Gray Merchant of Asphodel
+
+### protezione
+Valore: 2-4
+Stato: confermata
+Motivo: tre carte, tutte contro magie: nessuna protegge dalle abilità né dall'esilio del cimitero via terra. Compensa in parte la possibilità di rianimare Muldrotha.
+Carte: Glen Elendra Archmage; Swan Song; An Offer You Can't Refuse
+
+### piano
+Valore: 20-30
+Stato: confermata
+Motivo: macina, rianimazione e payoff. Basso nella fascia perché macinano anche due fonti di ramp e Muldrotha è metà del piano.
+Carte: Mesmeric Orb; Perpetual Timepiece; Ripples of Undeath; Satyr Wayfinder; Stitcher's Supplier; Hedron Crab; Animate Dead; Eternal Witness; Grave Researcher // Reanimate; Living Death; Necromancy; Nyx Weaver; Buried Alive; Reanimate; Dance of the Dead; Victimize; Sidisi, Brood Tyrant; Syr Konrad, the Grim; Teval, the Balanced Scale; Blastoneuron; Dreadhound
+
 ## Ragionamento per categoria
 
 ### Terre (34)
