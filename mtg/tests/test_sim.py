@@ -19,7 +19,7 @@ def spell(name="x", mv=0, tags_=None, groups=("creature",), **kw):
     return {"name": name, "tags": tags_ or {}, "land": False, "generic": mv, "pips": [], "mv": mv,
             "mana": 0, "cards": 0, "cards_turn": 0, "src": G, "prio": 4, "groups": set(groups) | {"any"},
             "makes": {}, "mill": 0, "mill_turn": 0, "sac": False, "replay": [], "hits": [], "reanimate": 0, "bury": 0,
-            "overrun": 0, "discard": 0, "infect": False, "palantir": False, "fling": False, "grave_power": False, "locked": False, "double": False,
+            "overrun": 0, "discard": 0, "infect": False, "palantir": False, "fling": False, "grave_power": False, "haste": False, "sacrifice": 0, "mill_cost": None, "dork": False, "locked": False, "double": False,
             "x_drain": False, "overrun_attack": False, "loot": 0, "outlet": 0, "power": 0, "threat": 0, "rate": 0.4, "stays": "sorcery" not in groups, "tapped": False, **kw}
 
 
@@ -263,6 +263,124 @@ class Tag(unittest.TestCase):
 
     def test_scambi_stessa_posizione(self):
         self.assertEqual(sim.slots({"A": 1, "B": 2}, ["C"], ["b"]), ["A", "C", "B"])
+
+
+class Eventi(unittest.TestCase):
+    """Una partita costruita a mano: si controlla l'effetto di un singolo evento."""
+
+    def partita(self, *cards):
+        g = sim.Game(1, list(cards) + [land()] * 20, [spell("cmd", mv=6, power=6)], {}, 1.0, False)
+        for i in range(len(cards)):  # tutte nel grimorio, in fondo
+            if i in g.hand:
+                g.hand.remove(i)
+                g.lib.insert(0, i)
+                g.move(i, "library")
+        g.turn, g.start = 5, 0.0
+        return g
+
+    def metti(self, g, i, zona):
+        g.lib.remove(i)
+        g.move(i, "hand")
+        if zona == "play":
+            g.resolve(i)
+        else:
+            g.bin([i], milled=False)
+
+    def big(self, **kw):
+        return spell("big", mv=7, power=6, threat=6, **kw)
+
+    def test_uscite_simultanee_un_solo_innesco(self):
+        una = spell("una", hits=[{"on": "left:any", "tokens": 2}])
+        ogni = spell("ogni", hits=[{"on": "left:creature", "drain": 1, "each": True}])
+        g = self.partita(una, ogni, self.big(), self.big(), self.big())
+        for i in (0, 1):
+            self.metti(g, i, "play")
+        for i in (2, 3, 4):
+            self.metti(g, i, "graveyard")
+        g.reanimate(99)
+        self.assertEqual((len(g.tokens), g.damage), (1, 9))
+
+    def test_sacrificio_obbligatorio(self):
+        vict = spell("v", groups=("sorcery",), reanimate=2, sacrifice=1)
+        g = self.partita(vict, self.big(), spell("agnello", mv=1, power=1, threat=1))
+        self.metti(g, 1, "graveyard")
+        self.assertFalse(g.ready(0))
+        self.metti(g, 2, "play")
+        self.assertTrue(g.ready(0))
+        self.metti(g, 0, "play")
+        self.assertEqual((g.where[1], g.where[2]), ("play", "graveyard"))
+
+    def test_sacrifica_tutto(self):
+        living = spell("l", groups=("sorcery",), reanimate=99, sacrifice="all")
+        dork = spell("dork", mana=1, dork=True, power=1, threat=1, tags_={"ramp": tag()})
+        g = self.partita(living, self.big(), dork)
+        self.metti(g, 1, "graveyard")
+        self.metti(g, 2, "play")
+        self.assertEqual(len(g.new_rocks), 1)
+        cmd = g.size
+        g.take(cmd)
+        g.resolve(cmd)
+        self.metti(g, 0, "play")
+        self.assertEqual((g.where[1], g.where[2], g.command, g.new_rocks), ("play", "graveyard", [cmd], []))
+        self.assertEqual(g.casts, 1)
+
+    def test_sepolte_e_scartate_innescano(self):
+        konrad = spell("k", hits=[{"on": "fill:creature", "drain": 1, "each": True}])
+        sidisi = spell("s", hits=[{"on": "milled:creature", "tokens": 2}])
+        g = self.partita(konrad, sidisi, spell("b", groups=("sorcery",), bury=2), self.big(), self.big(), self.big())
+        for i in (0, 1, 2):
+            self.metti(g, i, "play")
+        self.assertEqual((g.damage, len(g.tokens)), (6, 1))
+        last = next(i for i in (3, 4, 5) if i in g.lib)
+        self.metti(g, last, "graveyard")  # dalla mano: Konrad sì, Sidisi no
+        self.assertEqual((g.damage, len(g.tokens)), (9, 1))
+
+    def test_macina_entrando_vede_se_stessa_in_gioco(self):
+        g = self.partita(spell("s", mill=3, hits=[{"on": "milled:any", "tokens": 2}]))
+        self.metti(g, 0, "play")
+        self.assertEqual(len(g.tokens), 1)
+        self.assertEqual(g.zones["play"]["creature"], 2)
+
+    def test_rapidita_e_attacco(self):
+        for haste, want in ((False, 0), (True, 2.4)):
+            g = self.partita(self.big(haste=haste))
+            self.metti(g, 0, "play")
+            g.combat()
+            self.assertAlmostEqual(g.damage, want)
+
+    def test_attacco_macina_e_riporta_una_terra(self):
+        g = self.partita(spell("t", power=4, hits=[{"on": "attack", "mill": 3, "land": 1}]))
+        self.metti(g, 0, "play")
+        g.turn += 1
+        g.combat()
+        self.assertEqual((len(g.lands), len(g.grave)), (1, 2))
+
+    def test_forza_dal_cimitero(self):
+        g = self.partita(spell("j", power=2, grave_power="creature"), self.big())
+        self.metti(g, 0, "play")
+        self.metti(g, 1, "graveyard")
+        self.assertEqual(g.pw(0), 3)
+
+    def test_esilio_e_sacrificio_facoltativi(self):
+        esilia = spell("e", hits=[{"on": "cast", "exile": "creature", "drain": 1}])
+        braids = spell("b", threat=9, hits=[{"on": "turn", "sacrifice": True, "drain": 1, "draw": 1}])
+        g = self.partita(esilia, braids, self.big())
+        self.metti(g, 0, "play")
+        self.assertEqual(g.damage, 0)  # cimitero vuoto
+        self.metti(g, 1, "play")
+        g.combat()
+        self.assertEqual(g.damage, 0)  # niente da sacrificare
+        g.tokens.append((2, 5))
+        hand = len(g.hand)
+        g.combat()
+        self.assertEqual((g.damage, len(g.tokens), len(g.hand)), (3, 0, hand + 1))
+
+    def test_macina_a_pagamento(self):
+        def macinate(cost):
+            m = spell("m", mill_cost=cost, tags_={"a": tag(fill_any=3)})
+            return sim.goal_curve(sim.play([m] * 40 + [land()] * 59, [], {"a": 1}, 300, 5, mulligan=False), 5)[4]
+        self.assertEqual(macinate(None), 0)
+        self.assertGreater(macinate((1, [G])), 50)
 
 
 if __name__ == "__main__":

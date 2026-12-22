@@ -11,8 +11,8 @@ Modello: si gioca da soli, si pesca anche al turno 1, primo mulligan gratis poi 
 turno, si lancia tutto ciò che mana e colori permettono (prima ramp, comandante, pescate, piano).
 Con 'replay' in gioco si rilanciano ogni turno permanenti dal cimitero; ogni nuovo uso conta per il goal.
 Istantanei e stregonerie aspettano in mano finché le condizioni non sono vere.
-NON modella: permanenti distrutti, sacrifici diversi da 'sac', rianimazioni, terre extra per turno, scelta dei bersagli, scarto, costi ridotti o
-alternativi, X (vale 0), mana usa e getta. Il mana del ramp arriva dal turno dopo.
+NON modella: permanenti distrutti, terre extra per turno, scelta dei bersagli, costi ridotti o alternativi,
+X (vale 0), mana usa e getta, copie, carte e creature degli avversari. Chi sacrifica usa prima pedine e carte già sfruttate. Il mana del ramp arriva dal turno dopo.
 Danno: 3 avversari da 40 vite. Il drain colpisce tutti; una creatura attacca dal turno dopo e passa con
 ATTACK (EVASIVE se volante o simile) della sua forza. I dork restano a casa. 'kill' = 120 danni totali,
 'big' = prima creatura con forza 6+ (comandante escluso); 'threat' = primo turno con almeno 20 danni inflitti in un solo turno. Non ci sono bloccanti né rimozioni.
@@ -104,7 +104,9 @@ def build(card, entry, groups, identity, goal, commander=False):
            "replay": entry.get("replay") or [], "hits": entry.get("hits") or [],
            "reanimate": entry.get("reanimate", 0), "bury": entry.get("bury", 0),
            "overrun": entry.get("overrun", 0), "discard": entry.get("discard", 0),
-           **{k: bool(entry.get(k)) for k in ("palantir", "fling", "grave_power", "locked", "infect", "double", "x_drain", "overrun_attack")},
+           **{k: bool(entry.get(k)) for k in ("palantir", "fling", "haste", "locked", "infect", "double", "x_drain", "overrun_attack")},
+           "grave_power": entry.get("grave_power", False), "sacrifice": entry.get("sacrifice", 0),
+           "mill_cost": parse_cost(entry["mill_cost"]) if entry.get("mill_cost") else None,
            "loot": entry.get("loot", 0), "outlet": entry.get("outlet", 0),
            "power": entry.get("power", power(card)) if "creature" in groups else 0,
            "rate": EVASIVE if re.search(r"\b(flying|can't be blocked|trample|menace)\b",
@@ -115,7 +117,8 @@ def build(card, entry, groups, identity, goal, commander=False):
     flat = lambda h: 3 * h.get("drain", 0) if not isinstance(h.get("drain", 0), str) else 12
     out["threat"] = out["power"] + sum(flat(h) + h.get("tokens", 0) * h.get("count", 1) for h in out["hits"])
     if out["grave_power"]:
-        out["threat"] = 12
+        out["threat"] = 12 if out["grave_power"] is True else out["power"] + 4
+    out["dork"] = "creature" in groups and bool(produced and out["mana"])
     if out["land"]:
         fetch = not produced and "search your library" in text.lower()
         out["src"] = identity if fetch else produced
@@ -164,7 +167,7 @@ class Game:
         self.hand, self.lib, self.mulls = opening(order, deck, self.rng, mulligan)
         # il comandante è sempre disponibile, con indici dopo quelli del mazzo
         self.command = list(range(self.size, len(self.cards)))
-        self.zones = {z: Counter() for z in ("play", "hand", "graveyard", "library", "fill", "left")}
+        self.zones = {z: Counter() for z in ("play", "hand", "graveyard", "library", "exile", "fill", "left", "milled")}
         self.where, self.grave, self.slots, self.base = {}, [], Counter(), {}
         self.replayers, self.mill_rate = [], 0.0
         # danno: creature in gioco {indice: turno}, pedine [(forza, turno)], limiti per turno
@@ -177,6 +180,7 @@ class Game:
             self.move(i, "hand")
         self.seen, self.able = set(self.hand), {}
         self.lands, self.rocks, self.new_rocks, self.per_turn = [], [], [], 0.0
+        self.givers, self.casts, self.batch = set(), 0, None  # batch: uscite simultanee dal cimitero
         self.pending, self.used_by, self.first, self.count = [], {}, {}, Counter()
 
     def move(self, i, zone):
@@ -187,7 +191,10 @@ class Game:
         if old == "graveyard":
             self.grave.remove(i)
             self.zones["left"].update(groups)
-            self.event("left", [i])
+            if self.batch is None:
+                self.event("left", [i])
+            else:
+                self.batch.append(i)
         if zone == "graveyard":
             self.grave.append(i)
             self.zones["fill"].update(groups)
@@ -195,10 +202,44 @@ class Game:
 
     def mill(self, x):
         k = int(x) + (self.rng.random() < x % 1)
-        batch = [self.lib.pop() for _ in range(min(k, len(self.lib)))]
+        self.bin([self.lib.pop() for _ in range(min(k, len(self.lib)))])
+
+    def bin(self, batch, milled=True):
+        """Carte messe insieme nel cimitero; milled = vengono dal grimorio."""
         for i in batch:
             self.move(i, "graveyard")
+            if milled:
+                self.zones["milled"].update(self.cards[i]["groups"])
         self.event("fill", batch)
+        if milled:
+            self.event("milled", batch)
+
+    def spare(self, creature=True):
+        """La cosa meno utile da sacrificare: pedina, poi carta di poco valore. None se non c'è."""
+        if self.tokens:
+            return "token"
+        pool = [i for i, z in self.where.items() if z == "play" and i < self.size and not self.cards[i]["land"]
+                and ("creature" in self.cards[i]["groups"] if creature else not self.cards[i]["mana"]
+                     and not self.cards[i]["cards_turn"] and not self.cards[i]["hits"]
+                     and not self.cards[i]["replay"] and not self.cards[i]["mill_turn"])
+                and self.cards[i]["threat"] < 5]
+        return min(pool, key=lambda i: (self.cards[i]["threat"], self.cards[i]["mv"]), default=None)
+
+    def sacrifice(self, what):
+        if what == "token":
+            self.tokens.remove(min(self.tokens))
+            self.zones["play"].subtract(("creature", "any", "nonland"))
+        elif what is not None:
+            self.leave(what)
+
+    def sacrifice_all(self):
+        """Tutte le tue creature; chi ha inneschi per ultimo, così vede morire le altre."""
+        while self.tokens:
+            self.sacrifice("token")
+        for i in sorted((i for i, z in self.where.items() if z == "play" and "creature" in self.cards[i]["groups"]),
+                        key=lambda i: bool(self.cards[i]["hits"])):
+            if self.where[i] == "play":
+                self.leave(i)
 
     def event(self, zone, batch):
         """Carte entrate/uscite insieme dal cimitero: innesca i danni di chi è in gioco."""
@@ -212,6 +253,16 @@ class Game:
     def hit(self, src, n, h):
         if self.fired[src, n] >= h.get("limit", 99):
             return
+        if h.get("sacrifice"):  # facoltativo: senza qualcosa di sacrificabile non succede nulla
+            what = self.spare(creature=False)
+            if what is None or what == src:
+                return
+            self.sacrifice(what)
+        if h.get("exile"):
+            pool = [j for j in self.grave if h["exile"] in self.cards[j]["groups"]]
+            if not pool:
+                return
+            self.move(min(pool, key=lambda j: self.cards[j]["threat"]), "exile")
         self.fired[src, n] += 1
         d = h.get("drain", 0)
         if d == "tokens":
@@ -225,30 +276,46 @@ class Game:
             d = self.kinds[d.partition(":")[2]]
         self.damage += 3 * d
         self.reanimate(h.get("reanimate", 0))
+        self.draw(h.get("draw", 0))
+        if h.get("mill"):
+            self.mill(h["mill"])
+        for _ in range(h.get("land", 0)):  # entra tappata: dà mana dal turno dopo
+            back = [j for j in self.grave if self.cards[j]["land"]]
+            if back:
+                j = max(back, key=lambda j: self.cards[j]["src"].bit_count())
+                self.move(j, "play")
+                if self.cards[j]["src"]:
+                    self.lands.append(self.cards[j]["src"])
         if h.get("tokens"):
             self.tokens += [(h["tokens"], self.turn)] * h.get("count", 1)
             self.kinds[h.get("kind")] += h.get("count", 1)
+            for g in ("creature", "any", "nonland"):
+                self.zones["play"][g] += h.get("count", 1)
 
     def enter(self, i):
         c = self.cards[i]
-        self.listeners += [(i, n, h) for n, h in enumerate(c["hits"]) if ":" in h["on"]]
         for n, h in enumerate(c["hits"]):
             if h["on"] == "cast":
                 self.hit(i, n, h)
         if c["power"] or c["grave_power"]:
-            self.board[i] = self.turn
+            self.board[i] = self.turn - c["haste"]
         self.boost += (len(self.board) + len(self.tokens) if c["overrun"] == "creatures" else
                        self.top_power() if c["overrun"] == "power" else c["overrun"])
         self.infect = self.infect or c["infect"]
-        for j in sorted((j for j in self.lib if "creature" in self.cards[j]["groups"]),
-                        key=lambda j: -self.cards[j]["threat"])[:c["bury"]]:
-            self.lib.remove(j)
-            self.move(j, "graveyard")
-        self.reanimate(c["reanimate"], c["locked"])
+        if c["bury"]:
+            batch = sorted((j for j in self.lib if "creature" in self.cards[j]["groups"]),
+                           key=lambda j: -self.cards[j]["threat"])[:c["bury"]]
+            for j in batch:
+                self.lib.remove(j)
+            self.bin(batch)
+        self.reanimate(c["reanimate"], c["locked"], c["sacrifice"])
 
     def pw(self, i):
         """Forza attuale: le carte 'grave_power' contano solo il TUO cimitero (stima prudente)."""
-        return len(self.grave) if self.cards[i]["grave_power"] else self.cards[i]["power"]
+        c = self.cards[i]
+        if c["grave_power"] == "creature":
+            return c["power"] + self.zones["graveyard"]["creature"]
+        return len(self.grave) if c["grave_power"] else c["power"]
 
     def fling(self, available):
         """Jarad: {1}{B}{G}, sacrifica una creatura con forza 8+: ogni avversario perde altrettanto."""
@@ -270,10 +337,8 @@ class Game:
             self.draw(1)
         else:
             batch = [self.lib.pop() for _ in range(min(self.influence[i], len(self.lib)))]
-            for j in batch:
-                self.move(j, "graveyard")
             self.damage += sum(self.cards[j]["mv"] for j in batch)
-            self.event("fill", batch)
+            self.bin(batch)
 
     def top_power(self):
         return max([self.pw(i) for i in self.board] + [p for p, _ in self.tokens], default=0)
@@ -284,10 +349,27 @@ class Game:
                 if h["on"] == "upkeep":
                     self.hit(i, n, h)
 
-    def reanimate(self, n, locked=False):
-        for j in sorted((j for j in self.grave if "creature" in self.cards[j]["groups"]),
-                        key=lambda j: -self.cards[j]["threat"])[:n]:
-            if self.where.get(j) == "graveyard":
+    def reanimate(self, n, locked=False, sacrifice=0):
+        """Sceglie i bersagli, paga i sacrifici, poi le creature lasciano il cimitero tutte insieme."""
+        if not n:
+            return
+        back = sorted((j for j in self.grave if "creature" in self.cards[j]["groups"]),
+                      key=lambda j: -self.cards[j]["threat"])[:n]
+        if sacrifice == "all":
+            self.sacrifice_all()
+        else:
+            for _ in range(sacrifice):
+                what = self.spare()
+                if what is None:
+                    return
+                self.sacrifice(what)
+        outer, self.batch = self.batch, []
+        for j in back:
+            self.move(j, "play")
+        batch, self.batch = self.batch, outer
+        self.event("left", batch)
+        for j in back:
+            if self.where[j] == "play":
                 self.resolve(j)
                 if locked:
                     self.board.pop(j, None)
@@ -306,7 +388,7 @@ class Game:
             else:
                 return
             self.hand.remove(i)
-            self.move(i, "graveyard")
+            self.bin([i], milled=False)
 
     def outlets(self):
         """Scarti d'inizio turno di chi è già in gioco."""
@@ -323,7 +405,7 @@ class Game:
                           if s < self.turn and self.cards[i]["overrun_attack"])
         for i, since in list(self.board.items()):
             c = self.cards[i]
-            if since < self.turn and not c["mana"]:
+            if since < self.turn and not c["dork"]:
                 self.damage += (self.pw(i) + self.boost) * (EVASIVE if self.boost else c["rate"])
                 for n, h in enumerate(c["hits"]):
                     if h["on"] == "attack":
@@ -367,7 +449,7 @@ class Game:
                     have = self.mana
                 elif zone == "used":
                     have = self.count[what] - ((i, what) in self.used_by)
-                elif zone in ("fill", "left"):
+                elif zone in ("fill", "left", "milled"):
                     have = self.zones[zone][what] - self.base.get(i, {}).get((zone, what), 0)
                 else:
                     have = self.zones[zone][what] - (self.where.get(i) == zone and what in c["groups"])
@@ -383,6 +465,12 @@ class Game:
         if c["reanimate"]:
             best = max((self.cards[j]["threat"] for j in self.grave if "creature" in self.cards[j]["groups"]),
                        default=0)
+            if c["sacrifice"] == "all":  # conviene solo se torna più di quanto si perde
+                mine = sum(self.cards[j]["threat"] for j in self.board) + sum(p for p, _ in self.tokens)
+                if sum(self.cards[j]["threat"] for j in self.grave if "creature" in self.cards[j]["groups"]) <= mine:
+                    return False
+            elif c["sacrifice"] and self.spare() is None:
+                return False
             return best >= 5 or self.turn >= 8 and best > 0
         if c["overrun"]:  # la chiusura aspetta attaccanti pronti
             return sum(s < self.turn for _, s in self.tokens) + sum(
@@ -398,13 +486,17 @@ class Game:
             self.new_rocks += [c["src"]] * round(c["mana"])
         elif tag == "draw":
             self.draw(c["cards"])
-            self.per_turn += c["cards_turn"]
+            if c["cards_turn"] and i not in self.givers:
+                self.givers.add(i)
+                self.per_turn += c["cards_turn"]
 
     def resolve(self, i):
         c = self.cards[i]
         self.move(i, "play" if c["stays"] else "graveyard")
         self.base[i] = {(z, w): self.zones[z][w] for alts, _, _ in c["tags"].values() for alt in alts
-                        for z, w, _ in alt if z in ("fill", "left")}
+                        for z, w, _ in alt if z in ("fill", "left", "milled")}
+        if c["stays"]:  # già in gioco quando macina entrando
+            self.listeners += [(i, n, h) for n, h in enumerate(c["hits"]) if ":" in h["on"]]
         tags = list(c["tags"].items())
         ok = {t for t, (alts, when, _) in tags if when != "next_turn" and self.holds(i, alts)}
         for t, (alts, when, opp) in tags:
@@ -430,8 +522,22 @@ class Game:
         self.board.pop(i, None)
         self.influence.pop(i, None)
         self.listeners = [x for x in self.listeners if x[0] != i]
-        self.event("fill", [i])
-        self.move(i, "graveyard")
+        if i >= self.size:  # il comandante torna nella zona di comando
+            self.where[i] = "command"
+            self.zones["play"].subtract(self.cards[i]["groups"])
+            self.command.append(i)
+            self.event("fill", [i])
+        else:
+            self.bin([i], milled=False)
+        if i in self.givers:
+            self.givers.remove(i)
+            self.per_turn -= self.cards[i]["cards_turn"]
+        if self.cards[i]["dork"]:
+            for _ in range(round(self.cards[i]["mana"])):
+                for r in (self.new_rocks, self.rocks):
+                    if self.cards[i]["src"] in r:
+                        r.remove(self.cards[i]["src"])
+                        break
         self.pending = [p for p in self.pending if p[0] != i]
         self.mill_rate -= self.cards[i]["mill_turn"]
         if i in self.replayers:
@@ -457,6 +563,7 @@ class Game:
         """Toglie la carta da dove viene giocata."""
         if i >= self.size and i in self.command:
             self.command.remove(i)
+            self.casts += 1
         elif i in self.hand:
             self.hand.remove(i)
         else:
@@ -513,7 +620,7 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
             cast, screw = None, False
             for i in pool:
                 c = cards[i]
-                left = pay(available, c["generic"], c["pips"])
+                left = pay(available, c["generic"] + (2 * g.casts if i >= g.size else 0), c["pips"])
                 if left is None:
                     screw = screw or len(available) >= c["mv"]
                     continue
@@ -535,6 +642,11 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
             g.take(cast)
             g.resolve(cast)
             g.check_pending()
+        for c in [c for i, c in enumerate(cards) if c["mill_cost"] and g.where.get(i) == "play"]:
+            while len(g.lib) > 10 and (left := pay(available, *c["mill_cost"])) is not None:
+                spent, available = spent + len(available) - len(left), left
+                g.mill(1)
+                g.check_pending()
         if big is None and any(cards[i]["power"] >= 6 and i < g.size for i in g.board):
             big = t
         g.combat()

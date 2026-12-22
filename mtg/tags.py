@@ -18,6 +18,7 @@ groups      insiemi di carte definiti da una query Scryfall, applicata alla list
 needs       condizioni tutte vere insieme; una lista di oggetti = basta uno degli oggetti
             chiavi: play:G hand:G graveyard:G library:G (G = gruppo; conta solo ALTRE carte),
             fill:G left:G (carte entrate / uscite dal cimitero DOPO che questa è in gioco),
+            milled:G (come fill, ma solo dal grimorio),
             used:T (altre carte già usate per il tag T), mana (mana totale disponibile)
 when        any = appena la condizione è vera (default); cast = solo al lancio (ETB);
             next_turn = dal turno dopo (attacco, abilità con tap di una creatura)
@@ -29,12 +30,18 @@ sac         true se dopo aver svolto il compito si sacrifica (e finisce nel cimi
 reanimate   quante creature del cimitero mette in gioco (sceglie le più forti); bury = quante ne porta
             dal grimorio al cimitero
 hits        danno: lista di {"on": evento, "drain": N, "tokens": forza, "count": pedine, "each": bool, "limit": N}
-            on = cast (all'ingresso), turn (fine di ogni tuo turno), upkeep (dal turno successivo), attack (quando attacca), fill:G / left:G;
+            on = cast (all'ingresso), turn (fine di ogni tuo turno), upkeep (dal turno successivo), attack (quando attacca), fill:G / left:G / milled:G;
             drain = vita persa da OGNI avversario; tokens = forza delle pedine create; each = una volta
             per carta e non per gruppo di carte; limit = massimo per turno. drain può essere "tokens"
             (numero di creature in gioco) o "graveyard" (creature nel cimitero)
             drain può anche essere "kind:zombie" (pedine create con "kind": "zombie") o "devotion:black"
-            reanimate in un hit = rianima N creature a ogni evento
+            reanimate in un hit = rianima N creature a ogni evento; mill / draw = macina / pesca N;
+            land = N terre dal cimitero in campo, tappate; exile: G = esilia una carta G dal cimitero (se non
+            ce ne sono non succede nulla); sacrifice: true = solo se sacrifica qualcosa di poco valore.
+            Le pedine degli hits contano già come creature in gioco: non ripeterle in makes
+sacrifice   per chi rianima: creature da sacrificare prima (Victimize = 1), "all" = tutte (Living Death)
+haste       vero se la creatura ha rapidità
+mill_cost   costo di un'abilità che macina 1, usata col mana avanzato, es. "{1}{B}"
 discard     carte da scartare quando si risolve (Careful Study = 2)
 loot        carte da scartare a ogni tuo turno, dal successivo (Merfolk Looter = 1, con cards_turn 1)
 outlet      minacce che può scartare gratis in ogni turno, anche subito (Putrid Imp = 9)
@@ -44,7 +51,8 @@ overrun_attack  vero se dà quel bonus ogni volta che attacca (Pathbreaker Ibex)
 infect      vero se quel turno i danni da combattimento sono veleno (30 in tutto = vittoria)
 palantir    vero per Palantír of Orthanc (un avversario sceglie se farti pescare o macinare)
 fling       vero per Jarad: 3 mana, sacrifica una creatura con forza 8+, drain pari alla forza
-grave_power vero se la forza è il numero di carte nei cimiteri (conta solo il tuo)
+grave_power vero se la forza è il numero di carte nei cimiteri (conta solo il tuo); "creature" = forza
+            stampata più le creature nel tuo cimitero
 locked      vero se la creatura rianimata resta tappata (Dance of the Dead): conta l'ingresso, non attacca
 double      vero se a fine turno raddoppia la vita persa
 x_drain     vero se ogni avversario perde X; si lancia con X >= 6 e usa tutto il mana
@@ -53,6 +61,7 @@ replay      gruppi da cui, a ogni turno, permette di giocare UNA carta permanent
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 import deck as deckmod
@@ -65,12 +74,13 @@ CORE = {"ramp", "draw", "tutor", "removal", "sweeper", "counterspell", "protecti
 NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn", "reanimate", "bury", "overrun",
            "discard", "loot", "outlet")
 LIMITS = {"reanimate": 99, "bury": 99, "overrun": 20}
-HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate", "kind"}
+HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate", "kind", "mill", "land", "draw",
+            "sacrifice", "exile"}
 DRAINS = ("tokens", "graveyard", "devotion:black")
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
          "battle", "legendary", "basic"}
 BUILTIN = TYPES | {"any", "nonland", "commander"}  # gruppi sempre disponibili
-ZONES = {"play", "hand", "graveyard", "library", "fill", "left"}
+ZONES = {"play", "hand", "graveyard", "library", "fill", "left", "milled"}
 WHEN = {"any", "cast", "next_turn"}
 SCRYFALL_ROLES = {"card_advantage": "draw"}  # gli altri ruoli hanno lo stesso nome
 
@@ -134,11 +144,15 @@ def problems(data):
                 out.append(f"{name}: {k}={v!r}, serve un numero tra 0 e {LIMITS.get(k, 10)}")
         for h in c.get("hits") or []:
             zone, _, what = str(h.get("on")).partition(":")
-            if not (h.get("on") in ("cast", "turn", "upkeep", "attack") or zone in ("fill", "left") and what in groups):
+            if not (h.get("on") in ("cast", "turn", "upkeep", "attack") or zone in ("fill", "left", "milled") and what in groups):
                 out.append(f"{name}: hits: evento sconosciuto {h.get('on')!r}")
             if set(h) - HIT_KEYS or not (number(h.get("drain", 0), 0, 40) or h.get("drain") in DRAINS
                                             or str(h.get("drain")).startswith("kind:")):
                 out.append(f"{name}: hits non valido {h}")
+        if c.get("sacrifice", 0) != "all" and not number(c.get("sacrifice", 0), 0, 5):
+            out.append(f"{name}: sacrifice={c['sacrifice']!r}, serve un numero o 'all'")
+        if c.get("mill_cost") and not re.fullmatch(r"(\{[0-9WUBRG]+\})+", c["mill_cost"]):
+            out.append(f"{name}: mill_cost={c['mill_cost']!r} non valido")
         if not isinstance(c.get("sac", False), bool):
             out.append(f"{name}: sac deve essere true o false")
         out += [f"{name}: replay: gruppo sconosciuto '{g}'" for g in c.get("replay") or [] if g not in groups]
