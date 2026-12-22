@@ -33,7 +33,8 @@ hits        danno: lista di {"on": evento, "drain": N, "tokens": forza, "count":
             drain = vita persa da OGNI avversario; tokens = forza delle pedine create; each = una volta
             per carta e non per gruppo di carte; limit = massimo per turno. drain può essere "tokens"
             (numero di creature in gioco) o "graveyard" (creature nel cimitero)
-overrun     forza extra a ogni creatura nel turno in cui entra
+            reanimate in un hit = rianima N creature a ogni evento
+overrun     forza extra a ogni creatura nel turno in cui entra ("creatures" = quante ne hai)
 power       forza, solo se diversa da quella stampata (es. carte con *)
 replay      gruppi da cui, a ogni turno, permette di giocare UNA carta permanente dal cimitero
 """
@@ -50,7 +51,7 @@ CORE = {"ramp", "draw", "tutor", "removal", "sweeper", "counterspell", "protecti
         "finisher"}
 NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn", "reanimate", "bury", "overrun")
 LIMITS = {"reanimate": 99, "bury": 99, "overrun": 20}
-HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit"}
+HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate"}
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
          "battle", "legendary", "basic"}
 BUILTIN = TYPES | {"any", "nonland", "commander"}  # gruppi sempre disponibili
@@ -114,7 +115,7 @@ def problems(data):
                 out.append(f"{name}: makes {g}={n!r} non valido")
         for k in NUMBERS:
             v = c.get(k, 0)
-            if not number(v, 0, LIMITS.get(k, 10)):
+            if not (k == "overrun" and v == "creatures") and not number(v, 0, LIMITS.get(k, 10)):
                 out.append(f"{name}: {k}={v!r}, serve un numero tra 0 e {LIMITS.get(k, 10)}")
         for h in c.get("hits") or []:
             zone, _, what = str(h.get("on")).partition(":")

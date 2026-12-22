@@ -1828,6 +1828,179 @@
     }
    },
    "why": "Rimbalza un permanente avversario non terra; con 7 mana (overload) li rimbalza tutti."
+  },
+  "Dreadhound": {
+   "tags": {
+    "payoff": {
+     "needs": {
+      "fill:creature": 1
+     }
+    },
+    "selfmill": {
+     "when": "cast"
+    },
+    "finisher": {
+     "needs": {
+      "fill:creature": 3
+     }
+    }
+   },
+   "mill": 3,
+   "hits": [
+    {
+     "on": "fill:creature",
+     "drain": 1,
+     "each": true
+    }
+   ],
+   "why": "Ogni creatura macinata o morta: ogni avversario perde 1. Entrando macina 3."
+  },
+  "Buried Alive": {
+   "tags": {
+    "tutor": {
+     "needs": {
+      "library:creature": 1
+     }
+    },
+    "selfmill": {}
+   },
+   "bury": 3,
+   "why": "Tre creature dal grimorio al cimitero."
+  },
+  "Reanimate": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    }
+   },
+   "reanimate": 1,
+   "why": "Rianima per 1 mana, perdendo vita."
+  },
+  "Dance of the Dead": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    }
+   },
+   "reanimate": 1,
+   "why": "Rianima (tappata); incantesimo rigiocabile con Muldrotha."
+  },
+  "Victimize": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:creature": 2,
+      "play:creature": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 2,
+      "play:creature": 1
+     }
+    }
+   },
+   "reanimate": 2,
+   "why": "Sacrifica una creatura, ne rianima due tappate."
+  },
+  "Archon of Cruelty": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn"
+    }
+   },
+   "hits": [
+    {
+     "on": "cast",
+     "drain": 1
+    },
+    {
+     "on": "attack",
+     "drain": 1
+    }
+   ],
+   "why": "All'ingresso e all'attacco un avversario perde 3, sacrifica e scarta: drain 1 = 3 danni totali."
+  },
+  "Sheoldred, Whispering One": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn"
+    },
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     },
+     "when": "next_turn"
+    }
+   },
+   "hits": [
+    {
+     "on": "turn",
+     "reanimate": 1
+    }
+   ],
+   "why": "Rianima una creatura a ogni mantenimento; gli avversari ne sacrificano una."
+  },
+  "Massacre Wurm": {
+   "tags": {
+    "sweeper": {
+     "when": "cast",
+     "opp": 70
+    },
+    "finisher": {
+     "when": "next_turn"
+    }
+   },
+   "hits": [
+    {
+     "on": "cast",
+     "drain": 3
+    }
+   ],
+   "why": "-2/-2 alle creature avversarie, 2 vite per ogni morta: stimate 1,5 morti per avversario."
+  },
+  "Craterhoof Behemoth": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 4
+     }
+    }
+   },
+   "overrun": "creatures",
+   "why": "+X/+X e travolgere, X = creature che controlli."
+  },
+  "Jarad, Golgari Lich Lord": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 1,
+      "mana": 7
+     }
+    }
+   },
+   "power": 4,
+   "hits": [
+    {
+     "on": "turn",
+     "drain": 2
+    }
+   ],
+   "why": "Sacrifica una creatura: ogni avversario perde vita pari alla forza. Stima prudente 2 a turno."
   }
  }
 }

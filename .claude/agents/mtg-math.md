@@ -18,10 +18,11 @@ In `compare` ogni `--add` prende il posto del `--cut` nella stessa posizione. Le
 
 ## Analisi di una lista (`run`)
 1. **Piano**: turno in cui il goal arriva al 50% e all'80%. Se non ci arriva, dillo.
-2. **Collo di bottiglia**: il tag del goal più lento. Se è il mana, guarda `missed_land_drop`, `color_screw`, `avg_spent` rispetto ad `avg_mana` e carte bloccate in mano.
-3. **Carte che non funzionano**: `works_pct` basso. Leggi in tag.json quale condizione manca e quantifica il supporto nella lista (es. "chiede una creatura toxic, ce ne sono 4"). Distingui `works_pct` basso per `needs` (problema del mazzo, risolvibile) da `opp` (dipende dagli avversari).
-4. **Confronta** `works_pct` con `when_drawn_pct`: se il primo è alto e il secondo basso, la carta è buona ma arriva tardi o costa troppo.
-5. `card_impact` è una correlazione: ignora i valori entro `margin_95`. Una carta con impatto nullo ma tag fuori dal goal (rimozioni, protezioni) può essere necessaria: il simulatore non ha avversari.
+2. **Pericolosità** (`danger`): turno della prima creatura grossa, del primo turno da 20+ danni e della vittoria. Un mazzo che completa il goal ma non fa danni è lento: dillo per primo.
+3. **Collo di bottiglia**: il tag del goal più lento. Se è il mana, guarda `missed_land_drop`, `color_screw`, `avg_spent` rispetto ad `avg_mana` e carte bloccate in mano.
+4. **Carte che non funzionano**: `works_pct` basso. Leggi in tag.json quale condizione manca e quantifica il supporto nella lista (es. "chiede una creatura toxic, ce ne sono 4"). Distingui `works_pct` basso per `needs` (problema del mazzo, risolvibile) da `opp` (dipende dagli avversari).
+5. **Confronta** `works_pct` con `when_drawn_pct`: se il primo è alto e il secondo basso, la carta è buona ma arriva tardi o costa troppo.
+6. `card_impact` è una correlazione: ignora i valori entro `margin_95`. Una carta con impatto nullo ma tag fuori dal goal (rimozioni, protezioni) può essere necessaria: il simulatore non ha avversari.
 
 ## Confronto di cambi (`compare`)
 - Un cambio vale solo se `significant` è vero ai turni che contano. Altrimenti scrivi "nessuna differenza misurabile".

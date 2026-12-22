@@ -48,6 +48,7 @@ Per ogni compito chiediti: cosa deve essere già vero perché succeda?
 - `makes`: pedine create al lancio, con ogni gruppo a cui appartengono, anche quelli dichiarati da te.
 - `mill` al lancio, `mill_turn` a ogni turno successivo (stima prudente se dipende da attacchi o terre).
 - `sac: true` se la carta si sacrifica da sola per svolgere il compito (Sakura-Tribe Elder, i Seal): torna disponibile per `replay`.
+- `hits`, `reanimate`, `bury`, `overrun`: compilali per ogni carta che danneggia, crea pedine, rianima o chiude (formato in `tags.py --help`). Senza, il simulatore la considera innocua. La forza stampata la legge da solo.
 - Dai un tag solo se giocheresti la carta per quel compito. Nessun compito: `"tags": {}` con il motivo.
 - Le terre sono facoltative: taggale solo se fanno altro oltre al mana.
 

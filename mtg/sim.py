@@ -15,7 +15,7 @@ NON modella: permanenti distrutti, sacrifici diversi da 'sac', rianimazioni, ter
 alternativi, X (vale 0), mana usa e getta. Il mana del ramp arriva dal turno dopo.
 Danno: 3 avversari da 40 vite. Il drain colpisce tutti; una creatura attacca dal turno dopo e passa con
 ATTACK (EVASIVE se volante o simile) della sua forza. I dork restano a casa. 'kill' = 120 danni totali,
-'threat' = primo turno con almeno 20 danni inflitti in un solo turno. Non ci sono bloccanti né rimozioni.
+'big' = prima creatura con forza 6+ (comandante escluso); 'threat' = primo turno con almeno 20 danni inflitti in un solo turno. Non ci sono bloccanti né rimozioni.
 Gli avversari entrano solo tramite 'opp'.
 """
 import argparse
@@ -212,6 +212,7 @@ class Game:
         elif d == "graveyard":
             d = self.zones["graveyard"]["creature"]
         self.damage += 3 * d
+        self.reanimate(h.get("reanimate", 0))
         if h.get("tokens"):
             self.tokens += [(h["tokens"], self.turn)] * h.get("count", 1)
 
@@ -223,14 +224,16 @@ class Game:
                 self.hit(i, n, h)
         if c["power"]:
             self.board[i] = self.turn
-        self.boost += c["overrun"]
-        by_power = lambda j: -self.cards[j]["threat"]
+        self.boost += len(self.board) + len(self.tokens) if c["overrun"] == "creatures" else c["overrun"]
         for j in sorted((j for j in self.lib if "creature" in self.cards[j]["groups"]),
-                        key=by_power)[:c["bury"]]:
+                        key=lambda j: -self.cards[j]["threat"])[:c["bury"]]:
             self.lib.remove(j)
             self.move(j, "graveyard")
+        self.reanimate(c["reanimate"])
+
+    def reanimate(self, n):
         for j in sorted((j for j in self.grave if "creature" in self.cards[j]["groups"]),
-                        key=by_power)[:c["reanimate"]]:
+                        key=lambda j: -self.cards[j]["threat"])[:n]:
             if self.where.get(j) == "graveyard":
                 self.resolve(j)
 
@@ -239,7 +242,7 @@ class Game:
         for i, since in list(self.board.items()):
             c = self.cards[i]
             if since < self.turn and not c["mana"]:
-                self.damage += (c["power"] + self.boost) * c["rate"]
+                self.damage += (c["power"] + self.boost) * (EVASIVE if self.boost else c["rate"])
                 for n, h in enumerate(c["hits"]):
                     if h["on"] == "attack":
                         self.hit(i, n, h)
@@ -292,6 +295,9 @@ class Game:
             best = max((self.cards[j]["threat"] for j in self.grave if "creature" in self.cards[j]["groups"]),
                        default=0)
             return best >= 5 or self.turn >= 8 and best > 0
+        if c["overrun"]:  # la chiusura aspetta attaccanti pronti
+            return sum(s < self.turn for _, s in self.tokens) + sum(
+                s < self.turn for s in self.board.values()) >= 4 or self.turn >= 12
         return c["stays"] or not c["tags"] or any(self.holds(i, alts) for alts, _, _ in c["tags"].values())
 
     def use(self, i, tag):
@@ -380,7 +386,7 @@ class Game:
 def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
     g = Game(seed, deck, commanders, goal, opp_scale, mulligan)
     cards, colors, used, done, cmd_turn = g.cards, 0, [], None, None
-    dealt, kill, threat = [], None, None
+    dealt, kill, threat, big = [], None, None, None
     stats = {"lands": [], "mana": [], "spent": [], "screw": []}
     for t in range(1, turns + 1):
         g.turn, g.new_rocks = t, []
@@ -427,6 +433,8 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
             g.take(cast)
             g.resolve(cast)
             g.check_pending()
+        if big is None and any(cards[i]["power"] >= 6 and i < g.size for i in g.board):
+            big = t
         g.combat()
         now = g.damage - (dealt[-1] if dealt else 0)
         dealt.append(g.damage)
@@ -441,7 +449,7 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
         if done is None and goal and all(g.count[k] >= n for k, n in goal.items()):
             done = t
     return {"first": g.first, "used": used, "used_by": g.used_by, "able": g.able, "done": done, "commander": cmd_turn,
-            "dealt": dealt, "kill": kill, "threat": threat,
+            "dealt": dealt, "kill": kill, "threat": threat, "big": big,
             "seen": g.seen, "mulls": g.mulls, "stuck": len(g.hand), **stats}
 
 
@@ -489,6 +497,7 @@ def summary(res, turns, goal):
     if any(g["dealt"][-1] for g in res):
         out["danger"] = {
             "avg_total_damage_by_turn": [round(sum(g["dealt"][t - 1] for g in res) / n, 1) for t in T],
+            "big_creature_by_turn_pct": [pct(sum((g["big"] or 99) <= t for g in res) / n) for t in T],
             "threat_by_turn_pct": [pct(sum((g["threat"] or 99) <= t for g in res) / n) for t in T],
             "kill_by_turn_pct": [pct(sum((g["kill"] or 99) <= t for g in res) / n) for t in T]}
     out["mana"] = {"avg_lands": avg("lands"), "avg_mana": avg("mana"), "avg_spent": avg("spent"),
