@@ -129,8 +129,6 @@ def apply_swaps(commanders, main, adds, cuts):
     for a in adds:
         k = next((n for n in new if norm(n) == norm(a)), a)
         new[k] = new.get(k, 0) + 1
-    if len(adds) != len(cuts):
-        errors.append(f"aggiunte ({len(adds)}) e tagli ({len(cuts)}) non bilanciati")
     return new, errors
 
 

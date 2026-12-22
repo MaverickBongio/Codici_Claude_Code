@@ -2,14 +2,16 @@
 
   python3 mtg/sim.py run     lista.txt tag.json --goal poison:3,proliferate:2
   python3 mtg/sim.py compare lista.txt tag.json --goal poison:3 --add 'X' --cut 'Y'
+  python3 mtg/sim.py compare lista.txt tag.json --goal poison:3 --with nuova.txt   (anche di dimensioni diverse)
 
 Goal: quante carte di ogni tag devono essere state usate nella stessa partita.
 In ogni partita una carta svolge un compito solo se le sue condizioni (tags.py) sono vere per ciò che è
 stato davvero pescato e giocato: la percentuale è una conseguenza del resto della lista.
 Modello: si gioca da soli, si pesca anche al turno 1, primo mulligan gratis poi London, una terra a
 turno, si lancia tutto ciò che mana e colori permettono (prima ramp, comandante, pescate, piano).
+Con 'replay' in gioco si rilanciano ogni turno permanenti dal cimitero; ogni nuovo uso conta per il goal.
 Istantanei e stregonerie aspettano in mano finché le condizioni non sono vere.
-NON modella: permanenti distrutti o sacrificati, scelta dei bersagli, scarto, costi ridotti o
+NON modella: permanenti distrutti, sacrifici diversi da 'sac', rianimazioni, terre extra per turno, scelta dei bersagli, scarto, costi ridotti o
 alternativi, X (vale 0), mana usa e getta. Il mana del ramp arriva dal turno dopo.
 Gli avversari entrano solo tramite 'opp'.
 """
@@ -89,6 +91,8 @@ def build(card, entry, groups, identity, goal, commander=False):
     groups = groups | {"commander"} if commander else groups
     out = {"name": card["name"], "tags": tags, "land": tagmod.is_land(card), "groups": groups,
            "makes": entry.get("makes") or {}, "mill": int(entry.get("mill", 0)),
+           "mill_turn": entry.get("mill_turn", 0), "sac": entry.get("sac", False),
+           "replay": entry.get("replay") or [],
            "mana": entry.get("mana", 0), "cards": entry.get("cards", 0),
            "cards_turn": entry.get("cards_turn", 0), "generic": 0, "pips": [], "mv": 0, "prio": 9,
            "stays": not groups & {"instant", "sorcery"}, "tapped": False}
@@ -136,8 +140,9 @@ class Game:
         self.hand, self.lib, self.mulls = opening(order, deck, self.rng, mulligan)
         # il comandante è sempre disponibile, con indici dopo quelli del mazzo
         self.command = list(range(self.size, len(self.cards)))
-        self.zones = {z: Counter() for z in ("play", "hand", "graveyard", "library")}
-        self.where = {}
+        self.zones = {z: Counter() for z in ("play", "hand", "graveyard", "library", "fill", "left")}
+        self.where, self.grave, self.slots, self.base = {}, [], Counter(), {}
+        self.replayers, self.mill_rate = [], 0.0
         for i in range(self.size):
             self.move(i, "library")
         for i in self.hand:
@@ -147,11 +152,26 @@ class Game:
         self.pending, self.used_by, self.first, self.count = [], {}, {}, Counter()
 
     def move(self, i, zone):
-        old = self.where.get(i)
+        old, groups = self.where.get(i), self.cards[i]["groups"]
         if old:
-            self.zones[old].subtract(self.cards[i]["groups"])
-        self.zones[zone].update(self.cards[i]["groups"])
+            self.zones[old].subtract(groups)
+        self.zones[zone].update(groups)
+        if old == "graveyard":
+            self.grave.remove(i)
+            self.zones["left"].update(groups)
+        if zone == "graveyard":
+            self.grave.append(i)
+            self.zones["fill"].update(groups)
         self.where[i] = zone
+
+    def mill(self, x):
+        k = int(x) + (self.rng.random() < x % 1)
+        for _ in range(min(k, len(self.lib))):
+            self.move(self.lib.pop(), "graveyard")
+
+    def slot(self, i):
+        """Gruppo con cui la carta è rigiocabile dal cimitero in questo turno."""
+        return next((g for g, n in self.slots.items() if n > 0 and g in self.cards[i]["groups"]), None)
 
     def draw(self, x):
         k = int(x) + (self.rng.random() < x % 1)
@@ -170,6 +190,8 @@ class Game:
                     have = self.mana
                 elif zone == "used":
                     have = self.count[what] - ((i, what) in self.used_by)
+                elif zone in ("fill", "left"):
+                    have = self.zones[zone][what] - self.base.get(i, {}).get((zone, what), 0)
                 else:
                     have = self.zones[zone][what] - (self.where.get(i) == zone and what in c["groups"])
                 if have < n:
@@ -185,7 +207,7 @@ class Game:
 
     def use(self, i, tag):
         c = self.cards[i]
-        self.used_by[i, tag] = self.turn
+        self.used_by.setdefault((i, tag), self.turn)
         self.count[tag] += 1
         self.first.setdefault(tag, self.turn)
         if tag == "ramp":
@@ -197,6 +219,8 @@ class Game:
     def resolve(self, i):
         c = self.cards[i]
         self.move(i, "play" if c["stays"] else "graveyard")
+        self.base[i] = {(z, w): self.zones[z][w] for alts, _, _ in c["tags"].values() for alt in alts
+                        for z, w, _ in alt if z in ("fill", "left")}
         tags = list(c["tags"].items())
         ok = {t for t, (alts, when, _) in tags if when != "next_turn" and self.holds(i, alts)}
         for t, (alts, when, opp) in tags:
@@ -207,8 +231,20 @@ class Game:
             elif c["stays"] and when != "cast":
                 self.pending.append((i, t, alts, self.turn + (when == "next_turn")))
         self.zones["play"].update(c["makes"])
-        for _ in range(min(c["mill"], len(self.lib))):
-            self.move(self.lib.pop(), "graveyard")
+        self.mill(c["mill"])
+        if c["replay"] and i not in self.replayers:
+            self.replayers.append(i)
+            self.slots.update(c["replay"])
+        self.mill_rate += c["mill_turn"]
+        if c["sac"] and any(t in ok for t in c["tags"]) and self.where[i] == "play":
+            self.leave(i)
+
+    def leave(self, i):
+        self.move(i, "graveyard")
+        self.pending = [p for p in self.pending if p[0] != i]
+        self.mill_rate -= self.cards[i]["mill_turn"]
+        if i in self.replayers:
+            self.replayers.remove(i)
 
     def check_pending(self):
         again = True
@@ -216,18 +252,30 @@ class Game:
             again = False
             for p in self.pending[:]:
                 i, tag, alts, since = p
-                if self.turn >= since and self.holds(i, alts):
+                if p in self.pending and self.turn >= since and self.holds(i, alts):
                     self.pending.remove(p)
                     self.use(i, tag)
+                    if self.cards[i]["sac"]:
+                        self.leave(i)
                     again = True
 
+    def take(self, i):
+        """Toglie la carta da dove viene giocata."""
+        if i >= self.size and i in self.command:
+            self.command.remove(i)
+        elif i in self.hand:
+            self.hand.remove(i)
+        else:
+            self.slots[self.slot(i)] -= 1
+
     def play_land(self, colors):
-        opts = [i for i in self.hand if self.cards[i]["land"]]
+        opts = [i for i in self.hand if self.cards[i]["land"]] or [
+            i for i in self.grave if self.cards[i]["land"] and self.slot(i)]
         if not opts:
             return None
         i = max(opts, key=lambda i: (2 * (self.cards[i]["src"] & ~colors).bit_count()
                                      + (not self.cards[i]["tapped"])))
-        self.hand.remove(i)
+        self.take(i)
         self.resolve(i)
         return self.cards[i]
 
@@ -240,6 +288,8 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
         g.turn, g.new_rocks = t, []
         available, played, spent = g.lands + g.rocks, False, 0
         g.mana = len(available)
+        g.slots = Counter(x for i in g.replayers for x in cards[i]["replay"])
+        g.mill(g.mill_rate)
         g.draw(1 + g.per_turn)
         g.check_pending()
         while True:
@@ -254,7 +304,8 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
                         g.mana += 1
                 if played:
                     g.check_pending()  # landfall e soglie di mana
-            pool = sorted((i for i in g.hand + g.command if not cards[i]["land"]),
+            again = [i for i in g.grave if cards[i]["stays"] and cards[i]["tags"] and g.slot(i)]
+            pool = sorted((i for i in g.hand + g.command + again if not cards[i]["land"]),
                           key=lambda i: (1 if i >= g.size else
                                          4 if cards[i]["prio"] == 0 and t > 5 else cards[i]["prio"],
                                          -cards[i]["mv"]))
@@ -273,7 +324,7 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
                 break
             spent += len(available) - len(left)
             available = left
-            (g.command if cast >= g.size else g.hand).remove(cast)
+            g.take(cast)
             g.resolve(cast)
             g.check_pending()
         g.rocks += g.new_rocks
@@ -412,6 +463,7 @@ def main():
     ap.add_argument("--commander", action="append")
     ap.add_argument("--add", action="append", default=[])
     ap.add_argument("--cut", action="append", default=[])
+    ap.add_argument("--with", dest="other", help="lista alternativa da confrontare")
     ap.add_argument("--games", type=int, default=10000)
     ap.add_argument("--turns", type=int, default=10)
     a = ap.parse_args()
@@ -420,7 +472,8 @@ def main():
     if not commanders:
         raise ValueError("comandante non indicato (usa --commander)")
     data = tagmod.read(a.tags)
-    cards, missing = scryfall.collection([*commanders, *main_, *a.add])
+    other = load(a.other, a.commander)[1] if a.other else {}
+    cards, missing = scryfall.collection([*commanders, *main_, *a.add, *other])
     errors = [f"non trovata: {m}" for m in missing] + tagmod.problems(data)
     errors += [f"non taggata: {c['name']}" for c in tagmod.untagged(cards, data)]
     known = {t for c in data["cards"].values() for t in c.get("tags") or {}}
@@ -447,9 +500,9 @@ def main():
             f"{n} | {t} | works {r['works_pct']}% | when drawn {r['when_drawn_pct']}% | opp {r['opp']}%"
             + ("" if r["conditional"] else " | no conditions") for (n, t), r in sorted(perc.items())]
     else:
-        if not a.add:
-            raise ValueError("compare richiede --add e --cut")
-        new = make(slots(main_, a.add, a.cut))
+        if bool(a.add) == bool(a.other):
+            raise ValueError("compare richiede --add e --cut, oppure --with")
+        new = make(slots(other) if other else slots(main_, a.add, a.cut))
         alt = play(new, cmd, goal, a.games, a.turns)
         rows = []
         for t in range(1, a.turns + 1):

@@ -37,12 +37,17 @@ Per ogni compito chiediti: cosa deve essere già vero perché succeda?
 | "Proliferate" per vincere col veleno | `needs: {"used:poison": 1}`: senza veleno non fa nulla |
 | "{5}, {T}: ..." oppure X o kicker utili | `needs: {"mana": 5}` |
 | Aura o equipaggiamento | `needs: {"play:creature": 1}` |
+| "Whenever a creature card leaves your graveyard" | `needs: {"left:creature": 1}`: conta solo ciò che esce dopo il suo ingresso |
+| "Whenever a card is put into your graveyard" | `needs: {"fill:any": 1}` |
+| "You may cast permanents from your graveyard" ogni turno | `replay` con un gruppo per ogni carta permessa a turno, es. `["land", "creature"]` |
 | Funziona in due modi alternativi | `needs` come lista: basta uno |
 
 - Le condizioni contano solo le **altre** carte.
 - `mana`: solo mana permanente extra (mana rock, dork, terre aggiunte). Rituali e tesori usa e getta: 0. Fetch che cerca una terra in campo: 1.
 - `cards`: carte **nette** guadagnate subito, esclusa la carta stessa. Un cantrip vale 1, una "pesca 3" vale 3. `cards_turn` solo per vantaggio ripetibile, con una stima prudente.
 - `makes`: pedine create al lancio, con ogni gruppo a cui appartengono, anche quelli dichiarati da te.
+- `mill` al lancio, `mill_turn` a ogni turno successivo (stima prudente se dipende da attacchi o terre).
+- `sac: true` se la carta si sacrifica da sola per svolgere il compito (Sakura-Tribe Elder, i Seal): torna disponibile per `replay`.
 - Dai un tag solo se giocheresti la carta per quel compito. Nessun compito: `"tags": {}` con il motivo.
 - Le terre sono facoltative: taggale solo se fanno altro oltre al mana.
 

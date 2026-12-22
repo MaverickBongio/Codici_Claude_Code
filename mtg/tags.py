@@ -11,17 +11,22 @@ parte.json:
  "groups": {"toxic": "t:creature (kw:toxic or kw:infect)"},
  "cards": {"Nome": {"tags": {"poison": {"needs": {"play:toxic": 1}, "when": "next_turn", "opp": 70}},
                     "mana": 0, "cards": 0, "cards_turn": 0, "makes": {"creature": 1}, "mill": 0,
+                    "mill_turn": 0, "sac": false, "replay": [],
                     "why": "..."}}}
 
 groups      insiemi di carte definiti da una query Scryfall, applicata alla lista
 needs       condizioni tutte vere insieme; una lista di oggetti = basta uno degli oggetti
             chiavi: play:G hand:G graveyard:G library:G (G = gruppo; conta solo ALTRE carte),
+            fill:G left:G (carte entrate / uscite dal cimitero DOPO che questa è in gioco),
             used:T (altre carte già usate per il tag T), mana (mana totale disponibile)
 when        any = appena la condizione è vera (default); cast = solo al lancio (ETB);
             next_turn = dal turno dopo (attacco, abilità con tap di una creatura)
 opp         % dei casi in cui gli avversari lo permettono: unico numero stimato (default 100)
 mana/cards/cards_turn  mana extra per turno / carte nette subito / carte extra ogni turno dopo
-makes/mill  pedine create, per gruppo / carte macinate dal proprio grimorio
+makes/mill  pedine create, per gruppo / carte macinate dal proprio grimorio al lancio
+mill_turn   carte macinate a ogni turno successivo finché resta in gioco
+sac         true se dopo aver svolto il compito si sacrifica (e finisce nel cimitero)
+replay      gruppi da cui, a ogni turno, permette di giocare UNA carta permanente dal cimitero
 """
 import argparse
 import json
@@ -34,11 +39,11 @@ from decklist import load, norm
 
 CORE = {"ramp", "draw", "tutor", "removal", "sweeper", "counterspell", "protection", "recursion",
         "finisher"}
-NUMBERS = ("mana", "cards", "cards_turn", "mill")
+NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn")
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
          "battle", "legendary", "basic"}
 BUILTIN = TYPES | {"any", "nonland", "commander"}  # gruppi sempre disponibili
-ZONES = {"play", "hand", "graveyard", "library"}
+ZONES = {"play", "hand", "graveyard", "library", "fill", "left"}
 WHEN = {"any", "cast", "next_turn"}
 SCRYFALL_ROLES = {"card_advantage": "draw"}  # gli altri ruoli hanno lo stesso nome
 
@@ -100,6 +105,9 @@ def problems(data):
             v = c.get(k, 0)
             if not number(v, 0, 10):
                 out.append(f"{name}: {k}={v!r}, serve un numero tra 0 e 10")
+        if not isinstance(c.get("sac", False), bool):
+            out.append(f"{name}: sac deve essere true o false")
+        out += [f"{name}: replay: gruppo sconosciuto '{g}'" for g in c.get("replay") or [] if g not in groups]
         if c.get("mana") and "ramp" not in tags:
             out.append(f"{name}: ha mana ma non il tag ramp")
         if (c.get("cards") or c.get("cards_turn")) and "draw" not in tags:

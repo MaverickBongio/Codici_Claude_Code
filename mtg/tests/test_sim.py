@@ -18,7 +18,7 @@ def tag(opp=100, when="any", **needs):
 def spell(name="x", mv=0, tags_=None, groups=("creature",), **kw):
     return {"name": name, "tags": tags_ or {}, "land": False, "generic": mv, "pips": [], "mv": mv,
             "mana": 0, "cards": 0, "cards_turn": 0, "src": G, "prio": 4, "groups": set(groups) | {"any"},
-            "makes": {}, "mill": 0, "stays": "sorcery" not in groups, "tapped": False, **kw}
+            "makes": {}, "mill": 0, "mill_turn": 0, "sac": False, "replay": [], "stays": "sorcery" not in groups, "tapped": False, **kw}
 
 
 def land(src=G, tapped=False):
@@ -116,6 +116,29 @@ class Condizioni(unittest.TestCase):
     def test_turno_dopo(self):
         deck = [spell(tags_={"a": tag(when="next_turn")})] * 99
         self.assertEqual(sim.goal_curve(sim.play(deck, [], {"a": 1}, 50, 2, mulligan=False), 2), [0, 100])
+
+
+class Cimitero(unittest.TestCase):
+    def media(self, deck, turns=5, tag_="a"):
+        res = sim.play(deck, [], {"a": 1}, 1500, turns, mulligan=False)
+        return sum(g["used"][-1].get(tag_, 0) for g in res) / len(res)
+
+    def test_replay(self):
+        """Con il motore in gioco una carta che si sacrifica si riusa ogni turno."""
+        frog = [spell("frog", tags_={"a": tag()}, sac=True)] * 40
+        motore = spell("m", groups=("enchantment",), replay=["creature"], prio=0)
+        senza = self.media(frog + [land()] * 59)
+        con = self.media(frog + [motore] * 20 + [land()] * 39)
+        self.assertGreater(con, senza + 2)
+        solo_mano = [spell("frog", tags_={"a": tag()})] * 40
+        self.assertAlmostEqual(self.media(solo_mano + [motore] * 20 + [land()] * 39), senza, delta=.3)
+
+    def test_eventi_solo_dopo(self):
+        """fill/left contano solo ciò che accade dopo l'ingresso."""
+        pay = lambda z: spell("p", groups=("enchantment",), tags_={"a": tag(**{z: 1})})
+        self.assertEqual(self.media([pay("fill_any")] * 40 + [land()] * 59), 0)
+        self.assertEqual(self.media([pay("left_any")] * 40 + [spell("m", mill=2)] * 20 + [land()] * 39), 0)
+        self.assertGreater(self.media([pay("fill_any")] * 40 + [spell("m", mill_turn=1)] * 30 + [land()] * 29), 2)
 
 
 class Tag(unittest.TestCase):

@@ -56,6 +56,8 @@ Non inoltrare mai un risultato senza averlo controllato:
 Se un risultato è incompleto, fuori vincolo o non dimostrato, rimandalo indietro dicendo esattamente cosa non va. Massimo 2 giri di correzione per specialista, poi dichiara la lacuna aperta. Se una fonte non risponde, dillo e non sostituirla con ciò che ricordi.
 
 ## 5. Scelta e verifica
+Se la lista non ha 100 carte, scrivi la versione da 100 e confrontala con `sim.py compare ... --with nuova.txt`.
+
 Fai taggare a `mtg-tagger` **tutte** le candidate che hanno superato il controllo, con `--also`, nello stesso file. Non dirgli chi le ha proposte.
 
 Poi scegli i cambi e chiedi a `mtg-math` un `compare` con lo stesso goal. Se il piano non accelera in modo misurabile, o si spengono altre carte, cambia proposta oppure motiva perché vale lo stesso (es. più interazione, che il simulatore non premia). Il simulatore gioca da solo: non sacrificare rimozioni e protezioni solo per guadagnare velocità.

@@ -46,7 +46,7 @@ class Validate(unittest.TestCase):
         new, e = deck.apply_swaps(["Boss"], {"Mountain": 98, "Goblin": 1}, ["Nazgul"], ["goblin"])
         self.assertEqual((new, e), ({"Mountain": 98, "Nazgul": 1}, []))
         _, e = deck.apply_swaps(["Boss"], {"Goblin": 1}, [], ["Boss", "Opt", "Goblin", "Goblin"])
-        self.assertEqual(len(e), 4)
+        self.assertEqual(len(e), 3)
 
 
 if __name__ == "__main__":
