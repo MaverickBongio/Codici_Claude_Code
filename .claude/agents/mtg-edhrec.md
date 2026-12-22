@@ -36,7 +36,8 @@ Se un comando dà `ERRORE`, riportalo: mai numeri a memoria o stimati.
 
 ## Consegna
 Per ogni ID di compito:
-- candidate: nome, inclusione, synergy, lift, numero di mazzi, pagina di origine, cosa fa per la lacuna
+- **tutte** le carte adatte alla lacuna con inclusione almeno 5%, oppure lift almeno 2 e inclusione almeno 1%, non solo le prime. Se la soglia taglia male, dillo. Per ognuna: nome, inclusione, synergy, lift, numero di mazzi, pagina di origine, cosa fa per la lacuna
+- carte sopra soglia scartate, ognuna con il motivo in poche parole
 - differenze rilevanti con l'average deck
 - carte della lista meno sostenute dai dati, distinguendo staple generiche da carte davvero fuori tema (è un'informazione, non una proposta di taglio)
 - limiti del campione e requisiti non soddisfatti

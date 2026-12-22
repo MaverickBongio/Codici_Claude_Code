@@ -3,6 +3,27 @@
 python3 mtg/report.py check  <report.md> <lista.txt>            FAIL se manca una carta, un ragionamento o una fase
 python3 mtg/report.py export <report.md> <lista.txt> --out F    testo per Archidekt: mazzo, poi #Commander (senza sideboard)
 
+python3 mtg/report.py impronta <lista.txt> [tag.json]           impronte da copiare in "## Prove"
+
+Formato delle prove, sotto "## Prove". Se lista, tag o simulatore cambiano, l'impronta non coincide e la prova scade:
+### tag
+Autore: mtg-scryfall          (chi ha controllato i tag, non chi li ha scritti)
+File: mtg/tag/x.json
+Impronta: tag=...
+### misura
+Autore: mtg-math
+File: mtg/tag/x.json
+Impronta: lista=... tag=... modello=...
+### critica
+Autore: mtg-avversario
+File: mtg/critiche/x.md
+Impronta: lista=...
+
+Formato delle scelte dell'utente, sotto "## Scelte dell'utente" (se ce ne sono):
+### Tenere Gray Merchant
+Parere contrario: nessuno | agente e prova
+Decisione: ...                ("in attesa" fa fallire il controllo)
+
 Formato delle regole, sotto "## Regole" (una per ogni id di mtg/regole.md):
 ### pesca
 Valore: 8-9
@@ -19,6 +40,7 @@ Alternative scartate: ...
 Confidenza: ...
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -27,6 +49,8 @@ from pathlib import Path
 
 from decklist import load, norm
 
+PROOFS = {"tag": ("mtg-scryfall", ("tag",)), "misura": ("mtg-math", ("lista", "tag", "modello")),
+          "critica": ("mtg-avversario", ("lista",))}
 FIELDS = ("Carte", "Perché questo numero", "Verifica", "Alternative scartate", "Confidenza")
 STATES = ("confermata", "adattata", "sospesa", "da chiedere")
 RULE_FIELDS = ("Valore", "Stato", "Motivo", "Carte")
@@ -56,6 +80,49 @@ def card_list(value):
         name = q[2] if q else item
         cards[name] = cards.get(name, 0) + (int(q[1]) if q else 1)
     return cards
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()[:8]
+
+
+def fingerprints(commanders, main, tag_file=None):
+    cards = sorted(["*" + norm(c) for c in commanders] + [f"{q} {norm(c)}" for c, q in main.items()])
+    model = b"".join(Path(__file__).with_name(f).read_bytes() for f in ("sim.py", "tags.py"))
+    out = {"lista": digest("\n".join(cards).encode()), "modello": digest(model)}
+    if tag_file:
+        out["tag"] = digest(Path(tag_file).read_bytes())
+    return out
+
+
+def check_proofs(text, commanders, main):
+    errors = []
+    found = {t.strip(): fields_of(b, ("Autore", "File", "Impronta")) for t, b in blocks(section(text, "Prove"))}
+    for name, (author, keys) in PROOFS.items():
+        f = found.get(name)
+        if f is None:
+            errors.append(f"prova {name}: manca")
+            continue
+        if f.get("Autore") != author:
+            errors.append(f"prova {name}: autore {f.get('Autore')!r}, deve essere {author}")
+        if not Path(f.get("File", "")).is_file():
+            errors.append(f"prova {name}: file {f.get('File')!r} inesistente")
+            continue
+        now = fingerprints(commanders, main, f["File"] if "tag" in keys else None)
+        got = dict(re.findall(r"(\w+)=(\w+)", f.get("Impronta", "")))
+        errors += [f"prova {name}: scaduta, {k} è cambiato" for k in keys if got.get(k) != now[k]]
+    return errors
+
+
+def check_choices(text):
+    errors = []
+    for title, body in blocks(section(text, "Scelte dell'utente")):
+        f = fields_of(body, ("Parere contrario", "Decisione"))
+        if not f.get("Parere contrario"):
+            errors.append(f"scelta {title!r}: manca il parere degli agenti")
+        if not f.get("Decisione") or "in attesa" in f["Decisione"].casefold():
+            errors.append(f"scelta {title!r}: decide l'utente, manca la risposta")
+    return errors
 
 
 def rule_ids():
@@ -124,14 +191,21 @@ def check(text, main):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("check", "export"))
+    p.add_argument("cmd", choices=("check", "export", "impronta"))
     p.add_argument("report")
-    p.add_argument("deck")
+    p.add_argument("deck", nargs="?")
     p.add_argument("--out")
     a = p.parse_args()
+    if a.cmd == "impronta":  # qui il primo argomento è la lista, il secondo i tag
+        print(" ".join(f"{k}={v}" for k, v in fingerprints(*load(a.report), a.deck).items()))
+        return
+    if not a.deck:
+        p.error("serve anche la lista")
     text = Path(a.report).read_text()
     commanders, cards = load(a.deck)
-    errors = check(text, cards) if a.cmd == "check" else []
+    errors = []
+    if a.cmd == "check":
+        errors = check(text, cards) + check_proofs(text, commanders, cards) + check_choices(text)
     if a.cmd == "check":
         print(json.dumps({"result": "FAIL" if errors else "PASS", "errors": errors}, ensure_ascii=False, indent=1))
         sys.exit(bool(errors))

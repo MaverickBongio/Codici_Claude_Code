@@ -107,5 +107,29 @@ class Report(unittest.TestCase):
             self.assertTrue(report.check(t, deck_))
 
 
+class Prove(unittest.TestCase):
+    def test_prova_scade_se_cambia_la_lista(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
+            f.write("{}")
+            f.flush()
+            fp = " ".join(f"{k}={v}" for k, v in report.fingerprints(["A"], {"B": 1}, f.name).items())
+            t = "## Prove\n" + "".join(f"### {n}\nAutore: {a}\nFile: {f.name}\nImpronta: {fp}\n"
+                                       for n, (a, _) in report.PROOFS.items())
+            self.assertEqual(report.check_proofs(t, ["A"], {"B": 1}), [])
+            self.assertEqual(len(report.check_proofs(t, ["A"], {"C": 1})), 2)  # misura e critica
+            self.assertTrue(report.check_proofs(t.replace("mtg-scryfall", "mtg-supervisor"), ["A"], {"B": 1}))
+            f.write(" ")
+            f.flush()
+            self.assertEqual(len(report.check_proofs(t, ["A"], {"B": 1})), 2)  # tag e misura
+        self.assertEqual(len(report.check_proofs("", ["A"], {"B": 1})), 3)
+
+    def test_decide_l_utente(self):
+        t = "## Scelte dell'utente\n### Tenere X\nParere contrario: mtg-math, -4 punti\nDecisione: {}\n"
+        self.assertEqual(report.check_choices(t.format("resta")), [])
+        self.assertTrue(report.check_choices(t.format("in attesa")))
+        self.assertTrue(report.check_choices(t.format("resta").replace("mtg-math, -4 punti", "")))
+
+
 if __name__ == "__main__":
     unittest.main()

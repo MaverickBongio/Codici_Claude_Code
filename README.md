@@ -1,21 +1,21 @@
 # Agenti per liste Commander
 
-Un supervisore analizza la lista rispetto all'obiettivo, assegna le ricerche, controlla i risultati e propone cambi verificati.
+Un supervisore coordina gli specialisti e sceglie le carte solo sulle loro prove. **Le tue scelte prevalgono sempre**: se un agente è contrario, te lo notifica con la prova e decidi tu.
 
 | Agente | Compito |
 |---|---|
-| `mtg-supervisor` | diagnosi, incarichi, controllo, tagli, rapporto |
-| `mtg-scryfall` | carte per funzione (testo, tag, costo, prezzo) |
+| `mtg-supervisor` | coordina, sceglie carte e tagli, tiene il report. Non cerca, non tagga, non simula |
+| `mtg-scryfall` | carte per funzione (testo, tag, costo, prezzo); controlla i tag del tagger |
 | `mtg-edhrec` | carte per uso reale (lift, synergy, average deck, temi) |
-| `mtg-tagger` | compiti di ogni carta e condizioni che servono perché funzioni |
+| `mtg-tagger` | compiti di ogni carta e condizioni che servono perché funzioni; controlla le candidate dei ricercatori |
 | `mtg-math` | simulazione: quanto spesso funziona ogni carta, in che turno si completa il piano |
 | `mtg-avversario` | critico indipendente: vede solo lista e obiettivo e cerca come batterla |
 
 Le regole di partenza (8-9 fonti di pesca, terre, ramp…) stanno in `mtg/regole.md`: puoi modificarle. Prima di ogni analisi il supervisore le mette alla prova sul mazzo, le adatta motivando e ti chiede dove c'è un dubbio.
 
-Il supervisore aggiorna `mtg/report/<nome>.md` a ogni fase e motiva il numero di carte di ogni categoria. `mtg/report.py check` boccia il report se manca una carta, una fase o un ragionamento; `export` produce il testo per Archidekt.
+Il supervisore aggiorna `mtg/report/<nome>.md` a ogni fase e motiva il numero di carte di ogni categoria. `mtg/report.py check` boccia il report se manca una carta, una fase o un ragionamento, se una tua decisione è in sospeso, o se critica, tag e misure si riferiscono a una versione diversa di lista, tag o simulatore; `export` produce il testo per Archidekt.
 
-Le critiche integrali finiscono in `mtg/critiche/`. In caso di conflitto il supervisore segue questo ordine: vincoli, pericolosità, resistenza, costruzione, popolarità.
+Le critiche integrali finiscono in `mtg/critiche/`. I controlli dei tag finiscono in `mtg/controlli/`. In caso di conflitto il supervisore segue questo ordine: tue scelte, vincoli, pericolosità, resistenza, costruzione, popolarità.
 
 ## Come nascono le percentuali
 

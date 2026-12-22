@@ -25,7 +25,9 @@ In `compare` ogni `--add` prende il posto del `--cut` nella stessa posizione. Le
 6. `card_impact` è una correlazione: ignora i valori entro `margin_95`. Una carta con impatto nullo ma tag fuori dal goal (rimozioni, protezioni) può essere necessaria: il simulatore non ha avversari.
 
 ## Confronto di cambi (`compare`)
-- Un cambio vale solo se `significant` è vero ai turni che contano. Altrimenti scrivi "nessuna differenza misurabile".
+- Confronta tutte le candidate **nello stesso posto**, con stesso goal e stesse partite.
+- Un cambio vale solo se `significant` è vero ai turni che contano **e** la differenza è almeno 3 punti. Altrimenti è un **pareggio**: scrivilo e non indicare un vincitore.
+- Riporta sempre anche il risultato senza comandante: usa una lista in cui è sostituito, oppure scrivi che non l'hai misurato.
 - Riporta `works_pct_changed_in_other_cards`: un taglio può spegnere altre carte.
 - Se i cambi sono più di uno, prova anche quelli dubbi da soli, per vedere quale porta il guadagno.
 - Per il numero di terre o ramp usa `compare` con terre base o mana rock reali già taggati.
@@ -33,7 +35,7 @@ In `compare` ogni `--add` prende il posto del `--cut` nella stessa posizione. Le
 ## Affidabilità
 Se le curve di `if_opp_estimates_are_off` cambiano la conclusione, la conclusione non è solida: dillo. Più veloce da soli non significa più forte al tavolo: segnala se un cambio guadagna velocità togliendo interazione.
 
-Non modificare i tag per ottenere un risultato migliore. Se una condizione ti sembra sbagliata, segnalala al supervisore. Se un comando dà `ERRORE`, riportalo.
+Non modificare i tag né gli script. Se il modello non sa descrivere una carta, segnala la lacuna: si corregge a parte, con un test, e poi tutti i confronti vanno rifatti. Se una condizione ti sembra sbagliata, segnalala al supervisore. Se un comando dà `ERRORE`, riportalo.
 
 ## Consegna
-Comandi eseguiti, tabella turno per turno del goal e dei suoi tag, collo di bottiglia, carte che non funzionano con la condizione mancante, esito dei confronti con margine, limiti che contano per questo mazzo.
+Comandi eseguiti, tabella turno per turno del goal e dei suoi tag, collo di bottiglia, carte che non funzionano con la condizione mancante, esito dei confronti con margine, impronte (`python3 mtg/report.py impronta <lista> <tag.json>`), limiti che contano per questo mazzo.

@@ -88,6 +88,26 @@ Segnalata dall'utente al posto di Morbid Opportunist. **Lacuna di ricerca del su
 - Jarad ora è simulato con la sua vera abilità (sacrificio di creature con forza 8+), non più con un danno fisso stimato.
 - Wound Reflection, dubbio dell'utente: in attesa di decisione. Provate sei alternative, tutte da 0 a 4 punti sotto. La critica cieca sarà ripetuta dopo la decisione.
 
+### 15. Diagnosi: primo controllo incrociato dei tag
+`mtg-scryfall` ha controllato 18 carte del piano, delle chiusure e della pesca: 3 corrette, 3 con errori trascurabili, 12 con errori che cambiano i risultati, più alcuni limiti del simulatore. Testo integrale: `mtg/controlli/muldrotha-tag.md`.
+- Verificato nel codice: con Living Death i trigger "una o più carte lasciano il cimitero" scattano una volta per creatura; Victimize rianima anche senza una creatura da sacrificare.
+- Conseguenza: **le percentuali scritte finora in questo report sono da rifare** e la lista è provvisoria. Gli errori vanno in entrambe le direzioni: non si sa ancora quali scelte cambino.
+- Nessuna correzione applicata: prima il tagger sui tag, poi il modello con i suoi test, poi `mtg-math`.
+
+## Scelte dell'utente
+
+### Tenere Gray Merchant, Pathbreaker Ibex in sideboard
+Parere contrario: nessuno netto; le misure erano alla pari, ma vanno rifatte
+Decisione: resta Gray Merchant
+
+### Palantír of Orthanc al posto di Morbid Opportunist
+Parere contrario: nessuno
+Decisione: applicata
+
+### Dubbio su Wound Reflection
+Parere contrario: da raccogliere con le misure corrette
+Decisione: in attesa
+
 ## Regole
 
 ### pesca

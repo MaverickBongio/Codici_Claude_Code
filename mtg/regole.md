@@ -33,6 +33,8 @@ Stati possibili: `confermata`, `adattata` (nuovo valore e motivo), `sospesa` (no
 
 ## Quando chiedere all'utente
 
+Le scelte dell'utente prevalgono sempre. Se la prova di stress va contro una sua richiesta, notificaglielo con la prova e lascia decidere lui.
+
 Chiedi, senza decidere da solo, quando:
 - vuoi allentare una regola di origine `utente` e il caso non è chiaramente quello previsto da lui;
 - due richieste dell'utente si contraddicono o insieme non entrano nel mazzo;
