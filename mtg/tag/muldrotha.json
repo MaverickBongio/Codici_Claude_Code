@@ -1149,13 +1149,12 @@
    "tags": {
     "draw": {
      "needs": {
-      "play:land": 1
-     },
-     "when": "next_turn"
+      "fill:land": 1
+     }
     }
    },
-   "cards_turn": 1,
-   "why": "Va tenuto sacrificando una terra a mantenimento, che fa pescare. La terra extra compensa il sacrificio: non è ramp."
+   "cards_turn": 2,
+   "why": "Pesca ogni volta che terre finiscono nel cimitero (macina, sacrificio a ogni mantenimento, fetch): stima prudente 2 a turno col self-mill attivo."
   },
   "The Great Henge": {
    "tags": {
@@ -1232,12 +1231,13 @@
     },
     "payoff": {
      "needs": {
-      "left:creature": 1
+      "left:creature": 1,
+      "play:gycasters": 1
      }
     }
    },
    "mill": 2,
-   "why": "Surveil 2 all'ETB; copia creature che entrano dal cimitero."
+   "why": "Surveil 2 all'ETB; copia creature che entrano dal cimitero. Il payoff richiede che la creatura entri in campo dal cimitero, quindi serve un modo di lanciarla o rianimarla: approssimato con Muldrotha in gioco."
   },
   "Ulamog, the Defiler": {
    "tags": {
