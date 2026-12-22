@@ -104,6 +104,7 @@ def build(card, entry, groups, identity, goal, commander=False):
            "replay": entry.get("replay") or [], "hits": entry.get("hits") or [],
            "reanimate": entry.get("reanimate", 0), "bury": entry.get("bury", 0),
            "overrun": entry.get("overrun", 0), "discard": entry.get("discard", 0),
+           **{k: bool(entry.get(k)) for k in ("infect", "double", "x_drain", "overrun_attack")},
            "loot": entry.get("loot", 0), "outlet": entry.get("outlet", 0),
            "power": entry.get("power", power(card)) if "creature" in groups else 0,
            "rate": EVASIVE if re.search(r"\b(flying|can't be blocked|trample|menace)\b",
@@ -118,7 +119,7 @@ def build(card, entry, groups, identity, goal, commander=False):
         out["src"] = identity if fetch else produced
         out["tapped"] = enters_tapped(text.split(" // ")[0])
         return out
-    generic, pips = parse_cost(scryfall.text(card, "mana_cost"))
+    generic, pips = parse_cost(entry.get("cost") or scryfall.text(card, "mana_cost"))
     out.update(generic=generic, pips=pips, mv=generic + len(pips), src=produced or identity or BIT["C"])
     out["prio"] = (0 if out["mana"] else 2 if out["cards"] or out["cards_turn"] else
                    3 if set(tags) & set(goal) else 5 if tags and set(tags) <= REACTIVE else 4)
@@ -165,7 +166,8 @@ class Game:
         self.where, self.grave, self.slots, self.base = {}, [], Counter(), {}
         self.replayers, self.mill_rate = [], 0.0
         # danno: creature in gioco {indice: turno}, pedine [(forza, turno)], limiti per turno
-        self.board, self.tokens, self.fired = {}, [], Counter()
+        self.board, self.tokens, self.fired, self.kinds = {}, [], Counter(), Counter()
+        self.poison, self.infect = 0.0, False
         self.damage, self.boost, self.listeners = 0.0, 0, []
         for i in range(self.size):
             self.move(i, "library")
@@ -214,10 +216,16 @@ class Game:
             d = len(self.tokens) + len(self.board)
         elif d == "graveyard":
             d = self.zones["graveyard"]["creature"]
+        elif d == "devotion:black":
+            d = sum(bool(p & BIT["B"]) for j, z in self.where.items() if z == "play"
+                    for p in self.cards[j]["pips"])
+        elif isinstance(d, str):
+            d = self.kinds[d.partition(":")[2]]
         self.damage += 3 * d
         self.reanimate(h.get("reanimate", 0))
         if h.get("tokens"):
             self.tokens += [(h["tokens"], self.turn)] * h.get("count", 1)
+            self.kinds[h.get("kind")] += h.get("count", 1)
 
     def enter(self, i):
         c = self.cards[i]
@@ -227,12 +235,23 @@ class Game:
                 self.hit(i, n, h)
         if c["power"]:
             self.board[i] = self.turn
-        self.boost += len(self.board) + len(self.tokens) if c["overrun"] == "creatures" else c["overrun"]
+        self.boost += (len(self.board) + len(self.tokens) if c["overrun"] == "creatures" else
+                       self.top_power() if c["overrun"] == "power" else c["overrun"])
+        self.infect = self.infect or c["infect"]
         for j in sorted((j for j in self.lib if "creature" in self.cards[j]["groups"]),
                         key=lambda j: -self.cards[j]["threat"])[:c["bury"]]:
             self.lib.remove(j)
             self.move(j, "graveyard")
         self.reanimate(c["reanimate"])
+
+    def top_power(self):
+        return max([self.cards[i]["power"] for i in self.board] + [p for p, _ in self.tokens], default=0)
+
+    def upkeep(self):
+        for i in [i for i, z in self.where.items() if z == "play"]:
+            for n, h in enumerate(self.cards[i]["hits"]):
+                if h["on"] == "upkeep":
+                    self.hit(i, n, h)
 
     def reanimate(self, n):
         for j in sorted((j for j in self.grave if "creature" in self.cards[j]["groups"]),
@@ -266,6 +285,9 @@ class Game:
 
     def combat(self):
         """Attacco a fine turno: solo chi era già in gioco; i dork (mana) non attaccano."""
+        before = self.damage
+        self.boost += sum(self.top_power() for i, s in self.board.items()
+                          if s < self.turn and self.cards[i]["overrun_attack"])
         for i, since in list(self.board.items()):
             c = self.cards[i]
             if since < self.turn and not c["mana"]:
@@ -276,12 +298,17 @@ class Game:
         for p, since in self.tokens:
             if since < self.turn:
                 self.damage += (p + self.boost) * (EVASIVE if self.boost else ATTACK)
+        if self.infect:
+            self.poison += self.damage - before
+            self.damage = max(before, 120 if self.poison >= 30 else 0)
         for i in list(self.where):
             if self.where[i] == "play":
                 for n, h in enumerate(self.cards[i]["hits"]):
                     if h["on"] == "turn":
                         self.hit(i, n, h)
-        self.boost = 0
+        for _ in range(sum(c["double"] and self.where.get(i) == "play" for i, c in enumerate(self.cards))):
+            self.damage += self.damage - self.start
+        self.boost, self.infect = 0, False
         self.fired.clear()
 
     def slot(self, i):
@@ -425,6 +452,8 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
         g.mill(g.mill_rate)
         g.draw(1 + g.per_turn)
         g.outlets()
+        g.start = g.damage
+        g.upkeep()
         g.check_pending()
         while True:
             if not played:
@@ -451,6 +480,8 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
                     screw = screw or len(available) >= c["mv"]
                     continue
                 g.able.setdefault(i, t)
+                if c["x_drain"] and len(left) < 6:
+                    continue
                 if g.ready(i):
                     cast = i
                     break
@@ -458,6 +489,9 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
                 break
             spent += len(available) - len(left)
             available = left
+            if cards[cast]["x_drain"]:
+                g.damage += 3 * len(left)
+                spent, available = spent + len(left), []
             if cast >= g.size and cmd_turn is None:
                 cmd_turn = t
             g.take(cast)

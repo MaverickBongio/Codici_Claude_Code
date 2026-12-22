@@ -755,7 +755,7 @@
    "why": "Un serpente 3/3 a ogni mantenimento: chiude la partita.",
    "hits": [
     {
-     "on": "turn",
+     "on": "upkeep",
      "tokens": 3,
      "count": 2
     }
@@ -1067,7 +1067,8 @@
    "hits": [
     {
      "on": "fill:creature",
-     "tokens": 2
+     "tokens": 2,
+     "kind": "zombie"
     }
    ]
   },
@@ -1517,7 +1518,8 @@
    "hits": [
     {
      "on": "left:any",
-     "tokens": 2
+     "tokens": 2,
+     "kind": "zombie"
     }
    ]
   },
@@ -1671,7 +1673,8 @@
    "hits": [
     {
      "on": "left:any",
-     "tokens": 2
+     "tokens": 2,
+     "kind": "zombie"
     }
    ]
   },
@@ -1951,7 +1954,7 @@
    },
    "hits": [
     {
-     "on": "turn",
+     "on": "upkeep",
      "reanimate": 1
     }
    ],
@@ -2156,6 +2159,118 @@
     }
    },
    "why": "Neutralizza o distrugge, limitato dal cimitero avversario."
+  },
+  "The Scarab God": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn"
+    }
+   },
+   "hits": [
+    {
+     "on": "upkeep",
+     "drain": "kind:zombie"
+    }
+   ],
+   "why": "Al mantenimento ogni avversario perde vita pari ai tuoi Zombie; rianima (non simulato); se muore torna in mano."
+  },
+  "Archfiend of Despair": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn"
+    }
+   },
+   "double": true,
+   "why": "Volante; a ogni fine turno raddoppia la vita persa."
+  },
+  "Wound Reflection": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn"
+    }
+   },
+   "double": true,
+   "why": "Incantesimo: a ogni fine turno raddoppia la vita persa."
+  },
+  "Triumph of the Hordes": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 4
+     }
+    }
+   },
+   "overrun": 1,
+   "infect": true,
+   "why": "+1/+1, travolgere, infettare: 10 veleni per avversario."
+  },
+  "Overwhelming Stampede": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 4
+     }
+    }
+   },
+   "overrun": "power",
+   "why": "+X/+X e travolgere, X = forza più alta."
+  },
+  "Finale of Devastation": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 4
+     }
+    }
+   },
+   "cost": "{8}{G}{G}",
+   "overrun": "creatures",
+   "why": "Simulata solo come Craterhoof a 10 mana; con X minori è un tutor flessibile."
+  },
+  "Exsanguinate": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "mana": 8
+     }
+    }
+   },
+   "x_drain": true,
+   "why": "Ogni avversario perde X."
+  },
+  "Gray Merchant of Asphodel": {
+   "tags": {
+    "finisher": {
+     "when": "cast"
+    }
+   },
+   "hits": [
+    {
+     "on": "cast",
+     "drain": "devotion:black"
+    }
+   ],
+   "why": "Ogni avversario perde vita pari alla devozione al nero."
+  },
+  "Earthshaker Giant": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:creature": 4
+     }
+    }
+   },
+   "overrun": 3,
+   "why": "+3/+3 e travolgere alle altre creature."
+  },
+  "Pathbreaker Ibex": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn"
+    }
+   },
+   "overrun_attack": true,
+   "why": "Attaccando dà +X/+X e travolgere, X = forza più alta."
   }
  }
 }

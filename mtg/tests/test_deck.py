@@ -49,5 +49,23 @@ class Validate(unittest.TestCase):
         self.assertEqual(len(e), 3)
 
 
+class NomiFusi(unittest.TestCase):
+    def test_carta_omonima_di_un_retro(self):
+        import scryfall
+        from unittest import mock
+        dfc = {"name": "Grave Researcher // Reanimate", "prices": {"eur": "1"}}
+        solo = {"name": "Reanimate", "prices": {"eur": "2"}}
+
+        def finto(url, body=None):
+            ids = [i["name"] for i in body["identifiers"]]
+            if "Grave Researcher" in ids:
+                return {"data": [dfc]}
+            return {"data": [solo] if ids == ["Reanimate"] else []}
+        with mock.patch.object(scryfall, "get_json", finto):
+            found, missing = scryfall.collection([dfc["name"], "Reanimate", "Inesistente"])
+        self.assertEqual(found["reanimate"]["name"], "Reanimate")
+        self.assertEqual(missing, ["Inesistente"])
+
+
 if __name__ == "__main__":
     unittest.main()

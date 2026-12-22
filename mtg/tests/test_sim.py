@@ -19,7 +19,8 @@ def spell(name="x", mv=0, tags_=None, groups=("creature",), **kw):
     return {"name": name, "tags": tags_ or {}, "land": False, "generic": mv, "pips": [], "mv": mv,
             "mana": 0, "cards": 0, "cards_turn": 0, "src": G, "prio": 4, "groups": set(groups) | {"any"},
             "makes": {}, "mill": 0, "mill_turn": 0, "sac": False, "replay": [], "hits": [], "reanimate": 0, "bury": 0,
-            "overrun": 0, "discard": 0, "loot": 0, "outlet": 0, "power": 0, "threat": 0, "rate": 0.4, "stays": "sorcery" not in groups, "tapped": False, **kw}
+            "overrun": 0, "discard": 0, "infect": False, "double": False,
+            "x_drain": False, "overrun_attack": False, "loot": 0, "outlet": 0, "power": 0, "threat": 0, "rate": 0.4, "stays": "sorcery" not in groups, "tapped": False, **kw}
 
 
 def land(src=G, tapped=False):
@@ -200,6 +201,29 @@ class Danno(unittest.TestCase):
                        mulligan=False)
         base = sim.play([spell("o", mv=1, prio=1)] * 40 + [land()] * 59, [], {"a": 1}, 50, 3, mulligan=False)
         self.assertEqual([g["stuck"] for g in res], [g["stuck"] for g in base])
+
+
+    def test_chiusure(self):
+        def con(turns=4, **kw):
+            c = spell("x", mv=1, groups=("enchantment",), **kw)
+            return self.danni([c] + [spell("t", mv=1, groups=("artifact",), hits=[
+                {"on": "cast", "tokens": 2, "kind": "zombie"}])] * 60 + [land()] * 38, turns)[-1]
+        base = con()
+        self.assertGreater(con(double=True), base)
+        self.assertGreater(con(overrun="power", overrun_attack=False), base)
+        self.assertGreater(con(hits=[{"on": "upkeep", "drain": "kind:zombie"}]), base)
+
+    def test_mantenimento_dal_turno_dopo(self):
+        c = spell("u", mv=1, hits=[{"on": "upkeep", "drain": 1}])
+        d = self.danni([c] * 60 + [land()] * 39, 2)
+        self.assertEqual(d[0], 0)
+        self.assertGreater(d[1], 2)
+
+    def test_x_usa_tutto_il_mana(self):
+        c = spell("x", mv=2, groups=("sorcery",), x_drain=True)
+        d = self.danni([c] * 40 + [land()] * 59, 8)
+        self.assertEqual(d[6], 0)
+        self.assertGreater(d[7], 10)
 
 
 class Tag(unittest.TestCase):

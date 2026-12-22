@@ -69,6 +69,13 @@ def collection(names):
             found[decklist.norm(card["name"])] = card
             found.setdefault(decklist.norm(card.get("flavor_name") or card["name"]), card)
         missing += [n for n in chunk if decklist.norm(n) not in found]
+    # nella stessa richiesta Scryfall fonde "Reanimate" con "Grave Researcher // Reanimate": si riprova da soli
+    for n in missing[:]:
+        ids = [{"name": n.replace("’", "'").split("/")[0].strip()}]
+        for card in get_json(f"{API}/cards/collection", {"identifiers": ids})["data"]:
+            if decklist.norm(card["name"]) == decklist.norm(n):
+                found[decklist.norm(n)] = card
+                missing.remove(n)
     for card in {c["name"]: c for c in found.values()}.values():
         if price(card)[0] is None and "Basic" not in card.get("type_line", ""):
             # la stampa restituita può essere solo digitale: prende il prezzo cartaceo più basso

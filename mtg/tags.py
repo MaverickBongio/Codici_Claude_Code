@@ -29,15 +29,21 @@ sac         true se dopo aver svolto il compito si sacrifica (e finisce nel cimi
 reanimate   quante creature del cimitero mette in gioco (sceglie le più forti); bury = quante ne porta
             dal grimorio al cimitero
 hits        danno: lista di {"on": evento, "drain": N, "tokens": forza, "count": pedine, "each": bool, "limit": N}
-            on = cast (all'ingresso), turn (ogni tuo turno), attack (quando attacca), fill:G / left:G;
+            on = cast (all'ingresso), turn (fine di ogni tuo turno), upkeep (dal turno successivo), attack (quando attacca), fill:G / left:G;
             drain = vita persa da OGNI avversario; tokens = forza delle pedine create; each = una volta
             per carta e non per gruppo di carte; limit = massimo per turno. drain può essere "tokens"
             (numero di creature in gioco) o "graveyard" (creature nel cimitero)
+            drain può anche essere "kind:zombie" (pedine create con "kind": "zombie") o "devotion:black"
             reanimate in un hit = rianima N creature a ogni evento
 discard     carte da scartare quando si risolve (Careful Study = 2)
 loot        carte da scartare a ogni tuo turno, dal successivo (Merfolk Looter = 1, con cards_turn 1)
 outlet      minacce che può scartare gratis in ogni turno, anche subito (Putrid Imp = 9)
-overrun     forza extra a ogni creatura nel turno in cui entra ("creatures" = quante ne hai)
+overrun     forza extra a ogni creatura nel turno in cui entra ("creatures" = quante ne hai,
+            "power" = la forza più alta)
+overrun_attack  vero se dà quel bonus ogni volta che attacca (Pathbreaker Ibex)
+infect      vero se quel turno i danni da combattimento sono veleno (30 in tutto = vittoria)
+double      vero se a fine turno raddoppia la vita persa
+x_drain     vero se ogni avversario perde X; si lancia con X >= 6 e usa tutto il mana
 power       forza, solo se diversa da quella stampata (es. carte con *)
 replay      gruppi da cui, a ogni turno, permette di giocare UNA carta permanente dal cimitero
 """
@@ -55,7 +61,8 @@ CORE = {"ramp", "draw", "tutor", "removal", "sweeper", "counterspell", "protecti
 NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn", "reanimate", "bury", "overrun",
            "discard", "loot", "outlet")
 LIMITS = {"reanimate": 99, "bury": 99, "overrun": 20}
-HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate"}
+HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate", "kind"}
+DRAINS = ("tokens", "graveyard", "devotion:black")
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
          "battle", "legendary", "basic"}
 BUILTIN = TYPES | {"any", "nonland", "commander"}  # gruppi sempre disponibili
@@ -119,13 +126,14 @@ def problems(data):
                 out.append(f"{name}: makes {g}={n!r} non valido")
         for k in NUMBERS:
             v = c.get(k, 0)
-            if not (k == "overrun" and v == "creatures") and not number(v, 0, LIMITS.get(k, 10)):
+            if not (k == "overrun" and v in ("creatures", "power")) and not number(v, 0, LIMITS.get(k, 10)):
                 out.append(f"{name}: {k}={v!r}, serve un numero tra 0 e {LIMITS.get(k, 10)}")
         for h in c.get("hits") or []:
             zone, _, what = str(h.get("on")).partition(":")
-            if not (h.get("on") in ("cast", "turn", "attack") or zone in ("fill", "left") and what in groups):
+            if not (h.get("on") in ("cast", "turn", "upkeep", "attack") or zone in ("fill", "left") and what in groups):
                 out.append(f"{name}: hits: evento sconosciuto {h.get('on')!r}")
-            if set(h) - HIT_KEYS or not (number(h.get("drain", 0), 0, 40) or h.get("drain") in ("tokens", "graveyard")):
+            if set(h) - HIT_KEYS or not (number(h.get("drain", 0), 0, 40) or h.get("drain") in DRAINS
+                                            or str(h.get("drain")).startswith("kind:")):
                 out.append(f"{name}: hits non valido {h}")
         if not isinstance(c.get("sac", False), bool):
             out.append(f"{name}: sac deve essere true o false")
