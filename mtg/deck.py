@@ -11,7 +11,7 @@ from pathlib import Path
 
 import scryfall
 from _net import run
-from decklist import load, norm
+from decklist import load, norm, parse_all
 
 ROLES = {  # tag funzionali curati su Scryfall Tagger
     "ramp": "otag:ramp", "card_advantage": "otag:card-advantage", "removal": "otag:removal",
@@ -160,6 +160,10 @@ def main():
         if a.out and not errors:
             lines = ["Commander", *(f"1 {c}" for c in commanders), "", "Deck",
                      *(f"{q} {n}" for n, q in new.items())]
+            used = {norm(n) for n in new}  # una carta promossa nel mazzo esce dalla sideboard
+            side = {n: q for n, q in parse_all(Path(a.deck).read_text(encoding="utf-8"))[2].items()
+                    if norm(n) not in used}
+            lines += ["", "Sideboard", *(f"{q} {n}" for n, q in side.items())] if side else []
             Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
             out["written"] = a.out
     print(json.dumps(out, ensure_ascii=False, indent=1))

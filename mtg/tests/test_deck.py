@@ -27,6 +27,13 @@ class Parse(unittest.TestCase):
         self.assertEqual(norm("Fire // Ice"), "fire")
 
 
+class Sideboard(unittest.TestCase):
+    def test_non_conta_ma_resta(self):
+        from decklist import parse_all
+        c, m, side = parse_all("Commander\n1 A\n\nDeck\n1 B\n\nSideboard\n1 Pathbreaker Ibex\n\nTokens\n1 Zombie")
+        self.assertEqual((c, m, side), (["A"], {"B": 1}, {"Pathbreaker Ibex": 1}))
+
+
 class Validate(unittest.TestCase):
     def setUp(self):
         cs = [card("Boss", "R"), card("Mountain", "R", "Basic Land — Mountain"),

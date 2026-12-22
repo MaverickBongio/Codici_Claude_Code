@@ -67,6 +67,21 @@ Legale, 100 carte, 20 ramp sopra il 90%, 3 Game Changer su 3, nessuna combo comp
 - **Gray Merchant**: in attesa di decisione. Devozione simulata al suo ingresso: 3,8 entro il turno 5, 5,9 al turno 6, 7,8 al turno 7, 11,1 all'8. È ottimistica, perché nessuno rimuove i permanenti. Con un drain fisso di 3-4 rende quanto una carta qualsiasi.
 - Costo medio invariato, quindi terre non ricontrollate. La critica cieca sarà ripetuta dopo la decisione su Gray Merchant.
 
+### 12. Scelta: Gray Merchant e sideboard
+Decisione dell'utente: resta Gray Merchant, Pathbreaker Ibex in sideboard. Scambio consigliato: Ibex al posto di Gray Merchant ai tavoli con poche rimozioni.
+
+### 13. Critica: versione definitiva
+Nessuna obiezione bloccante. Testo integrale: `mtg/critiche/muldrotha-finale.md`. Il critico segnala di aver visto nel contesto alcuni pareri dell'utente su singole carte: l'indipendenza di questo giro non è piena.
+
+| Obiezione | Replica |
+|---|---|
+| Esilio del cimitero da abilità: una sola difesa | Rischio accettato: natura del comandante |
+| Il motore non chiude da solo | Aperta, riguarda come si vince: decide l'utente |
+| Creature grosse bloccate in mano | Rischio accettato. Misurato su una versione precedente, pesava poco |
+| Troppo mana, pesca condizionata | 20 ramp e 6 fonti sono scelte dell'utente |
+| La macina aiuta gli altri e brucia le stregonerie | Rischio accettato: Mesmeric Orb vale 3-4 punti |
+| Da dichiarare al tavolo: Braids sacrifica The One Ring, Muldrotha lo rilancia ogni turno | Aperta: non è infinita, ma blocca il tavolo. Decide l'utente se usarla |
+
 ## Regole
 
 ### pesca

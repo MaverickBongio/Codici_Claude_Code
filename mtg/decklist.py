@@ -5,7 +5,7 @@ from pathlib import Path
 SECTIONS = {
     "commander": "commander", "commanders": "commander", "comandante": "commander",
     "deck": "main", "mainboard": "main", "main": "main", "mazzo": "main",
-    "sideboard": "side", "maybeboard": "side", "considering": "side", "tokens": "side",
+    "sideboard": "side", "maybeboard": "side", "considering": "side", "tokens": "tokens",
     "companion": "side",
 }
 # Intestazioni per tipo usate da molti export: restano nel mazzo principale.
@@ -21,7 +21,12 @@ def norm(name):
 
 def parse(text):
     """-> (comandanti, {nome: quantità}); i comandanti non sono inclusi nel dict."""
-    commanders, main, section = [], {}, "main"
+    return parse_all(text)[:2]
+
+
+def parse_all(text):
+    """Come parse, più la sideboard {nome: quantità}, che non conta nelle 100 carte."""
+    commanders, main, side, section = [], {}, {}, "main"
     for raw in text.splitlines():
         line = raw.strip().lstrip("\ufeff")
         if not line:
@@ -48,7 +53,9 @@ def parse(text):
             commanders.append(name)
         elif where == "main":
             main[name] = main.get(name, 0) + qty
-    return commanders, main
+        elif where == "side":
+            side[name] = side.get(name, 0) + qty
+    return commanders, main, side
 
 
 def load(path, commander=None):

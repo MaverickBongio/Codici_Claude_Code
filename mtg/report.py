@@ -25,7 +25,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from decklist import load, norm
+from decklist import load, norm, parse_all
 
 FIELDS = ("Carte", "Perché questo numero", "Verifica", "Alternative scartate", "Confidenza")
 STATES = ("confermata", "adattata", "sospesa", "da chiedere")
@@ -138,6 +138,7 @@ def main():
     full = {norm(c): c for c in cards}
     lines = [f"1x {c} [Commander{{top}}]" for c in commanders]
     lines += [f"{q}x {full[norm(c)]} [{name}]" for name, _, cs, _ in categories(text) for c, q in cs.items()]
+    lines += [f"{q}x {c} [Sideboard]" for c, q in parse_all(Path(a.deck).read_text())[2].items()]
     out = "\n".join(lines) + "\n"
     Path(a.out).write_text(out) if a.out else print(out, end="")
 
