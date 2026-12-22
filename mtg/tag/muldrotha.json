@@ -914,13 +914,11 @@
      "opp": 50
     },
     "selfmill": {
-     "when": "next_turn",
-     "opp": 50
+     "when": "any"
     }
    },
-   "cards_turn": 0.5,
-   "mill_turn": 0.5,
-   "why": "A fine turno o peschi (scelta avversaria) o maceni."
+   "palantir": true,
+   "why": "A fine turno: profetizza 2, poi un avversario ti fa pescare oppure macini N carte e perde i loro costi."
   },
   "Perpetual Timepiece": {
    "tags": {
@@ -2000,13 +1998,9 @@
     }
    },
    "power": 4,
-   "hits": [
-    {
-     "on": "turn",
-     "drain": 2
-    }
-   ],
-   "why": "Sacrifica una creatura: ogni avversario perde vita pari alla forza. Stima prudente 2 a turno."
+   "hits": [],
+   "why": "3 mana: sacrifica una creatura, ogni avversario perde vita pari alla forza. Simulato solo con forza 8+ e solo dal turno dopo.",
+   "fling": true
   },
   "Psychic Frog": {
    "tags": {
@@ -2399,6 +2393,17 @@
     }
    },
    "why": "Volante 5/5; il drain alla morte non è simulato."
+  },
+  "Lord of Extinction": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "graveyard:any": 10
+     }
+    }
+   },
+   "grave_power": true,
+   "why": "Forza pari alle carte in tutti i cimiteri; con Jarad è una chiusura."
   }
  }
 }

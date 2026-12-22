@@ -82,13 +82,19 @@ Nessuna obiezione bloccante. Testo integrale: `mtg/critiche/muldrotha-finale.md`
 | La macina aiuta gli altri e brucia le stregonerie | Rischio accettato: Mesmeric Orb vale 3-4 punti |
 | Da dichiarare al tavolo: Braids sacrifica The One Ring, Muldrotha lo rilancia ogni turno | Aperta: non è infinita, ma blocca il tavolo. Decide l'utente se usarla |
 
+### 14. Scelta: Palantír of Orthanc
+Segnalata dall'utente al posto di Morbid Opportunist. **Lacuna di ricerca del supervisore:** non era tra i 10 motori provati. Pesca o macina a ogni turno, e la macina è il piano del mazzo.
+- Con devozione dimezzata per prudenza: tavolo eliminato entro il turno 10 dal 56,0% al 59,2%; senza Muldrotha dal 28,7% al 31,4%.
+- Jarad ora è simulato con la sua vera abilità (sacrificio di creature con forza 8+), non più con un danno fisso stimato.
+- Wound Reflection, dubbio dell'utente: in attesa di decisione. Provate sei alternative, tutte da 0 a 4 punti sotto. La critica cieca sarà ripetuta dopo la decisione.
+
 ## Regole
 
 ### pesca
 Valore: 6-7
 Stato: adattata
-Motivo: deciso dall'utente. Muldrotha compensa in parte perché usa il cimitero come seconda mano, ma se viene rimossa due volte servono fonti che funzionino da sole: tutte e sei lo fanno. Mystic Remora e Braids dipendono dalle scelte degli avversari (stimate al 70%), Morbid Opportunist dalle morti (stimato all'80%). Archon of Cruelty non è contato: 8 mana.
-Carte: The One Ring; Black Market Connections; Ripples of Undeath; Mystic Remora; Braids, Arisen Nightmare; Morbid Opportunist
+Motivo: deciso dall'utente. Muldrotha compensa in parte perché usa il cimitero come seconda mano, ma se viene rimossa due volte servono fonti che funzionino da sole: tutte e sei lo fanno. Mystic Remora e Braids dipendono dalle scelte degli avversari (stimate al 70%), Palantír lascia scegliere a un avversario se farti pescare o macinare (stimato metà e metà). Archon of Cruelty non è contato: 8 mana.
+Carte: The One Ring; Black Market Connections; Ripples of Undeath; Mystic Remora; Braids, Arisen Nightmare; Palantír of Orthanc
 
 ### ramp
 Valore: 20
@@ -194,8 +200,8 @@ Alternative scartate: Counterspell (doppio blu, disponibile meno spesso), Mana D
 Confidenza: bassa sul numero: dipende dal tavolo. Mancano risposte istantanee alle magie creatura.
 
 ### Pesca (4)
-Carte: The One Ring; Mystic Remora; Braids, Arisen Nightmare; Morbid Opportunist
+Carte: The One Ring; Mystic Remora; Braids, Arisen Nightmare; Palantír of Orthanc
 Perché questo numero: con Black Market Connections (Ramp) e Ripples of Undeath (Macina) le fonti vere sono 6, come chiesto dall'utente. Tutti permanenti, quindi Muldrotha li rilancia.
-Verifica: almeno una pescata entro il turno 4 nel 38% delle partite, entro il 6 nel 64%. Provati 10 motori, con e senza Muldrotha.
-Alternative scartate: Secrets of the Dead e River Kelpie (popolari, ma quasi inutili senza Muldrotha), Phyrexian Arena e The Gitrog Monster (leggermente peggio), Kishla Skimmer (alla pari, ma non funziona senza carte che escono dal cimitero: prima riserva).
-Confidenza: media. Le percentuali di Remora, Braids e Morbid Opportunist dipendono da stime sugli avversari. Una settima fonte non è stata provata sulla versione definitiva.
+Verifica: provati 11 motori, con e senza Muldrotha; Palantír è il migliore per il posto di Morbid Opportunist.
+Alternative scartate: Morbid Opportunist (dipende dalle morti, poca sinergia), Secrets of the Dead e River Kelpie (popolari, ma quasi inutili senza Muldrotha), Phyrexian Arena e The Gitrog Monster (leggermente peggio), Kishla Skimmer (alla pari, ma non funziona senza carte che escono dal cimitero: prima riserva).
+Confidenza: media. Le percentuali di Remora, Braids e Palantír dipendono da stime sugli avversari. Una settima fonte non è stata provata sulla versione definitiva.

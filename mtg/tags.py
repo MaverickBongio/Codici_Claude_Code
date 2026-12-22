@@ -42,6 +42,9 @@ overrun     forza extra a ogni creatura nel turno in cui entra ("creatures" = qu
             "power" = la forza più alta)
 overrun_attack  vero se dà quel bonus ogni volta che attacca (Pathbreaker Ibex)
 infect      vero se quel turno i danni da combattimento sono veleno (30 in tutto = vittoria)
+palantir    vero per Palantír of Orthanc (un avversario sceglie se farti pescare o macinare)
+fling       vero per Jarad: 3 mana, sacrifica una creatura con forza 8+, drain pari alla forza
+grave_power vero se la forza è il numero di carte nei cimiteri (conta solo il tuo)
 locked      vero se la creatura rianimata resta tappata (Dance of the Dead): conta l'ingresso, non attacca
 double      vero se a fine turno raddoppia la vita persa
 x_drain     vero se ogni avversario perde X; si lancia con X >= 6 e usa tutto il mana

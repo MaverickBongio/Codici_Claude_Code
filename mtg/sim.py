@@ -104,7 +104,7 @@ def build(card, entry, groups, identity, goal, commander=False):
            "replay": entry.get("replay") or [], "hits": entry.get("hits") or [],
            "reanimate": entry.get("reanimate", 0), "bury": entry.get("bury", 0),
            "overrun": entry.get("overrun", 0), "discard": entry.get("discard", 0),
-           **{k: bool(entry.get(k)) for k in ("locked", "infect", "double", "x_drain", "overrun_attack")},
+           **{k: bool(entry.get(k)) for k in ("palantir", "fling", "grave_power", "locked", "infect", "double", "x_drain", "overrun_attack")},
            "loot": entry.get("loot", 0), "outlet": entry.get("outlet", 0),
            "power": entry.get("power", power(card)) if "creature" in groups else 0,
            "rate": EVASIVE if re.search(r"\b(flying|can't be blocked|trample|menace)\b",
@@ -114,6 +114,8 @@ def build(card, entry, groups, identity, goal, commander=False):
            "stays": not groups & {"instant", "sorcery"}, "tapped": False}
     flat = lambda h: 3 * h.get("drain", 0) if not isinstance(h.get("drain", 0), str) else 12
     out["threat"] = out["power"] + sum(flat(h) + h.get("tokens", 0) * h.get("count", 1) for h in out["hits"])
+    if out["grave_power"]:
+        out["threat"] = 12
     if out["land"]:
         fetch = not produced and "search your library" in text.lower()
         out["src"] = identity if fetch else produced
@@ -167,7 +169,7 @@ class Game:
         self.replayers, self.mill_rate = [], 0.0
         # danno: creature in gioco {indice: turno}, pedine [(forza, turno)], limiti per turno
         self.board, self.tokens, self.fired, self.kinds = {}, [], Counter(), Counter()
-        self.poison, self.infect = 0.0, False
+        self.poison, self.infect, self.influence = 0.0, False, Counter()
         self.damage, self.boost, self.listeners = 0.0, 0, []
         for i in range(self.size):
             self.move(i, "library")
@@ -233,7 +235,7 @@ class Game:
         for n, h in enumerate(c["hits"]):
             if h["on"] == "cast":
                 self.hit(i, n, h)
-        if c["power"]:
+        if c["power"] or c["grave_power"]:
             self.board[i] = self.turn
         self.boost += (len(self.board) + len(self.tokens) if c["overrun"] == "creatures" else
                        self.top_power() if c["overrun"] == "power" else c["overrun"])
@@ -244,8 +246,37 @@ class Game:
             self.move(j, "graveyard")
         self.reanimate(c["reanimate"], c["locked"])
 
+    def pw(self, i):
+        """Forza attuale: le carte 'grave_power' contano solo il TUO cimitero (stima prudente)."""
+        return len(self.grave) if self.cards[i]["grave_power"] else self.cards[i]["power"]
+
+    def fling(self, available):
+        """Jarad: {1}{B}{G}, sacrifica una creatura con forza 8+: ogni avversario perde altrettanto."""
+        while any(c["fling"] and self.where.get(i) == "play" for i, c in enumerate(self.cards)):
+            left = pay(available, 1, [BIT["B"], BIT["G"]])
+            pool = [i for i in self.board if i < self.size and not self.cards[i]["fling"] and self.pw(i) >= 8]
+            if left is None or not pool:
+                break
+            i = max(pool, key=self.pw)
+            self.damage += 3 * self.pw(i)
+            self.leave(i)
+            available = left
+        return available
+
+    def palantir(self, i):
+        """A fine turno un avversario sceglie (metà e metà): peschi, oppure macini N e perde i loro costi."""
+        self.influence[i] += 1
+        if self.rng.random() < 0.5:
+            self.draw(1)
+        else:
+            batch = [self.lib.pop() for _ in range(min(self.influence[i], len(self.lib)))]
+            for j in batch:
+                self.move(j, "graveyard")
+            self.damage += sum(self.cards[j]["mv"] for j in batch)
+            self.event("fill", batch)
+
     def top_power(self):
-        return max([self.cards[i]["power"] for i in self.board] + [p for p, _ in self.tokens], default=0)
+        return max([self.pw(i) for i in self.board] + [p for p, _ in self.tokens], default=0)
 
     def upkeep(self):
         for i in [i for i, z in self.where.items() if z == "play"]:
@@ -293,7 +324,7 @@ class Game:
         for i, since in list(self.board.items()):
             c = self.cards[i]
             if since < self.turn and not c["mana"]:
-                self.damage += (c["power"] + self.boost) * (EVASIVE if self.boost else c["rate"])
+                self.damage += (self.pw(i) + self.boost) * (EVASIVE if self.boost else c["rate"])
                 for n, h in enumerate(c["hits"]):
                     if h["on"] == "attack":
                         self.hit(i, n, h)
@@ -308,6 +339,8 @@ class Game:
                 for n, h in enumerate(self.cards[i]["hits"]):
                     if h["on"] == "turn":
                         self.hit(i, n, h)
+        for i in [i for i, z in self.where.items() if z == "play" and self.cards[i]["palantir"]]:
+            self.palantir(i)
         for _ in range(sum(c["double"] and self.where.get(i) == "play" for i, c in enumerate(self.cards))):
             self.damage += self.damage - self.start
         self.boost, self.infect = 0, False
@@ -395,6 +428,7 @@ class Game:
 
     def leave(self, i):
         self.board.pop(i, None)
+        self.influence.pop(i, None)
         self.listeners = [x for x in self.listeners if x[0] != i]
         self.event("fill", [i])
         self.move(i, "graveyard")
@@ -457,6 +491,8 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
         g.start = g.damage
         g.upkeep()
         g.check_pending()
+        available = g.fling(available)
+        g.mana = len(available)
         while True:
             if not played:
                 c = g.play_land(colors)

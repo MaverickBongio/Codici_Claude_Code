@@ -1,4 +1,4 @@
-> Critica cieca della versione definitiva del mazzo (sideboard esclusa).
+> Critica cieca della versione con Morbid Opportunist, poi sostituito da Palantír of Orthanc.
 
 # Critica: Muldrotha, the Gravetide (bracket 3)
 

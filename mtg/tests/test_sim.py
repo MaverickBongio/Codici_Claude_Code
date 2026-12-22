@@ -19,7 +19,7 @@ def spell(name="x", mv=0, tags_=None, groups=("creature",), **kw):
     return {"name": name, "tags": tags_ or {}, "land": False, "generic": mv, "pips": [], "mv": mv,
             "mana": 0, "cards": 0, "cards_turn": 0, "src": G, "prio": 4, "groups": set(groups) | {"any"},
             "makes": {}, "mill": 0, "mill_turn": 0, "sac": False, "replay": [], "hits": [], "reanimate": 0, "bury": 0,
-            "overrun": 0, "discard": 0, "infect": False, "locked": False, "double": False,
+            "overrun": 0, "discard": 0, "infect": False, "palantir": False, "fling": False, "grave_power": False, "locked": False, "double": False,
             "x_drain": False, "overrun_attack": False, "loot": 0, "outlet": 0, "power": 0, "threat": 0, "rate": 0.4, "stays": "sorcery" not in groups, "tapped": False, **kw}
 
 
@@ -211,6 +211,19 @@ class Danno(unittest.TestCase):
             return self.danni([r] * 25 + [b] * 25 + [big] * 5 + [land()] * 44)[2]
         self.assertGreater(con(False), 1)
         self.assertEqual(con(True), 0)
+
+    def test_lancio_di_jarad(self):
+        def con(fling):
+            j = spell("j", mv=1, fling=fling, prio=0)
+            big = spell("big", mv=1, power=10, threat=10, rate=0)
+            r = sim.play([j] * 25 + [big] * 25 + [land(src=sim.mask("BG"))] * 49, [], {"a": 1}, 300, 5, mulligan=False)
+            return sum(g["dealt"][-1] for g in r) / 300
+        self.assertGreater(con(True), con(False) + 20)
+
+    def test_palantir(self):
+        p = spell("p", mv=1, groups=("artifact",), palantir=True)
+        d = self.danni([p] + [p] * 40 + [spell("x", mv=6)] * 29 + [land()] * 29, 4)
+        self.assertGreater(d[3], 2)
 
     def test_chiusure(self):
         def con(turns=4, **kw):
