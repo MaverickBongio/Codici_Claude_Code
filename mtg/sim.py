@@ -147,7 +147,7 @@ class Game:
             self.move(i, "library")
         for i in self.hand:
             self.move(i, "hand")
-        self.seen, self.able = set(self.hand), set()
+        self.seen, self.able = set(self.hand), {}
         self.lands, self.rocks, self.new_rocks, self.per_turn = [], [], [], 0.0
         self.pending, self.used_by, self.first, self.count = [], {}, {}, Counter()
 
@@ -255,7 +255,10 @@ class Game:
                 if p in self.pending and self.turn >= since and self.holds(i, alts):
                     self.pending.remove(p)
                     self.use(i, tag)
-                    if self.cards[i]["sac"]:
+                    if self.cards[i]["sac"]:  # prima svolge anche gli altri compiti già attivi
+                        for q in [q for q in self.pending if q[0] == i]:
+                            if self.turn >= q[3] and self.holds(i, q[2]):
+                                self.use(i, q[1])
                         self.leave(i)
                     again = True
 
@@ -275,6 +278,7 @@ class Game:
             return None
         i = max(opts, key=lambda i: (2 * (self.cards[i]["src"] & ~colors).bit_count()
                                      + (not self.cards[i]["tapped"])))
+        self.able.setdefault(i, self.turn)
         self.take(i)
         self.resolve(i)
         return self.cards[i]
@@ -282,7 +286,7 @@ class Game:
 
 def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
     g = Game(seed, deck, commanders, goal, opp_scale, mulligan)
-    cards, colors, used, done = g.cards, 0, [], None
+    cards, colors, used, done, cmd_turn = g.cards, 0, [], None, None
     stats = {"lands": [], "mana": [], "spent": [], "screw": []}
     for t in range(1, turns + 1):
         g.turn, g.new_rocks = t, []
@@ -316,7 +320,7 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
                 if left is None:
                     screw = screw or len(available) >= c["mv"]
                     continue
-                g.able.add(i)
+                g.able.setdefault(i, t)
                 if g.ready(i):
                     cast = i
                     break
@@ -324,6 +328,8 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
                 break
             spent += len(available) - len(left)
             available = left
+            if cast >= g.size and cmd_turn is None:
+                cmd_turn = t
             g.take(cast)
             g.resolve(cast)
             g.check_pending()
@@ -335,7 +341,7 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
         stats["screw"].append(screw)
         if done is None and goal and all(g.count[k] >= n for k, n in goal.items()):
             done = t
-    return {"first": g.first, "used": used, "used_by": g.used_by, "able": g.able, "done": done,
+    return {"first": g.first, "used": used, "used_by": g.used_by, "able": g.able, "done": done, "commander": cmd_turn,
             "seen": g.seen, "mulls": g.mulls, "stuck": len(g.hand), **stats}
 
 
@@ -378,6 +384,8 @@ def summary(res, turns, goal):
             "avg_uses_by_turn": [round(sum(g["used"][t - 1].get(tag, 0) for g in res) / n, 2) for t in T],
             "turn_50pct": reach(curve, 50), "turn_80pct": reach(curve, 80)}
     avg = lambda k: [round(sum(g[k][t - 1] for g in res) / n, 2) for t in T]
+    curve = [pct(sum((g["commander"] or 99) <= t for g in res) / n) for t in T]
+    out["commander_cast_by_turn_pct"] = curve
     out["mana"] = {"avg_lands": avg("lands"), "avg_mana": avg("mana"), "avg_spent": avg("spent"),
                    "missed_land_drop_by_turn_pct": [
                        pct(sum(g["lands"][t - 1] < t for g in res) / n) for t in T],
@@ -394,20 +402,23 @@ def summary(res, turns, goal):
 
 def percentages(res, cards):
     """{(carta, tag): righe}. works_pct = quando il mana basta per lanciarla, quante volte serve
-    davvero al compito; when_drawn_pct = lo stesso su tutte le partite in cui è stata pescata."""
+    davvero al compito (escluse le carte lanciabili solo all'ultimo turno, che non hanno avuto tempo); when_drawn_pct = lo stesso su tutte le partite in cui è stata pescata."""
     out, index = {}, {}
     for i, c in enumerate(cards):
         index.setdefault(c["name"], []).append(i)
     for name, ids in index.items():
         for tag, (alts, _, opp) in cards[ids[0]]["tags"].items():
-            used = able = seen = 0
+            used = worked = able = seen = 0
             for g in res:
                 for i in ids:
                     hit = (i, tag) in g["used_by"]
                     used += hit
-                    able += hit or i in g["able"]
+                    if i in g["able"]:
+                        in_time = g["able"][i] < len(g["used"])
+                        able += in_time
+                        worked += hit and in_time
                     seen += hit or i in g["seen"] or "commander" in cards[i]["groups"]
-            out[name, tag] = {"works_pct": pct(used / able) if able else None,
+            out[name, tag] = {"works_pct": pct(worked / able) if able else None,
                               "when_drawn_pct": pct(used / seen) if seen else None,
                               "opp": round(100 * opp), "conditional": alts != [[]]}
     return out

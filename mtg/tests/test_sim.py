@@ -133,6 +133,17 @@ class Cimitero(unittest.TestCase):
         solo_mano = [spell("frog", tags_={"a": tag()})] * 40
         self.assertAlmostEqual(self.media(solo_mano + [motore] * 20 + [land()] * 39), senza, delta=.3)
 
+    def test_sacrificio_con_due_compiti(self):
+        due = spell("n", tags_={t: tag(when="next_turn") for t in "ab"}, sac=True)
+        deck = [due] * 40 + [land()] * 59
+        self.assertAlmostEqual(self.media(deck, tag_="a"), self.media(deck, tag_="b"))
+
+    def test_ultimo_turno_escluso(self):
+        dork = spell("d", tags_={"a": tag(when="next_turn")})
+        deck = [dork] + [land()] * 98
+        res = sim.play(deck, [], {"a": 1}, 3000, 5, mulligan=False)
+        self.assertEqual(sim.percentages(res, deck)["d", "a"]["works_pct"], 100)
+
     def test_eventi_solo_dopo(self):
         """fill/left contano solo ciò che accade dopo l'ingresso."""
         pay = lambda z: spell("p", groups=("enchantment",), tags_={"a": tag(**{z: 1})})

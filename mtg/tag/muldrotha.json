@@ -1,0 +1,1729 @@
+{
+ "plan_tags": {
+  "selfmill": "mette carte del proprio mazzo/mano nel proprio cimitero",
+  "payoff": "trasforma entrata/uscita di carte dal cimitero in pedine, drain o vantaggio",
+  "engine": "rigioca ripetutamente dal cimitero o rianima"
+ },
+ "groups": {
+  "gylands": "!\"Muldrotha, the Gravetide\" or !\"Ramunap Excavator\" or !\"Icetill Explorer\" or !\"Mole Man, Moloid Master\" or !\"Glacierwood Siege\"",
+  "gycasters": "!\"Muldrotha, the Gravetide\"",
+  "islandswamp": "t:land (t:island or t:swamp)",
+  "forest": "t:land t:forest",
+  "smallcreature": "t:creature mv<=3"
+ },
+ "cards": {
+  "Muldrotha, the Gravetide": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:any": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:any": 1
+     }
+    }
+   },
+   "replay": [
+    "land",
+    "creature",
+    "artifact",
+    "enchantment",
+    "planeswalker"
+   ],
+   "why": "Rigioca una terra e un permanente per tipo dal cimitero a ogni turno."
+  },
+  "Accursed Marauder": {
+   "tags": {
+    "removal": {
+     "when": "cast",
+     "opp": 90
+    }
+   },
+   "sac": true,
+   "why": "Edict all'ETB sulle creature non pedina; di norma sacrifica se stesso e torna disponibile per Muldrotha."
+  },
+  "Aesi, Tyrant of Gyre Strait": {
+   "tags": {
+    "ramp": {
+     "needs": [
+      {
+       "hand:land": 2
+      },
+      {
+       "hand:land": 1,
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ]
+    },
+    "draw": {
+     "needs": [
+      {
+       "hand:land": 1
+      },
+      {
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ],
+     "when": "next_turn"
+    }
+   },
+   "mana": 1,
+   "cards_turn": 1,
+   "why": "Terra extra: serve una seconda terra (2 in mano, oppure 1 in mano + 1 nel cimitero con chi permette di giocarla). 'any' è controllato anche a inizio turno prima della terra normale, quindi con hand:land 1 risulterebbe sempre vero. Pesca con landfall dal turno dopo."
+  },
+  "Aether Spellbomb": {
+   "tags": {
+    "removal": {
+     "opp": 90
+    }
+   },
+   "sac": true,
+   "why": "Rimbalza una creatura (in alternativa pesca: non taggato per non contare due usi)."
+  },
+  "Animate Dead": {
+   "tags": {
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    },
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    }
+   },
+   "why": "Rianima una creatura; 'any' perché un giocatore la tiene in mano finché c'è un bersaglio (considerate solo le proprie)."
+  },
+  "Arboreal Grazer": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "hand:land": 1
+     },
+     "when": "cast"
+    }
+   },
+   "mana": 1,
+   "why": "Mette in campo una terra dalla mano solo all'ETB."
+  },
+  "Arcane Signet": {
+   "tags": {
+    "ramp": {}
+   },
+   "mana": 1,
+   "why": "Mana rock."
+  },
+  "Ashiok, Dream Render": {
+   "tags": {
+    "selfmill": {}
+   },
+   "mill": 4,
+   "mill_turn": 3,
+   "why": "-1 su se stessi: macina 4, ripetibile per circa 5 turni."
+  },
+  "Avacyn, Angel of Horror": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn",
+     "opp": 70
+    },
+    "protection": {
+     "needs": {
+      "play:creature": 1
+     },
+     "opp": 70
+    }
+   },
+   "why": "Volante che deve colpire; riporta in campo le proprie creature morte."
+  },
+  "Azusa, Lost but Seeking": {
+   "tags": {
+    "ramp": {
+     "needs": [
+      {
+       "hand:land": 2
+      },
+      {
+       "hand:land": 1,
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ]
+    }
+   },
+   "mana": 1,
+   "why": "Terra extra: serve una seconda terra (2 in mano, oppure 1 in mano + 1 nel cimitero con chi permette di giocarla). 'any' è controllato anche a inizio turno prima della terra normale, quindi con hand:land 1 risulterebbe sempre vero. mana 1 prudente anche se concede due terre."
+  },
+  "Baleful Strix": {
+   "tags": {
+    "draw": {
+     "when": "cast"
+    }
+   },
+   "cards": 1,
+   "why": "Cantrip all'ETB."
+  },
+  "Beseech the Mirror": {
+   "tags": {
+    "tutor": {}
+   },
+   "why": "Tutore incondizionato; bargain (lancio gratis) è solo un bonus."
+  },
+  "Birds of Paradise": {
+   "tags": {
+    "ramp": {
+     "when": "next_turn"
+    }
+   },
+   "mana": 1,
+   "why": "Dork di mana."
+  },
+  "Black Market Connections": {
+   "tags": {
+    "ramp": {},
+    "draw": {}
+   },
+   "mana": 1,
+   "cards_turn": 1,
+   "why": "Tesoro e carta a ogni prima fase principale: fonte ripetuta, quindi mana 1."
+  },
+  "Braids, Arisen Nightmare": {
+   "tags": {
+    "draw": {
+     "needs": {
+      "play:any": 1
+     },
+     "opp": 70
+    },
+    "payoff": {
+     "needs": {
+      "play:any": 1
+     },
+     "opp": 70
+    }
+   },
+   "cards_turn": 1,
+   "why": "Sacrifica un altro permanente nel proprio turno finale; drain e pesca se l'avversario non sacrifica."
+  },
+  "Cultivate": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "library:basic": 1
+     }
+    }
+   },
+   "mana": 1,
+   "why": "Cerca terre base; la seconda va in mano (non taggata come pescata)."
+  },
+  "Damnation": {
+   "tags": {
+    "sweeper": {
+     "opp": 90
+    }
+   },
+   "why": "Spazzata."
+  },
+  "Deadly Rollick": {
+   "tags": {
+    "removal": {
+     "opp": 90
+    }
+   },
+   "why": "Esilia una creatura (gratis col comandante, non modellato)."
+  },
+  "Demonic Counsel": {
+   "tags": {
+    "tutor": {
+     "needs": [
+      {
+       "graveyard:creature": 1,
+       "graveyard:land": 1,
+       "graveyard:artifact": 1,
+       "graveyard:enchantment": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:land": 1,
+       "graveyard:artifact": 1,
+       "graveyard:instant": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:land": 1,
+       "graveyard:artifact": 1,
+       "graveyard:sorcery": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:land": 1,
+       "graveyard:artifact": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:land": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:instant": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:land": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:sorcery": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:land": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:land": 1,
+       "graveyard:instant": 1,
+       "graveyard:sorcery": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:land": 1,
+       "graveyard:instant": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:land": 1,
+       "graveyard:sorcery": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:artifact": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:instant": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:artifact": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:sorcery": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:artifact": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:artifact": 1,
+       "graveyard:instant": 1,
+       "graveyard:sorcery": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:artifact": 1,
+       "graveyard:instant": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:artifact": 1,
+       "graveyard:sorcery": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:instant": 1,
+       "graveyard:sorcery": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:instant": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:sorcery": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:creature": 1,
+       "graveyard:instant": 1,
+       "graveyard:sorcery": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:land": 1,
+       "graveyard:artifact": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:instant": 1
+      },
+      {
+       "graveyard:land": 1,
+       "graveyard:artifact": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:sorcery": 1
+      },
+      {
+       "graveyard:land": 1,
+       "graveyard:artifact": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:land": 1,
+       "graveyard:artifact": 1,
+       "graveyard:instant": 1,
+       "graveyard:sorcery": 1
+      },
+      {
+       "graveyard:land": 1,
+       "graveyard:artifact": 1,
+       "graveyard:instant": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:land": 1,
+       "graveyard:artifact": 1,
+       "graveyard:sorcery": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:land": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:instant": 1,
+       "graveyard:sorcery": 1
+      },
+      {
+       "graveyard:land": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:instant": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:land": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:sorcery": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:land": 1,
+       "graveyard:instant": 1,
+       "graveyard:sorcery": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:artifact": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:instant": 1,
+       "graveyard:sorcery": 1
+      },
+      {
+       "graveyard:artifact": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:instant": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:artifact": 1,
+       "graveyard:enchantment": 1,
+       "graveyard:sorcery": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:artifact": 1,
+       "graveyard:instant": 1,
+       "graveyard:sorcery": 1,
+       "graveyard:planeswalker": 1
+      },
+      {
+       "graveyard:enchantment": 1,
+       "graveyard:instant": 1,
+       "graveyard:sorcery": 1,
+       "graveyard:planeswalker": 1
+      }
+     ]
+    }
+   },
+   "why": "Nessun Demon in lista: serve delirium, cioè 4 tipi di carta nel cimitero (tutte le combinazioni di 4 su 7)."
+  },
+  "Dimir Signet": {
+   "tags": {
+    "ramp": {}
+   },
+   "mana": 1,
+   "why": "Mana rock, netto +1."
+  },
+  "Displacer Kitten": {
+   "tags": {},
+   "why": "Flicker su magie non creatura: valore di sinergia, nessun compito affidabile tra quelli definiti."
+  },
+  "Doc Aurlock, Grizzled Genius": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "play:gycasters": 1,
+      "graveyard:nonland": 1
+     }
+    }
+   },
+   "mana": 1,
+   "why": "Sconto solo sui lanci dal cimitero: serve Muldrotha in campo e qualcosa da rilanciare."
+  },
+  "Doomed Necromancer": {
+   "tags": {
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1
+     },
+     "when": "next_turn"
+    },
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     },
+     "when": "next_turn"
+    }
+   },
+   "sac": true,
+   "why": "Rianima tappandosi e sacrificandosi."
+  },
+  "Dryad of the Ilysian Grove": {
+   "tags": {
+    "ramp": {
+     "needs": [
+      {
+       "hand:land": 2
+      },
+      {
+       "hand:land": 1,
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ]
+    }
+   },
+   "mana": 1,
+   "why": "Terra extra: serve una seconda terra (2 in mano, oppure 1 in mano + 1 nel cimitero con chi permette di giocarla). 'any' è controllato anche a inizio turno prima della terra normale, quindi con hand:land 1 risulterebbe sempre vero."
+  },
+  "Eternal Witness": {
+   "tags": {
+    "recursion": {
+     "needs": {
+      "graveyard:any": 1
+     },
+     "when": "cast"
+    }
+   },
+   "why": "Recupera una carta in mano all'ETB; con Muldrotha è ripetibile solo se esce dal campo."
+  },
+  "Exploration": {
+   "tags": {
+    "ramp": {
+     "needs": [
+      {
+       "hand:land": 2
+      },
+      {
+       "hand:land": 1,
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ]
+    }
+   },
+   "mana": 1,
+   "why": "Terra extra: serve una seconda terra (2 in mano, oppure 1 in mano + 1 nel cimitero con chi permette di giocarla). 'any' è controllato anche a inizio turno prima della terra normale, quindi con hand:land 1 risulterebbe sempre vero."
+  },
+  "Farseek": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "library:islandswamp": 1
+     }
+    }
+   },
+   "mana": 1,
+   "why": "Cerca un dual/Island/Swamp."
+  },
+  "Fell the Profane // Fell Mire": {
+   "tags": {
+    "removal": {
+     "opp": 90
+    }
+   },
+   "why": "Faccia frontale: rimozione creatura/planeswalker. Retro: terra Fell Mire."
+  },
+  "Fellwar Stone": {
+   "tags": {
+    "ramp": {
+     "opp": 90
+    }
+   },
+   "mana": 1,
+   "why": "Mana rock che dipende dai colori avversari."
+  },
+  "Glarb, Calamity's Augur": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn"
+    },
+    "draw": {}
+   },
+   "mill_turn": 1.5,
+   "cards_turn": 0.5,
+   "why": "Surveil 2 col tap; gioca terre e magie MV 4+ dalla cima."
+  },
+  "Glen Elendra Archmage": {
+   "tags": {
+    "counterspell": {
+     "opp": 90
+    }
+   },
+   "why": "Counter di non creatura, due volte con persist."
+  },
+  "Golgari Signet": {
+   "tags": {
+    "ramp": {}
+   },
+   "mana": 1,
+   "why": "Mana rock, netto +1."
+  },
+  "Grave Researcher // Reanimate": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn"
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 3
+     },
+     "when": "next_turn"
+    },
+    "engine": {
+     "needs": {
+      "graveyard:creature": 3
+     },
+     "when": "next_turn"
+    }
+   },
+   "mill_turn": 0.7,
+   "why": "Surveil 1 a ogni mantenimento; la copia di Reanimate (retro) richiede 3 creature nel cimitero."
+  },
+  "Grim Tutor": {
+   "tags": {
+    "tutor": {}
+   },
+   "why": "Tutore."
+  },
+  "Haywire Mite": {
+   "tags": {
+    "removal": {
+     "needs": {
+      "mana": 2
+     },
+     "opp": 70
+    }
+   },
+   "sac": true,
+   "why": "Si sacrifica con {G} per esiliare artefatto/incantesimo non creatura."
+  },
+  "Hedge Shredder": {
+   "tags": {
+    "selfmill": {
+     "needs": {
+      "play:creature": 1
+     },
+     "when": "next_turn",
+     "opp": 50
+    },
+    "ramp": {
+     "needs": {
+      "fill:land": 1
+     }
+    }
+   },
+   "mana": 1,
+   "mill_turn": 1,
+   "why": "Attacco richiede crew; le terre macinate dal grimorio entrano in campo (fill:land è l'approssimazione)."
+  },
+  "Insidious Roots": {
+   "tags": {
+    "payoff": {
+     "needs": {
+      "left:creature": 1
+     }
+    },
+    "ramp": {
+     "needs": {
+      "left:creature": 1
+     }
+    }
+   },
+   "mana": 1,
+   "why": "Tutto parte da creature che lasciano il cimitero: pedina Plant che poi dà mana."
+  },
+  "Jin-Gitaxias, Core Augur": {
+   "tags": {
+    "draw": {},
+    "finisher": {
+     "opp": 90
+    }
+   },
+   "cards": 7,
+   "cards_turn": 7,
+   "why": "Pesca 7 a ogni fine turno e svuota le mani avversarie; costa 10."
+  },
+  "Kaya's Ghostform": {
+   "tags": {
+    "protection": {
+     "needs": [
+      {
+       "play:creature": 1
+      },
+      {
+       "play:planeswalker": 1
+      }
+     ],
+     "opp": 70
+    }
+   },
+   "why": "Aura su creatura o planeswalker propri; utile solo se l'avversario li rimuove."
+  },
+  "Kheru Goldkeeper": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "left:any": 1
+     }
+    },
+    "payoff": {
+     "needs": {
+      "left:any": 1
+     }
+    }
+   },
+   "why": "Tesoro solo quando carte lasciano il cimitero nel proprio turno: mana permanente 0. Renew non modellato."
+  },
+  "Kishla Skimmer": {
+   "tags": {
+    "draw": {
+     "needs": {
+      "left:any": 1
+     }
+    },
+    "payoff": {
+     "needs": {
+      "left:any": 1
+     }
+    }
+   },
+   "cards_turn": 0.8,
+   "why": "Pesca una volta a turno quando una carta lascia il cimitero."
+  },
+  "Koma, Cosmos Serpent": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn",
+     "opp": 90
+    }
+   },
+   "why": "Un serpente 3/3 a ogni mantenimento: chiude la partita."
+  },
+  "Living Death": {
+   "tags": {
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 2
+     }
+    },
+    "engine": {
+     "needs": {
+      "graveyard:creature": 2
+     }
+    },
+    "sweeper": {
+     "needs": {
+      "graveyard:creature": 2
+     },
+     "opp": 90
+    }
+   },
+   "why": "Rianimazione di massa; entrambi i compiti richiedono creature nel proprio cimitero, per non lanciarla a vuoto."
+  },
+  "Lotus Cobra": {
+   "tags": {
+    "ramp": {
+     "needs": [
+      {
+       "hand:land": 1
+      },
+      {
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ],
+     "when": "next_turn"
+    }
+   },
+   "mana": 1,
+   "why": "Mana solo quando entra una terra."
+  },
+  "Lotus Petal": {
+   "tags": {
+    "ramp": {}
+   },
+   "sac": true,
+   "why": "Mana una sola volta: mana 0; rigiocabile con Muldrotha."
+  },
+  "Malevolent Hermit // Benevolent Geist": {
+   "tags": {
+    "counterspell": {
+     "opp": 70
+    }
+   },
+   "sac": true,
+   "why": "Frontale: counter se l'avversario non paga 3. Retro (disturb): le proprie non creature non sono neutralizzabili."
+  },
+  "Matzalantli, the Great Door // The Core": {
+   "tags": {
+    "selfmill": {}
+   },
+   "mill_turn": 1,
+   "why": "Frontale: loot a ogni turno (scarto approssimato come mill 1). Retro The Core: mana con 4 tipi di permanente nel cimitero e {4}, non taggato."
+  },
+  "Mesmeric Orb": {
+   "tags": {
+    "selfmill": {
+     "needs": {
+      "play:any": 1
+     },
+     "when": "next_turn"
+    }
+   },
+   "mill_turn": 4,
+   "why": "Macina una carta per ogni permanente stappato."
+  },
+  "Mystic Remora": {
+   "tags": {
+    "draw": {
+     "opp": 70
+    }
+   },
+   "cards_turn": 1,
+   "why": "Pesca quando gli avversari lanciano non creature senza pagare; upkeep cumulativo."
+  },
+  "Necromancy": {
+   "tags": {
+    "recursion": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    },
+    "engine": {
+     "needs": {
+      "graveyard:creature": 1
+     }
+    }
+   },
+   "why": "Rianima una creatura; 'any' come Animate Dead."
+  },
+  "Nevinyrral's Disk": {
+   "tags": {
+    "sweeper": {
+     "when": "next_turn",
+     "opp": 90
+    }
+   },
+   "why": "Entra tappato, attiva dal turno dopo."
+  },
+  "Nyx Weaver": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn"
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:any": 1,
+      "mana": 3
+     }
+    }
+   },
+   "mill_turn": 2,
+   "why": "Macina 2 a ogni mantenimento; esiliandolo recupera una carta."
+  },
+  "Oko, Thief of Crowns": {
+   "tags": {
+    "removal": {
+     "opp": 90
+    }
+   },
+   "why": "+1 neutralizza creatura o artefatto."
+  },
+  "Out of the Tombs": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn"
+    }
+   },
+   "mill_turn": 4,
+   "why": "Mill crescente 2, 4, 6 a ogni mantenimento."
+  },
+  "Palantír of Orthanc": {
+   "tags": {
+    "draw": {
+     "opp": 50
+    },
+    "selfmill": {
+     "when": "next_turn",
+     "opp": 50
+    }
+   },
+   "cards_turn": 0.5,
+   "mill_turn": 0.5,
+   "why": "A fine turno o peschi (scelta avversaria) o maceni."
+  },
+  "Perpetual Timepiece": {
+   "tags": {
+    "selfmill": {}
+   },
+   "mill_turn": 2,
+   "why": "Tap: macina 2."
+  },
+  "Plaguecrafter": {
+   "tags": {
+    "removal": {
+     "when": "cast",
+     "opp": 90
+    }
+   },
+   "sac": true,
+   "why": "Edict all'ETB; di norma sacrifica se stesso."
+  },
+  "Rampaging Baloths": {
+   "tags": {
+    "finisher": {
+     "needs": [
+      {
+       "hand:land": 1
+      },
+      {
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ],
+     "when": "next_turn",
+     "opp": 70
+    }
+   },
+   "why": "4/4 a ogni landfall."
+  },
+  "Ravenous Chupacabra": {
+   "tags": {
+    "removal": {
+     "when": "cast",
+     "opp": 90
+    }
+   },
+   "why": "Distrugge una creatura avversaria all'ETB."
+  },
+  "Ripples of Undeath": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn"
+    },
+    "draw": {
+     "needs": {
+      "mana": 3
+     },
+     "when": "next_turn"
+    }
+   },
+   "mill_turn": 3,
+   "cards_turn": 0.7,
+   "why": "Macina 3 a ogni turno; pagando {1} e 3 vite ne prende una."
+  },
+  "Sakura-Tribe Elder": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "library:basic": 1
+     }
+    }
+   },
+   "mana": 1,
+   "sac": true,
+   "why": "Si sacrifica per una base; rigiocabile."
+  },
+  "Satyr Wayfinder": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    },
+    "draw": {
+     "needs": {
+      "library:land": 1
+     },
+     "when": "cast"
+    }
+   },
+   "mill": 3,
+   "cards": 1,
+   "why": "Rivela 4: una terra in mano, il resto nel cimitero."
+  },
+  "Seal of Primordium": {
+   "tags": {
+    "removal": {
+     "opp": 70
+    }
+   },
+   "sac": true,
+   "why": "Si sacrifica per distruggere artefatto/incantesimo."
+  },
+  "Seal of Removal": {
+   "tags": {
+    "removal": {
+     "opp": 90
+    }
+   },
+   "sac": true,
+   "why": "Si sacrifica per rimbalzare una creatura."
+  },
+  "Secrets of the Dead": {
+   "tags": {
+    "draw": {
+     "needs": {
+      "left:nonland": 1
+     }
+    },
+    "payoff": {
+     "needs": {
+      "left:nonland": 1
+     }
+    }
+   },
+   "cards_turn": 0.8,
+   "why": "Pesca solo per magie lanciate dal cimitero (left:nonland)."
+  },
+  "Sidisi, Brood Tyrant": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    },
+    "payoff": {
+     "needs": {
+      "fill:creature": 1
+     }
+    }
+   },
+   "mill": 3,
+   "mill_turn": 2,
+   "why": "Macina 3 entrando e attaccando; Zombie quando macina creature."
+  },
+  "Simic Signet": {
+   "tags": {
+    "ramp": {}
+   },
+   "mana": 1,
+   "why": "Mana rock, netto +1."
+  },
+  "Siren Stormtamer": {
+   "tags": {
+    "protection": {
+     "opp": 70
+    }
+   },
+   "sac": true,
+   "why": "Si sacrifica per neutralizzare ciò che bersaglia te o una tua creatura."
+  },
+  "Skull Prophet": {
+   "tags": {
+    "ramp": {
+     "when": "next_turn"
+    },
+    "selfmill": {
+     "when": "next_turn"
+    }
+   },
+   "mana": 1,
+   "mill_turn": 1,
+   "why": "Tap per mana oppure mill 2: mill_turn dimezzato."
+  },
+  "Spore Frog": {
+   "tags": {
+    "protection": {
+     "opp": 70
+    }
+   },
+   "sac": true,
+   "why": "Si sacrifica per prevenire il danno da combattimento; loop con Muldrotha."
+  },
+  "Springbloom Druid": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "play:land": 1,
+      "library:basic": 2
+     },
+     "when": "cast"
+    }
+   },
+   "mana": 1,
+   "why": "Sacrifica una terra per due basi: netto +1."
+  },
+  "Swan Song": {
+   "tags": {
+    "counterspell": {
+     "opp": 70
+    }
+   },
+   "why": "Counter di incantesimo, istantaneo o stregoneria."
+  },
+  "Swiftfoot Boots": {
+   "tags": {
+    "protection": {
+     "needs": {
+      "play:creature": 1
+     }
+    }
+   },
+   "why": "Equipaggiamento: serve una creatura."
+  },
+  "Syr Konrad, the Grim": {
+   "tags": {
+    "payoff": {
+     "needs": [
+      {
+       "fill:creature": 1
+      },
+      {
+       "left:creature": 1
+      }
+     ]
+    },
+    "finisher": {
+     "needs": [
+      {
+       "fill:creature": 4
+      },
+      {
+       "left:creature": 4
+      }
+     ]
+    },
+    "selfmill": {
+     "needs": {
+      "mana": 7
+     }
+    }
+   },
+   "mill_turn": 0.5,
+   "why": "Drain su creature che muoiono, entrano nel cimitero o ne escono; attivata {1}{B} macina 1."
+  },
+  "Teval's Judgment": {
+   "tags": {
+    "payoff": {
+     "needs": {
+      "left:any": 1
+     }
+    },
+    "draw": {
+     "needs": {
+      "left:any": 1
+     }
+    }
+   },
+   "cards_turn": 0.8,
+   "why": "Quando carte lasciano il cimitero: carta, tesoro o Zombie (una volta per modalità a turno)."
+  },
+  "The Gitrog Monster": {
+   "tags": {
+    "draw": {
+     "needs": {
+      "play:land": 1
+     },
+     "when": "next_turn"
+    }
+   },
+   "cards_turn": 1,
+   "why": "Va tenuto sacrificando una terra a mantenimento, che fa pescare. La terra extra compensa il sacrificio: non è ramp."
+  },
+  "The Great Henge": {
+   "tags": {
+    "ramp": {},
+    "draw": {
+     "needs": {
+      "hand:creature": 1
+     }
+    }
+   },
+   "mana": 2,
+   "cards_turn": 0.7,
+   "why": "GG a turno e pesca con creature non pedina. Lo sconto sul costo non è modellato (la simulazione lo paga 9)."
+  },
+  "The Meathook Massacre": {
+   "tags": {
+    "sweeper": {
+     "needs": {
+      "mana": 5
+     },
+     "when": "cast",
+     "opp": 90
+    },
+    "payoff": {
+     "needs": {
+      "play:creature": 1
+     },
+     "opp": 70
+    }
+   },
+   "why": "Spazzata con X (serve mana totale 5); drain quando muoiono le tue creature."
+  },
+  "The One Ring": {
+   "tags": {
+    "draw": {},
+    "protection": {
+     "when": "cast"
+    }
+   },
+   "cards": 1,
+   "cards_turn": 2,
+   "why": "Protezione se lanciato, poi pesca crescente."
+  },
+  "The Wise Mothman": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn"
+    },
+    "payoff": {
+     "needs": {
+      "fill:nonland": 1
+     }
+    }
+   },
+   "mill_turn": 1,
+   "why": "Rad counter macinano anche te; +1/+1 quando si macinano non terre."
+  },
+  "Tormod's Crypt": {
+   "tags": {},
+   "why": "Odio al cimitero avversario: nessuno dei compiti definiti."
+  },
+  "Toxic Deluge": {
+   "tags": {
+    "sweeper": {
+     "opp": 90
+    }
+   },
+   "why": "Spazzata."
+  },
+  "Twilight Diviner": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    },
+    "payoff": {
+     "needs": {
+      "left:creature": 1
+     }
+    }
+   },
+   "mill": 2,
+   "why": "Surveil 2 all'ETB; copia creature che entrano dal cimitero."
+  },
+  "Ulamog, the Defiler": {
+   "tags": {
+    "finisher": {
+     "when": "next_turn",
+     "opp": 90
+    }
+   },
+   "why": "Annihilator: chiude, ma costa 10."
+  },
+  "Uro, Titan of Nature's Wrath": {
+   "tags": {
+    "draw": {
+     "when": "cast"
+    },
+    "ramp": {
+     "needs": {
+      "hand:land": 1
+     },
+     "when": "cast"
+    }
+   },
+   "cards": 1,
+   "mana": 1,
+   "sac": true,
+   "why": "ETB: pesca e terra dalla mano, poi sacrificato (Muldrotha lo rilancia). Escape non modellato."
+  },
+  "Field of the Dead": {
+   "tags": {
+    "finisher": {
+     "needs": {
+      "play:land": 7
+     },
+     "opp": 70
+    }
+   },
+   "why": "Zombie con 7 terre di nome diverso: approssimato con 7 altre terre."
+  },
+  "Hedge Maze": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    }
+   },
+   "mill": 1,
+   "why": "Terra surveil 1: può mettere la cima nel cimitero."
+  },
+  "Undercity Sewers": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    }
+   },
+   "mill": 1,
+   "why": "Terra surveil 1: può mettere la cima nel cimitero."
+  },
+  "Underground Mortuary": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    }
+   },
+   "mill": 1,
+   "why": "Terra surveil 1: può mettere la cima nel cimitero."
+  },
+  "Ramunap Excavator": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:land": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:land": 1
+     }
+    }
+   },
+   "replay": [
+    "land"
+   ],
+   "why": "Terre dal cimitero."
+  },
+  "Icetill Explorer": {
+   "tags": {
+    "ramp": {
+     "needs": [
+      {
+       "hand:land": 2
+      },
+      {
+       "hand:land": 1,
+       "graveyard:land": 1
+      },
+      {
+       "graveyard:land": 2
+      }
+     ]
+    },
+    "engine": {
+     "needs": {
+      "graveyard:land": 1
+     }
+    },
+    "selfmill": {
+     "needs": [
+      {
+       "hand:land": 1
+      },
+      {
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ],
+     "when": "next_turn"
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:land": 1
+     }
+    }
+   },
+   "mana": 1,
+   "mill_turn": 1,
+   "replay": [
+    "land"
+   ],
+   "why": "Terra extra, terre dal cimitero, landfall macina 1."
+  },
+  "Mole Man, Moloid Master": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:land": 1
+     }
+    },
+    "selfmill": {
+     "needs": [
+      {
+       "hand:land": 1
+      },
+      {
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ],
+     "when": "next_turn",
+     "opp": 50
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:land": 1
+     }
+    }
+   },
+   "mill_turn": 0.5,
+   "replay": [
+    "land"
+   ],
+   "why": "Terre dal cimitero; landfall crea Moloid che attaccando macinano."
+  },
+  "Glacierwood Siege": {
+   "tags": {
+    "engine": {
+     "needs": {
+      "graveyard:land": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:land": 1
+     }
+    }
+   },
+   "replay": [
+    "land"
+   ],
+   "why": "Si assume Sultai (terre dal cimitero). La modalità Temur (mill con istantanei/stregonerie) è alternativa e non taggata."
+  },
+  "Teval, the Balanced Scale": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn",
+     "opp": 90
+    },
+    "ramp": {
+     "needs": {
+      "graveyard:land": 1
+     },
+     "when": "next_turn",
+     "opp": 90
+    },
+    "payoff": {
+     "needs": {
+      "left:any": 1
+     }
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:land": 1
+     },
+     "when": "next_turn",
+     "opp": 90
+    }
+   },
+   "mana": 1,
+   "mill_turn": 2,
+   "why": "Attaccando macina 3 e riporta in campo una terra; Zombie quando carte lasciano il cimitero."
+  },
+  "Sol Ring": {
+   "tags": {
+    "ramp": {}
+   },
+   "mana": 2,
+   "why": "Due mana incolori."
+  },
+  "Wayfarer's Bauble": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "mana": 2,
+      "library:basic": 1
+     },
+     "when": "next_turn"
+    }
+   },
+   "mana": 1,
+   "sac": true,
+   "why": "Attivazione {2} dal turno dopo; prende una terra base e si sacrifica."
+  },
+  "Llanowar Elves": {
+   "tags": {
+    "ramp": {
+     "when": "next_turn"
+    }
+   },
+   "mana": 1,
+   "why": "Dork da 1 mana."
+  },
+  "Sylvan Caryatid": {
+   "tags": {
+    "ramp": {
+     "when": "next_turn"
+    }
+   },
+   "mana": 1,
+   "why": "Dork di qualsiasi colore."
+  },
+  "Millikin": {
+   "tags": {
+    "ramp": {
+     "when": "next_turn"
+    },
+    "selfmill": {
+     "when": "next_turn"
+    }
+   },
+   "mana": 1,
+   "mill_turn": 1,
+   "why": "Dork che macina 1 a ogni attivazione."
+  },
+  "Nature's Lore": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "library:forest": 1
+     }
+    }
+   },
+   "mana": 1,
+   "why": "Cerca una carta Foresta e la mette in campo."
+  },
+  "Three Visits": {
+   "tags": {
+    "ramp": {
+     "needs": {
+      "library:forest": 1
+     }
+    }
+   },
+   "mana": 1,
+   "why": "Cerca una carta Foresta e la mette in campo."
+  },
+  "Mind Stone": {
+   "tags": {
+    "ramp": {}
+   },
+   "mana": 1,
+   "why": "Mana rock. La pescata sacrificandolo è secondaria: non taggata, come il cantrip di Aether Spellbomb."
+  },
+  "Talisman of Dominance": {
+   "tags": {
+    "ramp": {}
+   },
+   "mana": 1,
+   "why": "Mana rock."
+  },
+  "Talisman of Resilience": {
+   "tags": {
+    "ramp": {}
+   },
+   "mana": 1,
+   "why": "Mana rock."
+  },
+  "Talisman of Curiosity": {
+   "tags": {
+    "ramp": {}
+   },
+   "mana": 1,
+   "why": "Mana rock."
+  },
+  "Stitcher's Supplier": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    }
+   },
+   "mill": 3,
+   "why": "Macina 3 entrando (e altre 3 morendo, non modellato)."
+  },
+  "Hedron Crab": {
+   "tags": {
+    "selfmill": {
+     "needs": [
+      {
+       "hand:land": 1
+      },
+      {
+       "graveyard:land": 1,
+       "play:gylands": 1
+      }
+     ],
+     "when": "next_turn"
+    }
+   },
+   "mill_turn": 2,
+   "why": "Landfall: macina 3 bersagliando se stessi."
+  },
+  "Underrealm Lich": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn"
+    }
+   },
+   "mill_turn": 2,
+   "why": "Ogni pescata manda 2 carte nel cimitero; è selezione, non vantaggio carte."
+  },
+  "Tormod, the Desecrator": {
+   "tags": {
+    "payoff": {
+     "needs": {
+      "left:any": 1
+     }
+    }
+   },
+   "why": "Zombie quando carte lasciano il cimitero."
+  },
+  "Undead Hand Ninja": {
+   "tags": {
+    "payoff": {
+     "needs": {
+      "left:creature": 1
+     }
+    }
+   },
+   "why": "Drain quando carte creatura lasciano il cimitero."
+  },
+  "Blastoneuron": {
+   "tags": {
+    "payoff": {
+     "needs": [
+      {
+       "left:any": 1
+      },
+      {
+       "graveyard:smallcreature": 1
+      }
+     ]
+    }
+   },
+   "why": "Il suo ETB esilia una creatura con MV<=3 dal proprio cimitero (e innesca il drain), oppure drain quando altre carte escono. La copia è temporanea: niente recursion."
+  },
+  "Desecrated Tomb": {
+   "tags": {
+    "payoff": {
+     "needs": {
+      "left:creature": 1
+     }
+    }
+   },
+   "why": "Pipistrello quando carte creatura lasciano il cimitero."
+  },
+  "Zulaport Cutthroat": {
+   "tags": {
+    "payoff": {
+     "needs": {
+      "play:creature": 1
+     },
+     "opp": 70
+    }
+   },
+   "why": "Drain alla morte di proprie creature; stesso metro di The Meathook Massacre."
+  },
+  "Executioner's Capsule": {
+   "tags": {
+    "removal": {
+     "needs": {
+      "mana": 2
+     },
+     "opp": 90
+    }
+   },
+   "sac": true,
+   "why": "Attivazione {1}{B}; si sacrifica, rigiocabile."
+  },
+  "Seal of Doom": {
+   "tags": {
+    "removal": {
+     "opp": 90
+    }
+   },
+   "sac": true,
+   "why": "Rimozione che si sacrifica, rigiocabile."
+  },
+  "Pernicious Deed": {
+   "tags": {
+    "sweeper": {
+     "needs": {
+      "mana": 3
+     },
+     "when": "next_turn",
+     "opp": 90
+    }
+   },
+   "sac": true,
+   "why": "Attivazione X dal turno dopo, con X almeno 3."
+  },
+  "World Shaper": {
+   "tags": {
+    "selfmill": {
+     "when": "next_turn",
+     "opp": 50
+    },
+    "recursion": {
+     "needs": {
+      "graveyard:land": 1
+     },
+     "when": "next_turn",
+     "opp": 50
+    },
+    "ramp": {
+     "needs": {
+      "graveyard:land": 1
+     },
+     "when": "next_turn",
+     "opp": 30
+    }
+   },
+   "mana": 1,
+   "mill_turn": 1.5,
+   "why": "Macina attaccando (senza evasione); le terre tornano solo se muore."
+  },
+  "Gravebreaker Lamia": {
+   "tags": {
+    "selfmill": {
+     "when": "cast"
+    },
+    "tutor": {
+     "needs": {
+      "play:gycasters": 1
+     }
+    }
+   },
+   "mill": 1,
+   "why": "Mette una carta scelta nel cimitero: vale come tutor solo se Muldrotha può rigiocarla."
+  },
+  "Altar of Dementia": {
+   "tags": {
+    "selfmill": {
+     "needs": {
+      "play:creature": 1
+     }
+    }
+   },
+   "mill_turn": 1,
+   "why": "Sacrifica una creatura e macina pari alla sua forza, bersagliando se stessi."
+  }
+ }
+}
