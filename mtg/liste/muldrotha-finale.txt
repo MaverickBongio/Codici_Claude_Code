@@ -13,7 +13,6 @@ Deck
 1 Command Tower
 1 Darkbore Pathway // Slitherbore Pathway
 1 Dimir Signet
-1 Displacer Kitten
 1 Dreamroot Cascade
 1 Drowned Catacomb
 1 Eternal Witness
@@ -89,3 +88,4 @@ Deck
 1 Executioner's Capsule
 1 Pernicious Deed
 1 Hedron Crab
+1 Cyclonic Rift

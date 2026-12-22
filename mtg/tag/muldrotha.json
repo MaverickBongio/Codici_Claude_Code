@@ -1724,6 +1724,20 @@
    },
    "mill_turn": 1,
    "why": "Sacrifica una creatura e macina pari alla sua forza, bersagliando se stessi."
+  },
+  "Cyclonic Rift": {
+   "tags": {
+    "removal": {
+     "opp": 90
+    },
+    "sweeper": {
+     "needs": {
+      "mana": 7
+     },
+     "opp": 90
+    }
+   },
+   "why": "Rimbalza un permanente avversario non terra; con 7 mana (overload) li rimbalza tutti."
   }
  }
 }
