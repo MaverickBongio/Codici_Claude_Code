@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import deck
+import report
 from decklist import norm, parse
 
 
@@ -65,6 +66,25 @@ class NomiFusi(unittest.TestCase):
             found, missing = scryfall.collection([dfc["name"], "Reanimate", "Inesistente"])
         self.assertEqual(found["reanimate"]["name"], "Reanimate")
         self.assertEqual(missing, ["Inesistente"])
+
+
+class Report(unittest.TestCase):
+    CAT = "Perché questo numero: x\nVerifica: x\nAlternative scartate: x\nConfidenza: x\n"
+    LOG = "## Diario\n" + "".join(f"### {i}. {p}\nok\n" for i, p in enumerate(
+        ("Input", "Diagnosi", "Ricerca", "Scelta", "Critica", "Verifica finale"), 1))
+
+    def text(self, cards="6 Forest; Oko, Thief of Crowns", n=7, cat=CAT):
+        return f"{self.LOG}\n## Ragionamento per categoria\n### Tutto ({n})\nCarte: {cards}\n{cat}"
+
+    def test_completo(self):
+        self.assertEqual(report.check(self.text(), {"Forest": 6, "Oko, Thief of Crowns": 1}), [])
+
+    def test_mancanze(self):
+        deck_ = {"Forest": 6, "Oko, Thief of Crowns": 1}
+        for t in (self.text("6 Forest", 6), self.text(n=8), self.text(cat="Verifica: x\n"),
+                  self.text("6 Forest; Oko, Thief of Crowns; Sol Ring", 8),
+                  self.text().replace("### 5. Critica\nok\n", ""), self.LOG):
+            self.assertTrue(report.check(t, deck_))
 
 
 if __name__ == "__main__":
