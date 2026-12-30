@@ -1,6 +1,6 @@
 # Report: Ingris Stingerquill
 
-Lista di partenza: `mtg/liste/stingerquill.txt`. Stato: **provvisoria**, in attesa delle risposte dell'utente (fase 2).
+Lista di partenza: `mtg/liste/stingerquill.txt`. Lista attuale: `mtg/liste/stingerquill-v1.txt`. Stato: **provvisoria**, manca la decisione dell'utente sulle obiezioni del critico.
 
 ## Diario
 
@@ -30,56 +30,150 @@ Conflitti aperti, portati all'utente:
 2. Il simulatore non modella l'innesco di Ingris con infect, la proliferazione né il veleno per singolo avversario.
 3. Combo, carte intoccabili, budget, terzo Game Changer.
 
+### 3. Diagnosi
+Goal `kill:1`. `mtg-math`: la lista di partenza elimina il tavolo entro T8 nel 23,8% e dipende quasi del tutto da Ingris (T10: 67,3% con, 8,5% senza). Tag scritti da `mtg-tagger`, 13 errori trovati da `mtg-scryfall` e corretti o difesi.
+
+### 4. Ricerca
+`mtg-scryfall` ed `mtg-edhrec` in parallelo. Nessuna nuova carta nera o rossa che avveleni tutti senza attaccare. `mtg-tagger` ha trovato Pain for All con Blasphemous Act; l'interazione è confermata sul testo da `mtg-scryfall`.
+
+### 5. Scelta
+25 carte fuori, 9 dentro. Prova: misura `rank` di `mtg-math` e, per le interazioni, il testo e i dati di `mtg-edhrec`.
+- Dentro: Sol Ring, Talisman of Indulgence, Phyresis, Flesh-Eater Imp, Blackcleave Goblin, Phyrexian Digester, Staff of Compleation, Pain for All, Karlach.
+- Fuori dal piano: Blightsteel Colossus, Mikaeus, Sneak Attack, Ogre Menial, Recon Craft Theta, Devastating Onslaught, Beseech the Queen, Phyrexian Reclamation, Alesha, Enduring Courage, Whispersilk Cloak, My Precious, Break Through the Line, Dolmen Gate, Cast Away Doubt, Night's Whisper, Sign in Blood, Palantír of Orthanc.
+- Fuori dal ramp: Cursed Mirror, Wayfarer's Bauble.
+- Fuori dalle interazioni: Red Elemental Blast, Maximum Overdrive, Offer Immortality, Kaya's Ghostform, The Meathook Massacre.
+- Scartate pur misurando bene: Fiery Emancipation (manuale M2), Fated Firepower, Twinflame Tyrant, Thor: pareggio.
+- Sacrificato: 5 interazioni, chieste dall'utente, e il ritorno dal cimitero.
+
+### 6. Critica
+Nessuna obiezione bloccante. Testo integrale: `mtg/critiche/stingerquill-v1.md`.
+
+| Obiezione | Via scelta |
+|---|---|
+| Nessuna protezione dalle distruzioni di massa | All'utente |
+| Ingris rimossa due volte | Prova di `mtg-math`: senza Ingris 33,7% entro T10. All'utente, insieme alla prima |
+| Poche risposte a magie non creatura e cimitero | All'utente |
+| Vite spese da troppe carte | Lacuna aperta: il simulatore non conta la vita |
+| Basi rosse e nere | Prova di `mtg-math`: più Swamp ritarda Ingris e non cambia le vittorie. Non misurato il doppio nero a T3-4 |
+| Pain for All percepita come combo da due carte | All'utente |
+
+### 7. Verifica finale
+Lista legale. Report provvisorio finché l'utente non decide.
+
 ## Scelte dell'utente
 
 ### Quantità dei ruoli
-Parere contrario: nessuno sulle quantità; da chiarire come dividere i 27 posti restanti.
+Parere contrario: nessuno
+Decisione: 13 ramp, 37 terre, 22 interazioni, 27 posti divisi in circa 20 di piano e 7 tra pesca, tutor e amplificatori.
+
+### Combo da 3 carte in su
+Parere contrario: mtg-avversario, Pain for All con Blasphemous Act chiede una qualsiasi creatura infect e può essere vissuta come una combo da due carte
+Decisione: in attesa
+
+### Protezione dalle distruzioni di massa
+Parere contrario: mtg-avversario, con 22 interazioni nessuna protegge tutto il campo
 Decisione: in attesa
 
 ## Regole
 
 ### pesca
-Valore: 8-9
-Stato: da chiedere
-Motivo: Ingris non dà carte. Letta alla lettera, la richiesta sui 27 posti lascerebbe solo la pesca che svolge anche un altro compito.
+Valore: 8
+Stato: confermata
+Motivo: dentro 8-9. Cinque fonti svolgono anche un altro compito.
+Carte: The One Ring; Necropotence; Black Market Connections; Professional Face-Breaker; Vraska, Betrayal's Sting; Infectious Inquiry; Insatiable Avarice; Yawgmoth, Thran Physician
 
 ### ramp
 Valore: 13
 Stato: adattata
 Motivo: richiesta esplicita dell'utente.
+Carte: Lotus Petal; Dark Ritual; Arcane Signet; Fellwar Stone; Mind Stone; Rakdos Signet; Thought Vessel; Glistening Sphere; Plague Myr; Black Market Connections; Professional Face-Breaker; Sol Ring; Talisman of Indulgence
 
 ### terre
 Valore: 37
 Stato: confermata
-Motivo: richiesta dell'utente, dentro la fascia 34-38. Tre sono carte doppie.
+Motivo: richiesta dell'utente. Misurate da 35 a 39: pareggio.
+Carte: Access Tunnel; Arena of Glory; Blazemire Verge; Blood Crypt; Command Tower; Dark Fortress; Dragonskull Summit; Exotic Orchard; Graven Cairns; Haunted Ridge; Inkmoth Nexus; Karn's Bastion; Luxury Suite; 9 Mountain; Muraganda Raceway; Raucous Theater; Reflecting Pool; Rogue's Passage; Sulfurous Springs; 6 Swamp; The Black Gate; Agadeem's Awakening // Agadeem, the Undercrypt; Sundering Eruption // Volcanic Fissure; Fell the Profane // Fell Mire
 
 ### rimozioni
-Valore: 8-10
+Valore: 15
 Stato: adattata
-Motivo: rientrano nelle 22 interazioni chieste, che superano la fascia. La divisione interna si decide nella fase 5.
+Motivo: rientrano nelle 22 interazioni chieste dall'utente.
+Carte: Anoint with Affliction; Drown in Ichor; Feed the Swarm; Return the Favor; Tibalt's Trickery; Untimely Malfunction; Vraska's Fall; Withering Torment; Deadly Rollick; Snuff Out; Lich's Relic; Fire Covenant; Whisper of the Dross; Vandalblast; Redirect Lightning
 
 ### sweeper
-Valore: 2-4
+Valore: 3
 Stato: confermata
-Motivo: il piano usa creature proprie piccole, quindi le distruzioni di massa colpiscono anche il mazzo. Rientrano nelle 22.
+Motivo: Blasphemous Act chiude anche con Pain for All.
+Carte: Phyresis Outbreak; Toxic Deluge; Blasphemous Act
 
 ### chiusure
-Valore: 3-6
-Stato: da chiedere
-Motivo: Ingris chiude solo se attaccano creature infect; dipende dalla divisione dei 27 posti.
+Valore: 5
+Stato: confermata
+Motivo: tre passano da Ingris, due no.
+Carte: Pain for All; Chandra's Ignition; Hawkeye, Young Avenger; Karlach, Fury of Avernus; Skithiryx, the Blight Dragon
 
 ### protezione
-Valore: 2-4
-Stato: adattata
-Motivo: l'attacco che avvelena tutti passa dal comandante, quindi serve più della fascia. Rientra nelle 22.
+Valore: 4
+Stato: confermata
+Motivo: proteggono Ingris o un turno, non il campo intero. Obiezione aperta del critico.
+Carte: Darkness; Hexing Squelcher; Lightning Greaves; Swiftfoot Boots
 
 ### piano
-Valore: 20-27
-Stato: da chiedere
-Motivo: vedi conflitto 1.
+Valore: 20
+Stato: confermata
+Motivo: scelta dell'utente per i 27 posti.
+Carte: Plague Stinger; Skithiryx, the Blight Dragon; Hand of the Praetors; Necropede; Ichorclaw Myr; Flensermite; Ichor Rats; Whispering Specter; Septic Rats; Phyrexian Crusader; Flesh-Eater Imp; Blackcleave Goblin; Phyrexian Digester; Phyresis; Pain for All; Infectious Inquiry; Vraska, Betrayal's Sting; Yawgmoth, Thran Physician; Staff of Compleation; Chandra's Ignition
 
-### 2b. Risposte dell'utente
-Accettate tutte le raccomandazioni: circa 20 carte del piano e 7 tra pesca e amplificatori nei 27 posti; simulatore esteso; combo ammesse solo da 3 carte in su; nessuna carta intoccabile; candidate fino a 25 € l'una; terzo Game Changer solo se le prove lo giustificano. Una carta che fa due lavori conta in un solo gruppo.
+## Ragionamento per categoria
 
-### 2c. Simulatore
-Aggiunto un modello del veleno (innesco di Ingris, infect, toxic, proliferazione, amplificatori, copie, combattimenti extra) con 11 test. Si attiva solo sui mazzi che lo usano.
+### Terre (37)
+Carte: Access Tunnel; Arena of Glory; Blazemire Verge; Blood Crypt; Command Tower; Dark Fortress; Dragonskull Summit; Exotic Orchard; Graven Cairns; Haunted Ridge; Inkmoth Nexus; Karn's Bastion; Luxury Suite; 9 Mountain; Muraganda Raceway; Raucous Theater; Reflecting Pool; Rogue's Passage; Sulfurous Springs; 6 Swamp; The Black Gate; Agadeem's Awakening // Agadeem, the Undercrypt; Sundering Eruption // Volcanic Fissure; Fell the Profane // Fell Mire
+Perché questo numero: richiesta dell'utente.
+Verifica: mtg-math, 5 valori e 5 divisioni delle basi.
+Alternative scartate: 38-39 terre, guadagno sotto i 3 punti; più Swamp, ritarda Ingris.
+Confidenza: alta.
+
+### Ramp (13)
+Carte: Lotus Petal; Dark Ritual; Arcane Signet; Fellwar Stone; Mind Stone; Rakdos Signet; Thought Vessel; Glistening Sphere; Plague Myr; Black Market Connections; Professional Face-Breaker; Sol Ring; Talisman of Indulgence
+Perché questo numero: richiesta dell'utente.
+Verifica: mtg-math; Lotus Petal e Dark Ritual non sono modellati.
+Alternative scartate: Cursed Mirror e Wayfarer's Bauble, contributo nullo o negativo.
+Confidenza: alta su Sol Ring, media sul resto.
+
+### Interazioni (22)
+Carte: Anoint with Affliction; Drown in Ichor; Feed the Swarm; Return the Favor; Tibalt's Trickery; Untimely Malfunction; Vraska's Fall; Withering Torment; Deadly Rollick; Snuff Out; Lich's Relic; Fire Covenant; Whisper of the Dross; Vandalblast; Redirect Lightning; Phyresis Outbreak; Toxic Deluge; Blasphemous Act; Darkness; Hexing Squelcher; Lightning Greaves; Swiftfoot Boots
+Perché questo numero: richiesta dell'utente.
+Verifica: testo controllato e dati EDHREC; non misurabili dal simulatore.
+Alternative scartate: Red Elemental Blast, Maximum Overdrive, Offer Immortality, Kaya's Ghostform, The Meathook Massacre: assenti o deboli nei dati EDHREC.
+Confidenza: media.
+
+### Piano veleno (20)
+Carte: Plague Stinger; Skithiryx, the Blight Dragon; Hand of the Praetors; Necropede; Ichorclaw Myr; Flensermite; Ichor Rats; Whispering Specter; Septic Rats; Phyrexian Crusader; Flesh-Eater Imp; Blackcleave Goblin; Phyrexian Digester; Phyresis; Pain for All; Infectious Inquiry; Vraska, Betrayal's Sting; Yawgmoth, Thran Physician; Staff of Compleation; Chandra's Ignition
+Perché questo numero: scelta dell'utente.
+Verifica: mtg-math, stesso posto e stesse partite.
+Alternative scartate: Razor Swine, Contagious Nim, Vector Asp: pareggio.
+Confidenza: alta sul gruppo, bassa tra carte vicine.
+
+### Pesca, tutor e amplificatori (7)
+Carte: Tomik, Izzet Sparkmage; Hawkeye, Young Avenger; Karlach, Fury of Avernus; The One Ring; Necropotence; Insatiable Avarice; Grim Tutor
+Perché questo numero: scelta dell'utente.
+Verifica: mtg-math per gli amplificatori. Grim Tutor non è misurabile: resta per il manuale M1.
+Alternative scartate: Palantír of Orthanc, Night's Whisper, Sign in Blood, Phyrexian Arena.
+Confidenza: media.
+
+## Prove
+
+### tag
+Autore: mtg-scryfall
+File: mtg/tag/stingerquill.json
+Impronta: tag=25189a3e
+
+### misura
+Autore: mtg-math
+File: mtg/tag/stingerquill.json
+Impronta: lista=333c34c7 tag=25189a3e modello=3f36abbe
+
+### critica
+Autore: mtg-avversario
+File: mtg/critiche/stingerquill-v1.md
+Impronta: lista=333c34c7
