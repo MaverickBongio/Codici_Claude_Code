@@ -273,3 +273,9 @@ Sul totale del goal, le correzioni 1-3 insieme non spostano niente di rilevante 
 Dalla memoria non ho usato nulla e non ho niente di nuovo da salvare.
 
 Le quattro correzioni sono state applicate da `mtg-tagger` con i valori indicati qui sopra (impronta `b31e3d2b`).
+
+# Controllo dei 9 tutor (30 dicembre 2026)
+
+Autore: `mtg-scryfall`. Carte: Demonic Counsel, Diabolic Intent, Grim Tutor, Diabolic Tutor, Final Parting, Jarad's Orders, Sidisi, Undead Vizier, Gravebreaker Lamia, Unmarked Grave.
+
+Tutte OK. Due correzioni applicate, nessuna cambia le misure: completato il gruppo `reanimspell` (Dance of the Dead, Exhume, Persist, Diabolic Servitude) e precisata la nota di Demonic Counsel su Archfiend of Despair.

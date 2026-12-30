@@ -29,6 +29,9 @@ mill_turn   carte macinate a ogni turno successivo finché resta in gioco
 sac         true se dopo aver svolto il compito si sacrifica (e finisce nel cimitero)
 reanimate   quante creature del cimitero mette in gioco (sceglie le più forti); bury = quante ne porta
             dal grimorio al cimitero
+search      tutor, quando si risolve o entra: {"group": cosa può cercare, "to": "hand" | "top" | "graveyard" |
+            "play", "mv": costo massimo, "if": condizioni come in needs}. In mano o in cima cerca il ruolo che
+            manca; nel cimitero la creatura più forte. Una lista = più ricerche in ordine. Vale anche dentro un hit (tutor ripetibili)
 hits        danno: lista di {"on": evento, "drain": N, "tokens": forza, "count": pedine, "each": bool, "limit": N}
             on = cast (all'ingresso), turn (fine di ogni tuo turno), upkeep (dal turno successivo), attack (quando attacca), fill:G / left:G / milled:G;
             drain = vita persa da OGNI avversario; tokens = forza delle pedine create; each = una volta
@@ -43,7 +46,7 @@ hits        danno: lista di {"on": evento, "drain": N, "tokens": forza, "count":
             on può essere anche landfall (entra una terra: una per turno più quelle riportate dagli hits,
             non quelle cercate dal ramp) e dies:creature (muore una tua creatura o pedina, solo sacrifici)
 cumulative  vero per il mantenimento cumulativo {1}: si paga due volte, poi la carta va al cimitero
-sacrifice   per chi rianima: creature da sacrificare prima (Victimize = 1), "all" = tutte (Living Death)
+sacrifice   creature da sacrificare prima di rianimare (Victimize = 1; "all" = tutte, Living Death) o di cercare (tutor: 1)
 haste       vero se la creatura ha rapidità
 mill_cost   costo di un'abilità che macina 1, usata col mana avanzato, es. "{1}{B}"
 discard     carte da scartare quando si risolve (Careful Study = 2)
@@ -79,7 +82,7 @@ NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn", "reanimate", "bur
            "discard", "loot", "outlet")
 LIMITS = {"reanimate": 99, "bury": 99, "overrun": 20}
 HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate", "kind", "mill", "land", "draw",
-            "sacrifice", "exile", "if"}
+            "sacrifice", "exile", "if", "search"}
 DRAINS = ("tokens", "graveyard", "devotion:black")
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
          "battle", "legendary", "basic"}
@@ -157,6 +160,12 @@ def problems(data):
             if set(h) - HIT_KEYS or not (number(h.get("drain", 0), 0, 40) or h.get("drain") in DRAINS
                                             or str(h.get("drain")).startswith("kind:")):
                 out.append(f"{name}: hits non valido {h}")
+        found = [c.get("search"), *(h.get("search") for h in c.get("hits") or [])]
+        for how in [x for f in found for x in (f if isinstance(f, list) else [f])]:
+            if how is not None and (not isinstance(how, dict) or set(how) - {"group", "to", "mv", "if"}
+                                    or how.get("group", "any") not in groups
+                                    or how.get("to", "hand") not in ("hand", "top", "graveyard", "play")):
+                out.append(f"{name}: search non valido {how!r}")
         if c.get("sacrifice", 0) != "all" and not number(c.get("sacrifice", 0), 0, 5):
             out.append(f"{name}: sacrifice={c['sacrifice']!r}, serve un numero o 'all'")
         if c.get("mill_cost") and not re.fullmatch(r"(\{[0-9WUBRG]+\})+", c["mill_cost"]):

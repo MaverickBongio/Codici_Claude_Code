@@ -19,7 +19,7 @@ def spell(name="x", mv=0, tags_=None, groups=("creature",), **kw):
     return {"name": name, "tags": tags_ or {}, "land": False, "generic": mv, "pips": [], "mv": mv,
             "mana": 0, "cards": 0, "cards_turn": 0, "src": G, "prio": 4, "groups": set(groups) | {"any"},
             "makes": {}, "mill": 0, "mill_turn": 0, "sac": False, "replay": [], "hits": [], "reanimate": 0, "bury": 0,
-            "overrun": 0, "discard": 0, "infect": False, "palantir": False, "fling": False, "grave_power": False, "haste": False, "cumulative": False, "sacrifice": 0, "mill_cost": None, "dork": False, "locked": False, "double": False,
+            "overrun": 0, "discard": 0, "infect": False, "palantir": False, "fling": False, "grave_power": False, "haste": False, "cumulative": False, "search": None, "sacrifice": 0, "mill_cost": None, "dork": False, "locked": False, "double": False,
             "x_drain": False, "overrun_attack": False, "loot": 0, "outlet": 0, "power": 0, "threat": 0, "rate": 0.4, "stays": "sorcery" not in groups, "tapped": False, **kw}
 
 
@@ -406,6 +406,47 @@ class Eventi(unittest.TestCase):
         self.metti(g, 0, "play")
         left = [len(g.cumulative([G] * 5)) for _ in range(3)]
         self.assertEqual((left, g.where[0], g.per_turn), ([4, 3, 5], "graveyard", 0))
+
+    def cerca(self, mana, goal=None, **how):
+        ramp = spell("ramp", mv=2, mana=1, tags_={"ramp": tag()})
+        piano = spell("piano", mv=3, tags_={"payoff": tag()})
+        muto = spell("vuoto", mv=1, threat=99)
+        g = self.partita(spell("t", mv=2, groups=("sorcery",), search=how), ramp, piano, self.big(), muto)
+        g.hand = [i for i in g.lib if g.cards[i]["land"]][:1]
+        g.goal, g.mana = goal or {}, mana
+        self.metti(g, 0, "play")
+        return g
+
+    def dove(self, g, zona):
+        return [g.cards[i]["name"] for i in range(5) if g.where[i] == zona]
+
+    def test_tutor_cerca_il_ruolo_che_manca(self):
+        self.assertEqual(self.dove(self.cerca(2), "hand"), ["ramp"])
+        self.assertEqual(self.dove(self.cerca(5, {"payoff": 1}), "hand"), ["piano"])
+        self.assertEqual(self.dove(self.cerca(7, {"payoff": 1}), "hand"), ["big"])
+
+    def test_tutor_con_sacrificio(self):
+        intent = spell("t", groups=("sorcery",), search={}, sacrifice=1)
+        g = self.partita(intent, self.big(), spell("mucca", power=1))
+        g.mana = 7
+        self.assertFalse(g.ready(0))
+        self.metti(g, 2, "play")
+        self.assertTrue(g.ready(0))
+        self.metti(g, 0, "play")
+        self.assertEqual((g.where[1], g.where[2]), ("hand", "graveyard"))
+
+    def test_tutor_doppio(self):
+        g = self.partita(spell("t", groups=("sorcery",), search=[{}, {"to": "graveyard"}]), self.big(), self.big())
+        g.mana = 7
+        self.metti(g, 0, "play")
+        self.assertEqual(sorted([g.where[1], g.where[2]]), ["graveyard", "hand"])
+
+    def test_tutor_destinazioni_e_limiti(self):
+        g = self.cerca(7, to="top")
+        self.assertEqual(g.cards[g.lib[-1]]["name"], "big")
+        self.assertIn("big", self.dove(self.cerca(7, to="graveyard", group="creature"), "graveyard"))
+        self.assertEqual(self.dove(self.cerca(7, to="play", group="creature", mv=3), "play"), ["ramp"])
+        self.assertEqual(self.dove(self.cerca(7, **{"if": {"graveyard:creature": 3}}), "hand"), [])
 
     def test_macina_a_pagamento(self):
         def macinate(cost):

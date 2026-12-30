@@ -43,7 +43,7 @@ Risposta dell'utente: 6-7 fonti. Tre cambi: Braids, Mystic Remora e Morbid Oppor
 - **Conteggio corretto dal critico:** il supervisore contava anche Archon of Cruelty, che costa 8 mana e non dà carte quando servono. Fonti vere: 5, portate a 6 con Morbid Opportunist.
 - Corretto il simulatore: la pesca di Archon non era contata.
 - Senza Muldrotha il tavolo cade entro il turno 10 nel 32,5% delle simulazioni, prima 24,1%. Con Muldrotha da 61,0% a 63,4%.
-- Sacrificato: l'unico tutor generico (il simulatore non dà valore ai tutor, quindi il costo reale è sottostimato), lo scarto volontario di Careful Study e la protezione di Spore Frog, anch'essa non misurata.
+- Sacrificato: l'unico tutor generico (allora il simulatore non dava valore ai tutor; misurati il 30 dicembre 2026, sono un pareggio sul danno: `mtg/misure/tutor.md`), lo scarto volontario di Careful Study e la protezione di Spore Frog, anch'essa non misurata.
 
 ### 9. Critica: versione con più pesca
 Nessuna obiezione bloccante. Testo integrale: `mtg/critiche/muldrotha-finale.md`.
@@ -126,12 +126,12 @@ Controllo dei tag: 26 carte approvate su 30, quattro correzioni applicate con i 
 ### tag
 Autore: mtg-scryfall
 File: mtg/tag/muldrotha.json
-Impronta: tag=b31e3d2b
+Impronta: tag=2ab2dba7
 
 ### misura
 Autore: mtg-math
 File: mtg/tag/muldrotha.json
-Impronta: lista=d807b7c9 tag=b31e3d2b modello=be0251c0
+Impronta: lista=d807b7c9 tag=2ab2dba7 modello=99b0912a
 
 ### critica
 Autore: mtg-avversario

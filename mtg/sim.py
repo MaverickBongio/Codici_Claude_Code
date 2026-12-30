@@ -3,6 +3,7 @@
   python3 mtg/sim.py run     lista.txt tag.json --goal poison:3,proliferate:2
   python3 mtg/sim.py compare lista.txt tag.json --goal poison:3 --add 'X' --cut 'Y'
   python3 mtg/sim.py compare lista.txt tag.json --goal poison:3 --with nuova.txt   (anche di dimensioni diverse)
+  --add vuoto mette una carta che non fa nulla: dice quanto vale davvero ciò che togli
 
 Goal: quante carte di ogni tag devono essere state usate nella stessa partita.
 In ogni partita una carta svolge un compito solo se le sue condizioni (tags.py) sono vere per ciò che è
@@ -34,6 +35,7 @@ from decklist import load, norm
 
 BIT = {c: 1 << i for i, c in enumerate("WUBRGC")}
 ATTACK, EVASIVE = 0.4, 0.8
+BLANK = {"name": "vuoto", "type_line": "Sorcery", "mana_cost": "{99}", "color_identity": []}
 REACTIVE = {"removal", "sweeper", "counterspell", "protection"}
 
 
@@ -102,7 +104,7 @@ def build(card, entry, groups, identity, goal, commander=False):
            "makes": entry.get("makes") or {}, "mill": entry.get("mill", 0),
            "mill_turn": entry.get("mill_turn", 0), "sac": entry.get("sac", False),
            "replay": entry.get("replay") or [], "hits": entry.get("hits") or [],
-           "reanimate": entry.get("reanimate", 0), "bury": entry.get("bury", 0),
+           "reanimate": entry.get("reanimate", 0), "bury": entry.get("bury", 0), "search": entry.get("search"),
            "overrun": entry.get("overrun", 0), "discard": entry.get("discard", 0),
            **{k: bool(entry.get(k)) for k in ("palantir", "fling", "haste", "cumulative", "locked", "infect", "double", "x_drain", "overrun_attack")},
            "grave_power": entry.get("grave_power", False), "sacrifice": entry.get("sacrifice", 0),
@@ -215,6 +217,66 @@ class Game:
         if milled:
             self.event("milled", batch)
 
+    def missing(self, pool):
+        """Cosa cerca un tutor: il ruolo che manca. Terra, ramp, chiusura (da 6 mana), piano, chiusura."""
+        cards = [self.cards[i] for i in self.hand]
+        soon = [i for i in pool if not self.cards[i]["land"] and self.cards[i]["mv"] <= self.mana + 1]
+        lands = [i for i in pool if self.cards[i]["land"]]
+        if lands and self.mana < 4 and not any(c["land"] for c in cards):
+            return lands[0]
+        ramp = [i for i in soon if self.cards[i]["mana"]]
+        if ramp and self.mana < 5 and self.count["ramp"] < 2 and not any(c["mana"] for c in cards):
+            return max(ramp, key=lambda i: (self.cards[i]["mana"], -self.cards[i]["mv"]))
+        ready, best = len(self.board) + len(self.tokens), max(
+            (self.cards[j]["threat"] for j in self.grave if "creature" in self.cards[j]["groups"]), default=0)
+
+        def closing(i):
+            c = self.cards[i]
+            return max(c["threat"], ready * ready if c["overrun"] and ready >= 4 else 0,
+                       best if c["reanimate"] else 0)
+        close = max((i for i in soon if closing(i) >= 6), key=closing, default=None)
+        has = any(self.cards[i]["threat"] >= 6 and self.cards[i]["mv"] <= self.mana + 1 for i in self.hand) or any(
+            self.cards[i]["threat"] >= 6 for i in self.board if i < self.size)
+        if close is not None and self.mana >= 6 and not has:
+            return close
+        for tag, n in self.goal.items():
+            plan = [i for i in soon if tag in self.cards[i]["tags"]]
+            if plan and self.count[tag] < n and not any(tag in c["tags"] for c in cards):
+                return max(plan, key=lambda i: (closing(i), -self.cards[i]["mv"]))
+        return close if close is not None else max(pool, key=lambda i: (i in soon, closing(i)))
+
+    def tutor(self, i, how):
+        """Una ricerca, o più d'una in ordine (es. una carta in mano e una nel cimitero)."""
+        for one in how if isinstance(how, list) else [how]:
+            self.search(i, one)
+
+    def search(self, i, how):
+        """Tutor: {"group": cosa può cercare, "to": hand|top|graveyard|play, "mv": costo massimo, "if": condizioni}."""
+        if how.get("if") and not self.holds(i, [[(*k.partition(":")[::2], v) for k, v in how["if"].items()]]):
+            return
+        pool = [j for j in self.lib if how.get("group", "any") in self.cards[j]["groups"]
+                and self.cards[j]["mv"] <= how.get("mv", 99) and self.cards[j]["name"] != BLANK["name"]]
+        if not pool:
+            return
+        to = how.get("to", "hand")
+        if to == "graveyard":  # da rianimare, oppure da rigiocare con chi lo permette
+            j = max(pool, key=lambda j: ("creature" in self.cards[j]["groups"], self.cards[j]["threat"]))
+        elif to == "play":
+            j = max(pool, key=lambda j: (self.cards[j]["threat"], self.cards[j]["mana"]))
+        else:
+            j = self.missing(pool)
+        self.lib.remove(j)
+        if to == "top":
+            self.lib.append(j)
+        elif to == "graveyard":
+            self.bin([j])
+        elif to == "play":
+            self.resolve(j)
+        else:
+            self.hand.append(j)
+            self.seen.add(j)
+            self.move(j, "hand")
+
     def spare(self, creature=True):
         """La cosa meno utile da sacrificare: pedina, poi carta di poco valore. None se non c'è."""
         if self.tokens:
@@ -287,6 +349,8 @@ class Game:
         self.damage += 3 * d
         self.reanimate(h.get("reanimate", 0))
         self.draw(h.get("draw", 0))
+        if h.get("search") is not None:
+            self.tutor(src, h["search"])
         if h.get("mill"):
             self.mill(h["mill"])
         for _ in range(h.get("land", 0)):  # entra tappata: dà mana dal turno dopo
@@ -313,6 +377,12 @@ class Game:
         self.boost += (len(self.board) + len(self.tokens) if c["overrun"] == "creatures" else
                        self.top_power() if c["overrun"] == "power" else c["overrun"])
         self.infect = self.infect or c["infect"]
+        if c["search"] is not None:
+            pay_with = self.spare() if c["sacrifice"] and not c["reanimate"] else None
+            if pay_with is not None:
+                self.sacrifice(pay_with)
+            if pay_with is not None or not c["sacrifice"] or c["reanimate"]:
+                self.tutor(i, c["search"])
         if c["bury"]:
             batch = sorted((j for j in self.lib if "creature" in self.cards[j]["groups"]),
                            key=lambda j: -self.cards[j]["threat"])[:c["bury"]]
@@ -496,6 +566,8 @@ class Game:
             if c["reanimate"] < 99 and self.zones["graveyard"]["creature"] < c["reanimate"]:
                 return False  # "scegli due bersagli": ne servono due
             return best >= 5 or self.turn >= 8 and best > 0
+        if c["search"] is not None and c["sacrifice"] and not c["stays"] and self.spare() is None:
+            return False
         if c["overrun"]:  # la chiusura aspetta attaccanti pronti
             return sum(s < self.turn for _, s in self.tokens) + sum(
                 s < self.turn for s in self.board.values()) >= 4 or self.turn >= 12
@@ -800,6 +872,20 @@ def impact(res, deck, curve):
     return {"goal_by_turn": turn, "best": rows[:10], "worst": rows[-15:][::-1]}
 
 
+def difference(res, alt, key, turns):
+    """Prima e dopo sulle stesse partite, turno per turno."""
+    rows = []
+    for t in range(1, turns + 1):
+        before, after = ([(g[key] or 99) <= t for g in r] for r in (res, alt))
+        diff = [int(y) - int(x) for x, y in zip(before, after)]
+        m = sum(diff) / len(diff)
+        se = math.sqrt(sum((v - m) ** 2 for v in diff)) / len(diff)
+        rows.append({"turn": t, "before": pct(sum(before) / len(diff)),
+                     "after": pct(sum(after) / len(diff)), "delta": pct(m),
+                     "margin_95": pct(1.96 * se), "significant": abs(m) > 1.96 * se})
+    return rows
+
+
 def parse_goal(text):
     out = {}
     for part in filter(None, (text or "").split(",")):
@@ -842,7 +928,7 @@ def main():
         raise ValueError("comandante non indicato (usa --commander)")
     data = tagmod.read(a.tags)
     other = load(a.other, a.commander)[1] if a.other else {}
-    cards, missing = scryfall.collection([*commanders, *main_, *a.add, *other])
+    cards, missing = scryfall.collection([*commanders, *main_, *(x for x in a.add if x != BLANK["name"]), *other])
     errors = [f"non trovata: {m}" for m in missing] + tagmod.problems(data)
     errors += [f"non taggata: {c['name']}" for c in tagmod.untagged(cards, data)]
     known = {t for c in data["cards"].values() for t in c.get("tags") or {}}
@@ -853,6 +939,7 @@ def main():
     identity = mask(x for c in commanders for x in cards[norm(c)].get("color_identity", []))
     groups = tagmod.members(cards, data)
     make = lambda names, cmd=False: [
+        build(BLANK, None, {"any", "sorcery", "nonland"}, identity, goal) if n == BLANK["name"] else
         build(cards[norm(n)], entries.get(norm(n)), groups[norm(n)], identity, goal, cmd) for n in names]
     cmd = make(commanders, True)
     base = make(slots(main_))
@@ -873,19 +960,12 @@ def main():
             raise ValueError("compare richiede --add e --cut, oppure --with")
         new = make(slots(other) if other else slots(main_, a.add, a.cut))
         alt = play(new, cmd, goal, a.games, a.turns)
-        rows = []
-        for t in range(1, a.turns + 1):
-            before, after = ([(g["done"] or 99) <= t for g in r] for r in (res, alt))
-            diff = [int(y) - int(x) for x, y in zip(before, after)]
-            m = sum(diff) / len(diff)
-            se = math.sqrt(sum((v - m) ** 2 for v in diff)) / len(diff)
-            rows.append({"turn": t, "before": pct(sum(before) / len(diff)),
-                         "after": pct(sum(after) / len(diff)), "delta": pct(m),
-                         "margin_95": pct(1.96 * se), "significant": abs(m) > 1.96 * se})
+        rows = difference(res, alt, "done", a.turns)
         perc2 = percentages(alt, new + cmd)
         moved = {f"{n} | {t}": [perc[n, t]["works_pct"], r["works_pct"]] for (n, t), r in perc2.items()
                  if (n, t) in perc and abs((r["works_pct"] or 0) - (perc[n, t]["works_pct"] or 0)) >= 3}
         out = {"goal": goal, "swaps": list(zip(a.cut, a.add)), "goal_by_turn": rows,
+               "danger_by_turn": {k: difference(res, alt, k, a.turns)[5:] for k in ("big", "threat", "kill")},
                "new_cards": {f"{n} | {t}": r for (n, t), r in perc2.items() if (n, t) not in perc},
                "works_pct_changed_in_other_cards": moved,
                "before": summary(res, a.turns, None), "after": summary(alt, a.turns, None)}

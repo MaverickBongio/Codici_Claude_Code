@@ -11,7 +11,9 @@
   "islandswamp": "t:land (t:island or t:swamp)",
   "forest": "t:land t:forest",
   "smallcreature": "t:creature mv<=3",
-  "flingbig": "t:creature pow>=6"
+  "flingbig": "t:creature pow>=6",
+  "nonlegendary": "-t:legendary",
+  "reanimspell": "(!\"Reanimate\" or !\"Animate Dead\" or !\"Necromancy\" or !\"Victimize\" or !\"Dance of the Dead\" or !\"Exhume\" or !\"Persist\" or !\"Diabolic Servitude\" or !\"Living Death\" or !\"Life // Death\") -t:creature"
  },
  "cards": {
   "Muldrotha, the Gravetide": {
@@ -430,7 +432,8 @@
      ]
     }
    },
-   "why": "Nessun Demon in lista: serve delirium, cioè 4 tipi di carta nel cimitero (tutte le combinazioni di 4 su 7)."
+   "search": {},
+   "why": "Delirium (4 tipi di carta nel cimitero, tutte le combinazioni di 4 su 7): cerca una carta qualsiasi in mano. In muldrotha-finale c'è un Demon (Archfiend of Despair), cercabile anche senza delirium: ramo NON modellato (il formato non esprime 'Demon, oppure tutto se delirium'), quindi la carta si lancia solo con delirium. Approssimazione prudente."
   },
   "Dimir Signet": {
    "tags": {
@@ -579,7 +582,8 @@
    "tags": {
     "tutor": {}
    },
-   "why": "Tutore."
+   "search": {},
+   "why": "Carta qualsiasi in mano. La perdita di 3 punti vita non è modellata (leggermente ottimistico)."
   },
   "Haywire Mite": {
    "tags": {
@@ -1396,8 +1400,10 @@
      }
     }
    },
-   "mill": 1,
-   "why": "Mette una carta scelta nel cimitero: vale come tutor solo se Muldrotha può rigiocarla."
+   "search": {
+    "to": "graveyard"
+   },
+   "why": "ETB: cerca una carta e la mette nel cimitero (la ricerca sostituisce il vecchio mill 1, che l'avrebbe contata due volte). Il tutor conta solo con Muldrotha. Lo sconto di {1} sulle magie dal cimitero non è modellato; il simulatore prende la creatura più forte, non il pezzo mancante."
   },
   "Altar of Dementia": {
    "tags": {
@@ -2512,6 +2518,105 @@
    "mana": 1,
    "sac": true,
    "why": "Attivazione {2}; prende una base e si sacrifica. 'next_turn' con mana 2 copre il caso Bauble al turno 1, attivata al 2; con 3 mana si potrebbe attivare subito (approssimato)."
+  },
+  "Diabolic Intent": {
+   "tags": {
+    "tutor": {
+     "needs": {
+      "play:creature": 1
+     }
+    }
+   },
+   "sacrifice": 1,
+   "search": {},
+   "why": "Costo aggiuntivo: sacrificare una creatura. Il simulatore sacrifica una pedina o una creatura con minaccia < 5 e altrimenti non la lancia."
+  },
+  "Diabolic Tutor": {
+   "tags": {
+    "tutor": {}
+   },
+   "search": {},
+   "why": "Carta qualsiasi in mano."
+  },
+  "Final Parting": {
+   "tags": {
+    "tutor": {},
+    "selfmill": {}
+   },
+   "search": [
+    {
+     "to": "graveyard"
+    },
+    {}
+   ],
+   "why": "Due carte: una nel cimitero, una in mano. Prima il cimitero, così la ricerca in mano vede il bersaglio e può prendere la rianimazione (l'ordine è libero: le due carte si scelgono insieme)."
+  },
+  "Jarad's Orders": {
+   "tags": {
+    "tutor": {
+     "needs": {
+      "library:creature": 1
+     }
+    },
+    "selfmill": {
+     "needs": {
+      "library:creature": 2
+     }
+    }
+   },
+   "search": [
+    {
+     "group": "creature",
+     "to": "graveyard"
+    },
+    {
+     "group": "creature"
+    }
+   ],
+   "why": "Fino a due creature: una nel cimitero, una in mano. selfmill contato con almeno 2 creature nel grimorio (prudente: la ricerca nel cimitero avviene anche con una sola)."
+  },
+  "Sidisi, Undead Vizier": {
+   "tags": {
+    "tutor": {
+     "when": "cast"
+    }
+   },
+   "sacrifice": 1,
+   "search": {},
+   "why": "Exploit facoltativo: cerca solo se sacrifica una creatura, e può sacrificare se stessa. Il simulatore paga con la creatura di minor valore (anche Sidisi)."
+  },
+  "Unmarked Grave": {
+   "tags": {
+    "tutor": {
+     "needs": [
+      {
+       "play:gycasters": 1,
+       "library:nonlegendary": 1
+      },
+      {
+       "hand:reanimspell": 1,
+       "library:nonlegendary": 1
+      }
+     ]
+    },
+    "selfmill": {
+     "needs": [
+      {
+       "play:gycasters": 1,
+       "library:nonlegendary": 1
+      },
+      {
+       "hand:reanimspell": 1,
+       "library:nonlegendary": 1
+      }
+     ]
+    }
+   },
+   "search": {
+    "group": "nonlegendary",
+    "to": "graveyard"
+   },
+   "why": "Solo carte non leggendarie (gruppo nonlegendary). Vale solo se il cimitero si può sfruttare: Muldrotha in gioco oppure una rianimazione in mano."
   }
  }
 }
