@@ -60,6 +60,9 @@ Nessuna obiezione bloccante. Testo integrale: `mtg/critiche/stingerquill-v1.md`.
 ### 7. Verifica finale
 Lista legale. Report provvisorio finché l'utente non decide.
 
+### 8. Protezione dalle distruzioni di massa
+L'utente ha cercato e concluso che in Rakdos non esistono. `mtg-scryfall` ha trovato opzioni parziali: Warping Wail, Thrilling Encore, Wail of the Nim, No Rest for the Wicked, Cauldron of Souls, Mikaeus. Nessuna copre ogni caso. Proposta all'utente: Warping Wail e Thrilling Encore al posto di Return the Favor e Lich's Relic. Nessun cambio applicato.
+
 ## Scelte dell'utente
 
 ### Quantità dei ruoli
@@ -71,7 +74,7 @@ Parere contrario: mtg-avversario, Pain for All con Blasphemous Act chiede una qu
 Decisione: in attesa
 
 ### Protezione dalle distruzioni di massa
-Parere contrario: mtg-avversario, con 22 interazioni nessuna protegge tutto il campo
+Parere contrario: mtg-avversario, con 22 interazioni nessuna protegge tutto il campo; mtg-scryfall, esistono opzioni parziali
 Decisione: in attesa
 
 ## Regole
