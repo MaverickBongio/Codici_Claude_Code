@@ -56,9 +56,16 @@ Esempio: 6 finisher, 6 rimozioni, 6 payoff. Togli una carta per ruolo e aggiungi
 
 **Come smentirla.** *(precisazione di Claude, da confermare)* Simulare il tutor come "cerca il ruolo che manca" e confrontarlo con le tre carte che sostituisce, nello stesso mazzo. Oggi il simulatore dà ai tutor valore zero, quindi la regola **non è ancora misurata**.
 
+### M2. Una carta costosa deve bastare a se stessa
+
+**Regola.** *(utente, 30 dicembre 2026)* Una carta da 6 o più mana deve fare qualcosa di importante da sola, appena entra o entro il turno dopo. Se serve un'altra carta perché funzioni, parte svantaggiata.
+
+**Origine.** Dreadhound e Wound Reflection, scartate dall'utente perché costavano troppo per quello che davano.
+
 ## Registro
 
 | Data | Voce | Cosa è cambiato |
 |---|---|---|
 | 22 dicembre 2026 | M1 | Aggiunta su indicazione dell'utente |
 | 22 dicembre 2026 | Leggenda | Prima stesura con le definizioni già in uso, da confermare |
+| 30 dicembre 2026 | M2 | Aggiunta con il testo approvato dall'utente |
