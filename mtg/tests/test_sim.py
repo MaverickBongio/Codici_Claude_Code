@@ -529,6 +529,24 @@ class Veleno(unittest.TestCase):
         g.combat()
         self.assertEqual((g.tox, g.where[1]), ([1] * 3, "graveyard"))
 
+    def test_campi_dal_turno_dopo_e_copie(self):
+        for since, want in ((5, 1), (1, 2)):
+            g = self.partita(toxic(ping=1), self.infect(), toxic(ping_x=2, late=True))
+            for i, s in enumerate((1, 1, since)):
+                self.metti(g, i, s)
+            g.start = 0
+            g.combat()
+            self.assertEqual(g.tox, [want] * 3)
+        g = self.partita(self.infect(), toxic("L", power=9, infectious=True, groups=("creature", "legendary")))
+        for i in range(2):
+            self.metti(g, i)
+        self.assertEqual((g.vector(), g.vector(copy=True)), (1, 0))
+
+    def test_evasione_solo_piccole(self):
+        for p, want in ((2, 2), (3, 0)):
+            g = self.attacca(toxic("i", power=p, infectious=True, rate=0), toxic(evade_small=1))
+            self.assertEqual(max(g.tox), want)
+
     def test_moltiplicatore_e_pain(self):
         g = self.attacca(toxic("i", power=3, infectious=True, rate=1.0), toxic(mult_combat=2))
         self.assertEqual(max(g.tox), 6)

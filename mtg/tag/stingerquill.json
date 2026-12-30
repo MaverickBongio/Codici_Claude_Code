@@ -378,17 +378,6 @@
    "mana": 1,
    "why": "mana rock; la copia a tempo di una creatura non e modellata"
   },
-  "Fire Covenant": {
-   "tags": {
-    "removal": {
-     "opp": 90
-    },
-    "sweeper": {
-     "opp": 70
-    }
-   },
-   "why": "rimozione divisa pagando vita"
-  },
   "Glistening Sphere": {
    "tags": {
     "ramp": {},
@@ -453,24 +442,6 @@
    },
    "palantir": true,
    "why": "a ogni fine turno pesca o macina (gestito dal simulatore)"
-  },
-  "Phyresis Outbreak": {
-   "tags": {
-    "poison": {},
-    "sweeper": {
-     "needs": {
-      "poison": 2
-     },
-     "opp": 70
-    }
-   },
-   "hits": [
-    {
-     "on": "cast",
-     "poison": 1
-    }
-   ],
-   "why": "veleno a tutti e -1/-1 per segnalino"
   },
   "Phyrexian Crusader": {
    "tags": {
@@ -698,33 +669,6 @@
    },
    "why": "proliferate {B}{B} scartando; pesca sacrificando creature"
   },
-  "Chandra's Ignition": {
-   "tags": {
-    "poison": {
-     "needs": {
-      "play:infect": 1
-     }
-    },
-    "amplify": {
-     "needs": {
-      "play:infect": 1
-     }
-    },
-    "finisher": {
-     "needs": {
-      "play:infect": 1
-     }
-    },
-    "sweeper": {
-     "needs": {
-      "play:creature": 1
-     },
-     "opp": 90
-    }
-   },
-   "ignite": 1,
-   "why": "danno pari alla forza a tutto il resto; con infect e veleno"
-  },
   "Mikaeus, the Unhallowed": {
    "tags": {
     "protection": {
@@ -740,29 +684,6 @@
    },
    "lord": 1,
    "why": "+1/+1 e undying alle altre non umane"
-  },
-  "Vraska, Betrayal's Sting": {
-   "tags": {
-    "draw": {},
-    "proliferate": {
-     "needs": {
-      "poison": 1
-     }
-    },
-    "removal": {
-     "when": "cast",
-     "opp": 90
-    }
-   },
-   "cards": 1,
-   "cards_turn": 1,
-   "hits": [
-    {
-     "on": "turn",
-     "proliferate": 1
-    }
-   ],
-   "why": "0: pesca e proliferate ogni turno; -2 rimozione; -9 non esprimibile"
   },
   "Blightsteel Colossus": {
    "tags": {
@@ -808,40 +729,6 @@
     }
    },
    "why": "{4},T: proliferate ({5} contando la terra)"
-  },
-  "Rogue's Passage": {
-   "tags": {
-    "enable": {
-     "needs": {
-      "play:infect": 1,
-      "mana": 6
-     }
-    }
-   },
-   "why": "{4},T imbloccabile: evade_one sarebbe gratis, omesso"
-  },
-  "Access Tunnel": {
-   "tags": {
-    "enable": {
-     "needs": {
-      "play:infect_forza3": 1,
-      "mana": 5
-     }
-    }
-   },
-   "why": "{3},T imbloccabile a forza <=3: evade_one omesso"
-  },
-  "The Black Gate": {
-   "tags": {
-    "enable": {
-     "needs": {
-      "play:infect": 1,
-      "mana": 4
-     },
-     "opp": 70
-    }
-   },
-   "why": "{1}{B},T quasi imbloccabile: evade_one omesso"
   },
   "Arena of Glory": {
    "tags": {
@@ -889,24 +776,6 @@
    "why": "creatura o planeswalker",
    "as_land": true
   },
-  "Insatiable Avarice": {
-   "tags": {
-    "tutor": {},
-    "draw": {}
-   },
-   "cards": 3,
-   "why": "spree pesca 3: {B} + {B}{B}; il tutor ({2}) con lo stesso costo risulta stretto",
-   "cost": "{B}{B}{B}"
-  },
-  "Blasphemous Act": {
-   "tags": {
-    "sweeper": {
-     "opp": 90
-    }
-   },
-   "why": "{1} in meno per creatura in campo: stima prudente di 4 creature al tavolo",
-   "cost": "{4}{R}"
-  },
   "Skithiryx, the Blight Dragon": {
    "tags": {
     "poison": {
@@ -917,19 +786,6 @@
    "why": "infect volante, lanciato pagando anche {B} per la rapidita",
    "cost": "{3}{B}{B}{B}",
    "haste": true
-  },
-  "Break Through the Line": {
-   "tags": {
-    "enable": {
-     "needs": {
-      "play:infect_forza2": 1
-     }
-    }
-   },
-   "haste_one": 1,
-   "evade_one": 1,
-   "why": "{1}{R} piu la prima attivazione {R}; le attivazioni dei turni dopo restano gratis",
-   "cost": "{1}{R}{R}"
   },
   "Vandalblast": {
    "tags": {
@@ -1064,21 +920,6 @@
    "why": "imbloccabile/hexproof, {3} piu equip {2}; l'avventura (pesca 2 sacrificando) non e modellata",
    "cost": "{5}"
   },
-  "Core Prowler": {
-   "tags": {
-    "poison": {
-     "when": "next_turn",
-     "opp": 50
-    },
-    "proliferate": {
-     "needs": {
-      "poison": 1
-     },
-     "opp": 30
-    }
-   },
-   "why": "infect; proliferate solo quando muore (non simulato)"
-  },
   "Corpse Cur": {
    "tags": {
     "poison": {
@@ -1139,47 +980,6 @@
    "haste": true,
    "why": "infect con rapidita"
   },
-  "Fallen Ferromancer": {
-   "tags": {
-    "poison": {
-     "needs": {
-      "mana": 2
-     },
-     "when": "next_turn"
-    },
-    "removal": {
-     "needs": {
-      "mana": 2
-     },
-     "when": "next_turn",
-     "opp": 30
-    }
-   },
-   "power": 0,
-   "act": {
-    "cost": "{1}{R}",
-    "wait": true,
-    "hit": {
-     "poison_one": 1
-    }
-   },
-   "why": "ping {1}{R} da fonte infect = 1 veleno a uno; power 0 perche si tappa invece di attaccare"
-  },
-  "Blightbelly Rat": {
-   "tags": {
-    "poison": {
-     "when": "next_turn",
-     "opp": 50
-    },
-    "proliferate": {
-     "needs": {
-      "poison": 1
-     },
-     "opp": 30
-    }
-   },
-   "why": "toxic 1; proliferate solo quando muore (non simulato)"
-  },
   "Master of Barbs": {
    "tags": {
     "amplify": {
@@ -1200,18 +1000,6 @@
    },
    "haste_all": true,
    "why": "rapidita a tutte le creature"
-  },
-  "Anger": {
-   "tags": {
-    "enable": {
-     "needs": {
-      "play:infect": 1
-     },
-     "opp": 30
-    }
-   },
-   "haste": true,
-   "why": "rapidita solo dal cimitero con una Montagna: in campo ha rapidita solo lei"
   },
   "Phyresis": {
    "tags": {
@@ -1302,25 +1090,6 @@
    },
    "why": "T e 3 vite: proliferate, senza mana; mana/pesca/distruzione sono modi alternativi non contati"
   },
-  "Volt Charge": {
-   "tags": {
-    "proliferate": {
-     "needs": {
-      "poison": 1
-     }
-    },
-    "removal": {
-     "opp": 70
-    }
-   },
-   "hits": [
-    {
-     "on": "cast",
-     "proliferate": 1
-    }
-   ],
-   "why": "3 danni e proliferate"
-  },
   "Grim Affliction": {
    "tags": {
     "proliferate": {
@@ -1339,22 +1108,6 @@
     }
    ],
    "why": "segnalino -1/-1 e proliferate"
-  },
-  "Throne of Geth": {
-   "tags": {
-    "proliferate": {
-     "needs": {
-      "poison": 1
-     }
-    }
-   },
-   "hits": [
-    {
-     "on": "cast",
-     "proliferate": 1
-    }
-   ],
-   "why": "serve un artefatto da sacrificare: contato un solo proliferate (sacrifica se stesso o altro)"
   },
   "Contagion Engine": {
    "tags": {
@@ -1388,40 +1141,6 @@
    "mult": 2,
    "why": "raddoppia il danno non da combattimento (ping)"
   },
-  "Twinflame Tyrant": {
-   "tags": {
-    "amplify": {
-     "needs": {
-      "play:commander": 1
-     }
-    }
-   },
-   "mult": 2,
-   "why": "raddoppia tutti i danni; modellato solo il non da combattimento"
-  },
-  "Fated Firepower": {
-   "tags": {
-    "amplify": {
-     "needs": {
-      "play:commander": 1
-     }
-    }
-   },
-   "cost": "{2}{R}{R}{R}",
-   "amp": 2,
-   "why": "X=2: +2 a ogni danno"
-  },
-  "Gratuitous Violence": {
-   "tags": {
-    "amplify": {
-     "needs": {
-      "play:commander": 1
-     }
-    }
-   },
-   "mult": 2,
-   "why": "raddoppia il danno delle creature; modellato solo il non da combattimento"
-  },
   "Artist's Talent": {
    "tags": {
     "amplify": {
@@ -1434,17 +1153,6 @@
    "amp": 2,
    "why": "livello 3 (+2): pagato tutto insieme {1}{R}+{2}{R}+{2}{R}"
   },
-  "Thor, Asgard's Avenger": {
-   "tags": {
-    "amplify": {
-     "needs": {
-      "play:commander": 1
-     }
-    }
-   },
-   "amp": 1,
-   "why": "+1 al danno delle altre fonti"
-  },
   "Karlach, Fury of Avernus": {
    "tags": {
     "amplify": {
@@ -1455,18 +1163,6 @@
    },
    "extra_combat_turn": 1,
    "why": "un combattimento extra a ogni attacco"
-  },
-  "Combat Celebrant": {
-   "tags": {
-    "amplify": {
-     "needs": {
-      "play:creature": 1
-     },
-     "when": "next_turn"
-    }
-   },
-   "extra_combat": 1,
-   "why": "esercitato: combattimento extra a turni alterni; contato una volta sola"
   },
   "Great Train Heist": {
    "tags": {
@@ -1536,20 +1232,6 @@
    },
    "why": "{2}: copia un innesco d'attacco di Ingris = 1 veleno in piu (serve infect in campo)"
   },
-  "Lwaxana Troi, Charming Guest": {
-   "tags": {
-    "amplify": {
-     "needs": {
-      "play:commander": 1
-     },
-     "when": "next_turn"
-    }
-   },
-   "cost": "{3}{R}",
-   "ping_x": 2,
-   "power": 0,
-   "why": "{2},T su Ingris e resta tappata: ogni ping scatta due volte; {1}{R}+{2}; power 0 perche non attacca"
-  },
   "The Fire Crystal": {
    "tags": {
     "enable": {
@@ -1572,44 +1254,6 @@
    },
    "cost": "{9}",
    "why": "{4} piu equip {5}; la copia a ogni combattimento non e modellata"
-  },
-  "Pain for All": {
-   "tags": {
-    "poison": {
-     "needs": {
-      "play:infect": 1
-     },
-     "when": "cast"
-    },
-    "removal": {
-     "needs": {
-      "play:creature": 1
-     },
-     "when": "cast",
-     "opp": 90
-    }
-   },
-   "hits": [
-    {
-     "on": "cast",
-     "poison_one": 1,
-     "if": {
-      "play:infect": 1
-     }
-    }
-   ],
-   "why": "aura: su creatura infect l'ETB da veleno; i danni che subisce diventano veleno a tutti (non modellato)"
-  },
-  "Fiery Emancipation": {
-   "tags": {
-    "amplify": {
-     "needs": {
-      "play:commander": 1
-     }
-    }
-   },
-   "mult": 3,
-   "why": "triplica i danni; modellato solo il non da combattimento"
   },
   "Rising of the Day": {
    "tags": {
@@ -1665,6 +1309,358 @@
    "cost": "{1}{B}",
    "why": "infect solo pagando {B} a turno: prepagata la prima attivazione",
    "infectious": true
+  },
+  "Pain for All": {
+   "tags": {
+    "poison": {
+     "needs": {
+      "play:infect": 1
+     }
+    }
+   },
+   "hits": [
+    {
+     "on": "cast",
+     "poison_one": 1,
+     "if": {
+      "play:infect": 1
+     }
+    }
+   ],
+   "why": "ETB: danno = forza a un solo bersaglio (veleno 1 prudente); poi il danno subito dall'infect incantata va a ogni avversario",
+   "pain": 1
+  },
+  "Blasphemous Act": {
+   "tags": {
+    "sweeper": {
+     "opp": 90
+    }
+   },
+   "why": "{1} in meno per creatura in campo: stima prudente di 4 creature al tavolo",
+   "cost": "{4}{R}",
+   "selfburn": 13
+  },
+  "Fire Covenant": {
+   "tags": {
+    "removal": {
+     "opp": 90
+    },
+    "sweeper": {
+     "opp": 70
+    }
+   },
+   "why": "rimozione divisa pagando vita; con Pain for All 10 vite sulla creatura incantata",
+   "selfburn": 10
+  },
+  "Volt Charge": {
+   "tags": {
+    "proliferate": {
+     "needs": {
+      "poison": 1
+     }
+    },
+    "removal": {
+     "opp": 70
+    }
+   },
+   "hits": [
+    {
+     "on": "cast",
+     "proliferate": 1
+    }
+   ],
+   "why": "3 danni e proliferate; puo colpire la creatura di Pain for All",
+   "selfburn": 3
+  },
+  "Lwaxana Troi, Charming Guest": {
+   "tags": {
+    "amplify": {
+     "needs": {
+      "play:commander": 1
+     },
+     "when": "next_turn"
+    }
+   },
+   "cost": "{3}{R}",
+   "ping_x": 2,
+   "power": 0,
+   "why": "{2},T su Ingris e resta tappata: ogni ping scatta due volte; {1}{R}+{2}; power 0 perche non attacca",
+   "late": true
+  },
+  "Combat Celebrant": {
+   "tags": {
+    "amplify": {
+     "needs": {
+      "play:creature": 1
+     },
+     "when": "next_turn"
+    }
+   },
+   "why": "esercitata solo attaccando: dal turno dopo, a turni alterni",
+   "extra_combat_turn": 0.5,
+   "late": true
+  },
+  "Break Through the Line": {
+   "tags": {
+    "enable": {
+     "needs": {
+      "play:infect_forza2": 1
+     }
+    }
+   },
+   "why": "imbloccabile a forza <=2; la rapidita ha lo stesso limite, non esprimibile: omessa",
+   "cost": "{1}{R}{R}",
+   "evade_small": 1
+  },
+  "Chandra's Ignition": {
+   "tags": {
+    "poison": {
+     "needs": {
+      "play:infect": 1
+     }
+    },
+    "amplify": {
+     "needs": {
+      "play:infect": 1
+     }
+    },
+    "sweeper": {
+     "needs": {
+      "play:creature": 1
+     },
+     "opp": 90
+    }
+   },
+   "ignite": 1,
+   "why": "danno pari alla forza a tutto il resto; la chiusura la misura il goal kill"
+  },
+  "Core Prowler": {
+   "tags": {
+    "poison": {
+     "when": "next_turn",
+     "opp": 50
+    }
+   },
+   "why": "infect; proliferate solo alla morte, non esprimibile"
+  },
+  "Blightbelly Rat": {
+   "tags": {
+    "poison": {
+     "when": "next_turn",
+     "opp": 50
+    }
+   },
+   "why": "toxic 1; proliferate solo alla morte, non esprimibile"
+  },
+  "Anger": {
+   "tags": {},
+   "haste": true,
+   "why": "rapidita di squadra solo dal cimitero, non esprimibile: in campo ha rapidita solo lei"
+  },
+  "Insatiable Avarice": {
+   "tags": {
+    "draw": {}
+   },
+   "cards": 3,
+   "why": "spree pesca 3: {B} + {B}{B}",
+   "cost": "{B}{B}{B}"
+  },
+  "Twinflame Tyrant": {
+   "tags": {
+    "amplify": {
+     "needs": [
+      {
+       "play:commander": 1
+      },
+      {
+       "play:infect": 1
+      }
+     ]
+    }
+   },
+   "mult": 2,
+   "why": "raddoppia tutti i danni",
+   "mult_combat": 2
+  },
+  "Gratuitous Violence": {
+   "tags": {
+    "amplify": {
+     "needs": [
+      {
+       "play:commander": 1
+      },
+      {
+       "play:infect": 1
+      }
+     ]
+    }
+   },
+   "mult": 2,
+   "why": "raddoppia il danno delle creature",
+   "mult_combat": 2
+  },
+  "Fiery Emancipation": {
+   "tags": {
+    "amplify": {
+     "needs": [
+      {
+       "play:commander": 1
+      },
+      {
+       "play:infect": 1
+      }
+     ]
+    }
+   },
+   "mult": 3,
+   "why": "triplica i danni",
+   "mult_combat": 3
+  },
+  "Fated Firepower": {
+   "tags": {
+    "amplify": {
+     "needs": [
+      {
+       "play:commander": 1
+      },
+      {
+       "play:infect": 1
+      }
+     ]
+    }
+   },
+   "cost": "{2}{R}{R}{R}",
+   "amp": 2,
+   "why": "X=2: +2 a ogni danno",
+   "amp_combat": 2
+  },
+  "Thor, Asgard's Avenger": {
+   "tags": {
+    "amplify": {
+     "needs": [
+      {
+       "play:commander": 1
+      },
+      {
+       "play:infect": 1
+      }
+     ]
+    }
+   },
+   "amp": 1,
+   "why": "+1 a ogni danno delle altre fonti",
+   "amp_combat": 1
+  },
+  "Rogue's Passage": {
+   "tags": {
+    "enable": {
+     "needs": {
+      "play:infect": 1,
+      "mana": 5
+     }
+    }
+   },
+   "why": "{4},T imbloccabile: evade_one sarebbe gratis, omesso"
+  },
+  "Access Tunnel": {
+   "tags": {
+    "enable": {
+     "needs": {
+      "play:infect_forza3": 1,
+      "mana": 4
+     }
+    }
+   },
+   "why": "{3},T imbloccabile a forza <=3: evade_one omesso"
+  },
+  "The Black Gate": {
+   "tags": {
+    "enable": {
+     "needs": {
+      "play:infect": 1,
+      "mana": 3
+     },
+     "opp": 70
+    }
+   },
+   "why": "{1}{B},T quasi imbloccabile: evade_one omesso"
+  },
+  "Vraska, Betrayal's Sting": {
+   "tags": {
+    "draw": {},
+    "proliferate": {
+     "needs": {
+      "poison": 1
+     }
+    },
+    "removal": {
+     "when": "cast",
+     "opp": 90
+    }
+   },
+   "cards": 0,
+   "cards_turn": 1,
+   "hits": [
+    {
+     "on": "upkeep",
+     "proliferate": 1
+    }
+   ],
+   "why": "una abilita di lealta per turno: -2 all'ingresso, poi 0 (pesca e proliferate); -9 non esprimibile"
+  },
+  "Throne of Geth": {
+   "tags": {
+    "proliferate": {
+     "needs": {
+      "poison": 1,
+      "play:artifact": 1
+     }
+    }
+   },
+   "hits": [
+    {
+     "on": "cast",
+     "proliferate": 1,
+     "if": {
+      "play:artifact": 1
+     }
+    }
+   ],
+   "why": "serve un altro artefatto da sacrificare; contato un solo proliferate, al lancio"
+  },
+  "Phyresis Outbreak": {
+   "tags": {
+    "poison": {},
+    "sweeper": {
+     "needs": {
+      "poison": 1
+     },
+     "opp": 70
+    }
+   },
+   "hits": [
+    {
+     "on": "cast",
+     "poison": 1
+    }
+   ],
+   "why": "veleno a tutti e -1/-1 per segnalino, compreso il suo"
+  },
+  "Fallen Ferromancer": {
+   "tags": {
+    "poison": {
+     "when": "next_turn",
+     "opp": 50
+    },
+    "removal": {
+     "needs": {
+      "mana": 2
+     },
+     "when": "next_turn",
+     "opp": 30
+    }
+   },
+   "why": "infect 1 che attacca; il ping {1}{R} e l'alternativa (si tappa) e non e simulato"
   }
  }
 }

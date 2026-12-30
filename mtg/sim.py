@@ -47,7 +47,7 @@ from decklist import load, norm
 BIT = {c: 1 << i for i, c in enumerate("WUBRGC")}
 ATTACK, EVASIVE = 0.4, 0.8
 POISON_NUMBERS = ("ping", "ping_x", "amp", "mult", "lord", "grant", "haste_one", "evade_one", "extra_combat",
-                  "extra_combat_turn", "crew", "copies", "ignite", "mult_combat", "pain", "selfburn")
+                  "extra_combat_turn", "crew", "copies", "ignite", "mult_combat", "amp_combat", "evade_small", "pain", "selfburn")
 POISON_HITS = {"poison", "poison_one", "proliferate", "strike", "sneak", "rush"}
 REACTIVE = {"removal", "sweeper", "counterspell", "protection"}
 
@@ -154,7 +154,7 @@ def build(card, entry, groups, identity, goal, commander=False):
     out.update({k: entry.get(k, 0) for k in POISON_NUMBERS})
     out.update(infectious=bool(entry.get("infectious", is_creature and "Infect" in (card.get("keywords") or []))),
                toxic=int(toxic[1]) if toxic and is_creature and "Toxic" in (card.get("keywords") or []) else 0,
-               haste_all=bool(entry.get("haste_all")), act=entry.get("act"), tough=toughness(card))
+               haste_all=bool(entry.get("haste_all")), late=bool(entry.get("late")), act=entry.get("act"), tough=toughness(card))
     if out["act"]:
         out["act"] = {"limit": 1, **out["act"], "pay": parse_cost(out["act"]["cost"])}
     if out["crew"]:
@@ -350,8 +350,12 @@ class Game:
                 self.zones["play"][g] += h.get("count", 1)
 
     # --- veleno ---
+    def on(self, i):
+        """In gioco e già utilizzabile: 'late' = creatura che deve attaccare o tapparsi, dal turno dopo."""
+        return self.where[i] == "play" and not (self.cards[i].get("late") and self.since.get(i, 99) >= self.turn)
+
     def total(self, key):
-        return sum(self.cards[i].get(key) or 0 for i, z in self.where.items() if z == "play")
+        return sum(self.cards[i].get(key) or 0 for i in self.where if self.on(i))
 
     def alive(self):
         return [k for k in range(3) if self.tox[k] < 10]
@@ -389,11 +393,12 @@ class Game:
         return (x + self.total("amp")) * self.product("mult")
 
     def product(self, key):
-        return math.prod(self.cards[i][key] for i, z in self.where.items() if z == "play" and self.cards[i][key])
+        return math.prod(self.cards[i][key] for i in self.where if self.cards[i][key] and self.on(i))
 
-    def vector(self):
-        """Creatura infect più forte in gioco, bersaglio di Ignition e delle copie."""
-        return max((i for i in self.board if self.cards[i]["infectious"]), key=self.might, default=None)
+    def vector(self, copy=False):
+        """Creatura infect più forte in gioco, bersaglio di Ignition e delle copie (mai una leggendaria)."""
+        return max((i for i in self.board if self.cards[i]["infectious"]
+                    and not (copy and "legendary" in self.cards[i]["groups"])), key=self.might, default=None)
 
     def ignite(self):
         """Ogni avversario prende danno pari alla forza della migliore infect; le altre tue creature muoiono."""
@@ -428,7 +433,9 @@ class Game:
 
     def assault(self):
         """Uno o più combattimenti: prima gli inneschi d'attacco, poi i danni."""
-        for _ in range(1 + self.extra + self.total("extra_combat_turn")):
+        more = self.total("extra_combat_turn")
+        more = int(more) + (more % 1 > 0 and self.rng.random() < more % 1)
+        for _ in range(1 + self.extra + more):
             fast, all_fast = self.total("haste_one"), self.rush or any(
                 z == "play" and self.cards[i]["haste_all"] for i, z in self.where.items())
             squad, home = [], []
@@ -462,10 +469,12 @@ class Game:
                 x[1] = True
             for x in sorted(squad, key=lambda x: (-x[1], -x[0]))[:self.total("evade_one")]:
                 x[2] = 1.0
+            for x in sorted((x for x in squad if x[0] <= 2 and x[2] < 1), key=lambda x: (-x[1], -x[0])
+                            )[:self.total("evade_small")]:
+                x[2] = 1.0
             ping = self.total("ping")
             if ping:
-                d = self.noncombat(ping) * max([1] + [self.cards[i]["ping_x"] for i, z in self.where.items()
-                                                      if z == "play"])
+                d = self.noncombat(ping) * max([1] + [self.cards[i]["ping_x"] for i in self.where if self.on(i)])
                 for _, venom, _, _ in squad:
                     if venom:
                         self.tox = [t + d for t in self.tox]
@@ -478,7 +487,7 @@ class Game:
                             self.hit(i, n, h)
             power_up = self.product("mult_combat")
             for p, venom, rate, i in squad:
-                p = (p + self.boost) * power_up
+                p = (p + self.boost + self.total("amp_combat")) * power_up
                 rate = max(rate, EVASIVE) if self.boost else rate
                 toxic = self.cards[i]["toxic"] if i is not None and i >= 0 else 0
                 on_hit = [(n, h) for n, h in enumerate(self.cards[i]["hits"]) if h["on"] == "connect"] \
@@ -712,7 +721,7 @@ class Game:
         if c.get("selfburn") and any(self.cards[j]["pain"] for j in self.hand):
             return False  # tiene la carta per il colpo con Pain for All
         if c.get("copies"):
-            return self.vector() is not None
+            return self.vector(copy=True) is not None
         if c.get("ignite"):  # aspetta una forza che valga la carta, o il colpo finale
             best = self.vector()
             d = self.noncombat(self.might(best)) if best is not None else 0
@@ -890,7 +899,7 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True, attr
                 spent, available = spent + len(left), []
             if cards[cast].get("copies"):  # X copie con rapidità della migliore infect, solo questo turno
                 x = len(left) // cards[cast]["copies"]
-                g.clones += [g.vector()] * x
+                g.clones += [g.vector(copy=True)] * x
                 spent += x * cards[cast]["copies"]
                 available = left[x * cards[cast]["copies"]:]
             if cast >= g.size and cmd_turn is None:

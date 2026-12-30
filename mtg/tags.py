@@ -82,7 +82,10 @@ grant       quante creature non infect rende infect (permanente: finché è in g
 infectious  vero per una creatura che riceve infect da sola pagando (Vector Asp)
 haste_one   creature a cui dà rapidità ogni turno (equipaggiamento = 1); haste_all = true se a tutte
 evade_one   creature che rende imbloccabili ogni turno
-extra_combat / extra_combat_turn   combattimenti aggiuntivi: solo nel turno in cui entra / a ogni turno
+late        true se i campi qui sopra valgono solo dal turno dopo l'ingresso (creatura che attacca o si tappa)
+evade_small come evade_one, ma solo per attaccanti con forza 2 o meno
+amp_combat  danno extra a ogni danno DA combattimento (Thor ha sia amp sia amp_combat)
+extra_combat / extra_combat_turn   (anche 0.5 = un turno sì e uno no) combattimenti aggiuntivi: solo nel turno in cui entra / a ogni turno
 crew        valore di equipaggio di un Veicolo che attacca
 copies      mana per ogni copia con rapidità della migliore creatura infect ({X}{X} = 2); usa tutto il mana
 ignite      1 per Chandra's Ignition
@@ -112,7 +115,7 @@ HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate", "kin
 ACT_KEYS = {"cost", "limit", "wait", "discard", "hit"}
 ACT_HITS = HIT_KEYS - {"on"} | {"rush", "strike", "sneak"}
 POISON = ("ping", "ping_x", "amp", "mult", "lord", "grant", "haste_one", "evade_one", "extra_combat",
-          "extra_combat_turn", "crew", "copies", "ignite", "mult_combat", "pain", "selfburn")
+          "extra_combat_turn", "crew", "copies", "ignite", "mult_combat", "amp_combat", "evade_small", "pain", "selfburn")
 DRAINS = ("tokens", "graveyard", "devotion:black")
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
          "battle", "legendary", "basic"}
