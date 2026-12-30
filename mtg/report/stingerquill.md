@@ -77,3 +77,9 @@ Motivo: l'attacco che avvelena tutti passa dal comandante, quindi serve più del
 Valore: 20-27
 Stato: da chiedere
 Motivo: vedi conflitto 1.
+
+### 2b. Risposte dell'utente
+Accettate tutte le raccomandazioni: circa 20 carte del piano e 7 tra pesca e amplificatori nei 27 posti; simulatore esteso; combo ammesse solo da 3 carte in su; nessuna carta intoccabile; candidate fino a 25 € l'una; terzo Game Changer solo se le prove lo giustificano. Una carta che fa due lavori conta in un solo gruppo.
+
+### 2c. Simulatore
+Aggiunto un modello del veleno (innesco di Ingris, infect, toxic, proliferazione, amplificatori, copie, combattimenti extra) con 11 test. Si attiva solo sui mazzi che lo usano.

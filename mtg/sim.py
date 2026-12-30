@@ -17,6 +17,14 @@ Danno: 3 avversari da 40 vite. Il drain colpisce tutti; una creatura attacca dal
 ATTACK (EVASIVE se volante o simile) della sua forza. I dork restano a casa. 'kill' = 120 danni totali,
 'big' = prima creatura con forza 6+ (comandante escluso); 'threat' = primo turno con almeno 20 danni inflitti in un solo turno. Non ci sono bloccanti né rimozioni.
 Gli avversari entrano solo tramite 'opp'.
+Veleno (solo se il mazzo ha infect, toxic o i campi del veleno in tags.py): contatore separato per ognuno dei
+3 avversari, 10 = eliminato; 'kill' = tutti a 10, oppure 120 danni. Le creature infect attaccano l'avversario
+vivo con meno veleno e passano con probabilità ATTACK/EVASIVE. 'ping' (Ingris): ogni attaccante fa danno a
+OGNI avversario anche se bloccato, e se ha infect è veleno. Le magie si lanciano prima dell'attacco, quindi
+la proliferazione da magia non vede il veleno dello stesso turno (stima prudente). Il veleno che prendi TU,
+e le creature perse per i tuoi stessi sweeper, non sono modellati.
+Goal speciale: kill:1 = tavolo eliminato. --attrition P = probabilità che un attaccante piccolo bloccato muoia.
+--no-commander = il comandante non viene mai lanciato.
 """
 import argparse
 import json
@@ -34,6 +42,9 @@ from decklist import load, norm
 
 BIT = {c: 1 << i for i, c in enumerate("WUBRGC")}
 ATTACK, EVASIVE = 0.4, 0.8
+POISON_NUMBERS = ("ping", "ping_x", "amp", "mult", "lord", "grant", "haste_one", "evade_one", "extra_combat",
+                  "extra_combat_turn", "crew", "copies", "ignite")
+POISON_HITS = {"poison", "poison_one", "proliferate", "strike", "sneak", "rush"}
 REACTIVE = {"removal", "sweeper", "counterspell", "protection"}
 
 
@@ -92,6 +103,18 @@ def power(card):
     return int(p) if p.isdigit() else 0
 
 
+def toughness(card):
+    t = (card.get("toughness") or (card.get("card_faces") or [{}])[0].get("toughness") or "0")
+    return int(t) if t.isdigit() else 0
+
+
+def poisonous(c):
+    """La carta usa il modello del veleno?"""
+    return bool(c.get("infectious") or c.get("toxic") or c.get("haste_all") or c.get("act")
+                or any(c.get(k) for k in POISON_NUMBERS)
+                or any(set(h) & POISON_HITS or h["on"] == "connect" for h in c["hits"]))
+
+
 def build(card, entry, groups, identity, goal, commander=False):
     entry = entry or {}
     text = scryfall.text(card, "oracle_text")
@@ -118,6 +141,17 @@ def build(card, entry, groups, identity, goal, commander=False):
     out["threat"] = out["power"] + sum(flat(h) + h.get("tokens", 0) * h.get("count", 1) for h in out["hits"])
     if out["grave_power"]:
         out["threat"] = 12 if out["grave_power"] is True else out["power"] + 4
+    low = text.lower()
+    toxic = re.search(r"\btoxic (\d+)", low)
+    is_creature = "creature" in groups
+    out.update({k: entry.get(k, 0) for k in POISON_NUMBERS})
+    out.update(infectious=bool(entry.get("infectious", is_creature and "Infect" in (card.get("keywords") or []))),
+               toxic=int(toxic[1]) if toxic and is_creature and "Toxic" in (card.get("keywords") or []) else 0,
+               haste_all=bool(entry.get("haste_all")), act=entry.get("act"), tough=toughness(card))
+    if out["act"]:
+        out["act"] = {"limit": 1, **out["act"], "pay": parse_cost(out["act"]["cost"])}
+    if out["crew"]:
+        out["power"] = entry.get("power", power(card))
     out["dork"] = "creature" in groups and bool(produced and out["mana"])
     if out["land"]:
         fetch = not produced and "search your library" in text.lower()
@@ -156,7 +190,10 @@ def opening(order, deck, rng, mulligan):
 
 
 class Game:
-    def __init__(self, seed, deck, commanders, goal, opp_scale, mulligan):
+    def __init__(self, seed, deck, commanders, goal, opp_scale, mulligan, attrition=0.0):
+        self.attrition, self.toxic = attrition, any(map(poisonous, deck + commanders))
+        self.tox, self.rush, self.extra, self.grants, self.strikes = [0, 0, 0], False, 0, 0, []
+        self.clones, self.temp, self.since = [], [], {}
         self.rng = random.Random(seed)
         self.cards, self.size = deck + commanders, len(deck)
         order = list(range(self.size))
@@ -285,6 +322,8 @@ class Game:
         elif isinstance(d, str):
             d = self.kinds[d.partition(":")[2]]
         self.damage += 3 * d
+        if self.toxic:
+            self.venom(src, h)
         self.reanimate(h.get("reanimate", 0))
         self.draw(h.get("draw", 0))
         if h.get("mill"):
@@ -303,12 +342,172 @@ class Game:
             for g in ("creature", "any", "nonland"):
                 self.zones["play"][g] += h.get("count", 1)
 
+    # --- veleno ---
+    def total(self, key):
+        return sum(self.cards[i].get(key) or 0 for i, z in self.where.items() if z == "play")
+
+    def alive(self):
+        return [k for k in range(3) if self.tox[k] < 10]
+
+    def venom(self, src, h):
+        """Effetti di veleno di un hit."""
+        for k in range(3):
+            self.tox[k] += h.get("poison", 0)
+        for _ in range(h.get("poison_one", 0)):
+            if self.alive():
+                self.tox[min(self.alive(), key=lambda k: self.tox[k])] += 1
+        for _ in range(h.get("proliferate", 0)):
+            self.tox = [t + (t > 0) for t in self.tox]
+        if h.get("strike"):  # terra che si anima e attacca
+            self.strikes.append(src)
+        self.rush = self.rush or bool(h.get("rush"))
+        if h.get("sneak"):  # dalla mano in gioco con rapidità, sacrificata a fine turno
+            i = max((j for j in self.hand if self.sneaky(j)), key=lambda j: self.cards[j]["power"], default=None)
+            if i is not None:
+                self.hand.remove(i)
+                self.resolve(i)
+                self.board[i] = self.turn - 1
+                self.temp.append(i)
+
+    def sneaky(self, j):
+        return "creature" in self.cards[j]["groups"] and self.cards[j]["infectious"]
+
+    def might(self, i):
+        c = self.cards[i]
+        return self.pw(i) + (self.total("lord") - (c["lord"] if self.where.get(i) == "play" else 0)
+                             if c["infectious"] else 0)
+
+    def noncombat(self, x):
+        """Danno non da combattimento di una fonte, dopo gli amplificatori."""
+        m = 1
+        for i, z in self.where.items():
+            if z == "play" and self.cards[i]["mult"]:
+                m *= self.cards[i]["mult"]
+        return (x + self.total("amp")) * m
+
+    def vector(self):
+        """Creatura infect più forte in gioco, bersaglio di Ignition e delle copie."""
+        return max((i for i in self.board if self.cards[i]["infectious"]), key=self.might, default=None)
+
+    def ignite(self):
+        """Ogni avversario prende danno pari alla forza della migliore infect; le altre tue creature muoiono."""
+        best = self.vector()
+        d = self.noncombat(self.might(best))
+        self.tox = [t + d for t in self.tox]
+        self.tokens and self.zones["play"].subtract({g: len(self.tokens) for g in ("creature", "any", "nonland")})
+        self.tokens = []
+        for i in [i for i in self.board if i != best and self.cards[i]["tough"] <= d]:
+            self.leave(i)
+
+    def activate(self, available):
+        """Abilità attivate col mana avanzato, dopo le magie e prima dell'attacco. Conta il mana speso."""
+        for i in [i for i, z in self.where.items() if z == "play" and self.cards[i]["act"]]:
+            a = self.cards[i]["act"]
+            for _ in range(a["limit"]):
+                h = a["hit"]
+                if a.get("wait") and self.since.get(i, 99) >= self.turn:
+                    break
+                if h.get("proliferate") and not any(self.tox) or h.get("sneak") and not any(map(self.sneaky, self.hand)):
+                    break
+                if a.get("discard") and not self.hand:
+                    break
+                left = pay(available, *a["pay"])
+                if left is None:
+                    break
+                available = left
+                if a.get("discard"):
+                    self.discard(1)
+                self.hit(i, "act", {"on": "act", **h})
+        return available
+
+    def assault(self):
+        """Uno o più combattimenti: prima gli inneschi d'attacco, poi i danni."""
+        for _ in range(1 + self.extra + self.total("extra_combat_turn")):
+            fast, all_fast = self.total("haste_one"), self.rush or any(
+                z == "play" and self.cards[i]["haste_all"] for i, z in self.where.items())
+            squad, home = [], []
+            for i, since in sorted(self.board.items(), key=lambda x: -self.cards[x[0]]["infectious"]):
+                c = self.cards[i]
+                if c["crew"]:
+                    continue
+                late = since >= self.turn and not all_fast
+                if c["dork"] or late and fast <= 0:
+                    home.append(i)
+                    continue
+                fast -= late
+                squad.append([self.might(i), c["infectious"], c["rate"], i])
+            for i, since in self.board.items():  # i veicoli usano solo chi non porta veleno
+                c = self.cards[i]
+                if c["crew"] and (since < self.turn or all_fast):
+                    crew = home + [x[3] for x in squad if not x[1]]
+                    got, tapped = 0, []
+                    for j in crew:
+                        if got < c["crew"]:
+                            got += self.pw(j)
+                            tapped.append(j)
+                    if got >= c["crew"]:
+                        home = [j for j in home if j not in tapped]
+                        squad = [x for x in squad if x[3] not in tapped] + [[self.pw(i), False, c["rate"], i]]
+            squad += [[p, False, ATTACK, None] for p, since in self.tokens if since < self.turn or all_fast]
+            squad += [[self.might(i), True, self.cards[i]["rate"], -1] for i in self.clones]
+            squad += [[1 + self.total("lord"), True, EVASIVE, -1] for _ in self.strikes]
+            grants = 99 if self.infect else self.grants + self.total("grant")
+            for x in sorted((x for x in squad if not x[1]), key=lambda x: -x[0])[:grants]:
+                x[1] = True
+            for x in sorted(squad, key=lambda x: (-x[1], -x[0]))[:self.total("evade_one")]:
+                x[2] = 1.0
+            ping = self.total("ping")
+            if ping:
+                d = self.noncombat(ping) * max([1] + [self.cards[i]["ping_x"] for i, z in self.where.items()
+                                                      if z == "play"])
+                for _, venom, _, _ in squad:
+                    if venom:
+                        self.tox = [t + d for t in self.tox]
+                    else:
+                        self.damage += 3 * d
+            for _, _, _, i in squad:
+                if i is not None and i >= 0:
+                    for n, h in enumerate(self.cards[i]["hits"]):
+                        if h["on"] == "attack":
+                            self.hit(i, n, h)
+            for p, venom, rate, i in squad:
+                p += self.boost
+                rate = max(rate, EVASIVE) if self.boost else rate
+                toxic = self.cards[i]["toxic"] if i is not None and i >= 0 else 0
+                on_hit = [(n, h) for n, h in enumerate(self.cards[i]["hits"]) if h["on"] == "connect"] \
+                    if i is not None and i >= 0 else []
+                if not (venom or toxic or on_hit):
+                    self.damage += p * rate
+                    continue
+                if self.rng.random() < rate:
+                    if self.alive():
+                        k = min(self.alive(), key=lambda k: self.tox[k])
+                        self.tox[k] += (p if venom else 0) + toxic
+                    self.damage += 0 if venom else p
+                    for n, h in on_hit:
+                        self.hit(i, n, h)
+                elif (self.attrition and i is not None and 0 <= i < self.size and self.cards[i]["tough"] <= 3
+                      and self.where.get(i) == "play" and self.rng.random() < self.attrition):
+                    self.leave(i)
+        for i in self.temp:
+            if self.where.get(i) == "play":
+                self.leave(i)
+        self.rush, self.extra, self.grants = False, 0, 0
+        self.strikes, self.clones, self.temp = [], [], []
+
     def enter(self, i):
         c = self.cards[i]
         for n, h in enumerate(c["hits"]):
             if h["on"] == "cast":
                 self.hit(i, n, h)
-        if c["power"] or c["grave_power"]:
+        if self.toxic:
+            self.since[i] = self.turn
+            self.extra += c["extra_combat"]
+            if not c["stays"]:
+                self.grants += c["grant"]
+            if c["ignite"]:
+                self.ignite()
+        if c["power"] or c["grave_power"] or c.get("infectious") and "creature" in c["groups"]:
             self.board[i] = self.turn - c["haste"]
         self.boost += (len(self.board) + len(self.tokens) if c["overrun"] == "creatures" else
                        self.top_power() if c["overrun"] == "power" else c["overrun"])
@@ -423,19 +622,22 @@ class Game:
     def combat(self):
         """Attacco a fine turno: solo chi era già in gioco; i dork (mana) non attaccano."""
         before = self.damage
+        old = {} if self.toxic else self.board
         self.boost += sum(self.top_power() for i, s in self.board.items()
                           if s < self.turn and self.cards[i]["overrun_attack"])
-        for i, since in list(self.board.items()):
+        if self.toxic:
+            self.assault()
+        for i, since in list(old.items()):
             c = self.cards[i]
             if since < self.turn and not c["dork"]:
                 self.damage += (self.pw(i) + self.boost) * (EVASIVE if self.boost else c["rate"])
                 for n, h in enumerate(c["hits"]):
                     if h["on"] == "attack":
                         self.hit(i, n, h)
-        for p, since in self.tokens:
+        for p, since in [] if self.toxic else self.tokens:
             if since < self.turn:
                 self.damage += (p + self.boost) * (EVASIVE if self.boost else ATTACK)
-        if self.infect:
+        if self.infect and not self.toxic:
             self.poison += self.damage - before
             self.damage = max(before, 120 if self.poison >= 30 else 0)
         for i in list(self.where):
@@ -469,6 +671,8 @@ class Game:
             for zone, what, n in alt:
                 if zone == "mana":
                     have = self.mana
+                elif zone == "poison":
+                    have = max(self.tox)
                 elif zone == "used":
                     have = self.count[what] - ((i, what) in self.used_by)
                 elif zone in ("fill", "left", "milled"):
@@ -496,6 +700,12 @@ class Game:
             if c["reanimate"] < 99 and self.zones["graveyard"]["creature"] < c["reanimate"]:
                 return False  # "scegli due bersagli": ne servono due
             return best >= 5 or self.turn >= 8 and best > 0
+        if c.get("copies"):
+            return self.vector() is not None
+        if c.get("ignite"):  # aspetta una forza che valga la carta, o il colpo finale
+            best = self.vector()
+            d = self.noncombat(self.might(best)) if best is not None else 0
+            return d >= 4 or d > 0 and all(t + d >= 10 for t in self.tox)
         if c["overrun"]:  # la chiusura aspetta attaccanti pronti
             return sum(s < self.turn for _, s in self.tokens) + sum(
                 s < self.turn for s in self.board.values()) >= 4 or self.turn >= 12
@@ -610,10 +820,10 @@ class Game:
         return self.cards[i]
 
 
-def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
-    g = Game(seed, deck, commanders, goal, opp_scale, mulligan)
+def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True, attrition=0.0):
+    g = Game(seed, deck, commanders, goal, opp_scale, mulligan, attrition)
     cards, colors, used, done, cmd_turn = g.cards, 0, [], None, None
-    dealt, kill, threat, big = [], None, None, None
+    dealt, kill, threat, big, venom, first_out = [], None, None, None, [], None
     stats = {"lands": [], "mana": [], "spent": [], "screw": []}
     for t in range(1, turns + 1):
         g.turn, g.new_rocks = t, []
@@ -655,7 +865,7 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
                     screw = screw or len(available) >= c["mv"]
                     continue
                 g.able.setdefault(i, t)
-                if c["x_drain"] and len(left) < 6:
+                if c["x_drain"] and len(left) < 6 or c.get("copies") and len(left) < 2 * c["copies"]:
                     continue
                 if g.ready(i):
                     cast = i
@@ -667,9 +877,17 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
             if cards[cast]["x_drain"]:
                 g.damage += 3 * len(left)
                 spent, available = spent + len(left), []
+            if cards[cast].get("copies"):  # X copie con rapidità della migliore infect, solo questo turno
+                x = len(left) // cards[cast]["copies"]
+                g.clones += [g.vector()] * x
+                spent += x * cards[cast]["copies"]
+                available = left[x * cards[cast]["copies"]:]
             if cast >= g.size and cmd_turn is None:
                 cmd_turn = t
             g.take(cast)
+            if g.toxic:
+                for what in cards[cast]["groups"]:
+                    g.trigger("cast:" + what)
             g.resolve(cast)
             g.check_pending()
         for c in [c for i, c in enumerate(cards) if c["mill_cost"] and g.where.get(i) == "play"]:
@@ -677,13 +895,20 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
                 spent, available = spent + len(available) - len(left), left
                 g.mill(1)
                 g.check_pending()
+        if g.toxic:
+            spent += len(available)
+            available = g.activate(available)
+            spent -= len(available)
         if big is None and any(cards[i]["power"] >= 6 and i < g.size for i in g.board):
             big = t
         g.combat()
         now = g.damage - (dealt[-1] if dealt else 0)
         dealt.append(g.damage)
         threat = threat or (t if now >= 20 else None)
-        kill = kill or (t if g.damage >= 120 else None)
+        kill = kill or (t if g.damage >= 120 or min(g.tox) >= 10 else None)
+        venom.append(sum(min(x, 10) for x in g.tox) / 3)
+        first_out = first_out or (t if max(g.tox) >= 10 else None)
+        g.count["kill"] = int(kill is not None)
         g.rocks += g.new_rocks
         used.append(dict(g.count))
         stats["lands"].append(len(g.lands))
@@ -693,7 +918,7 @@ def game(seed, deck, commanders, goal, turns, opp_scale=1.0, mulligan=True):
         if done is None and goal and all(g.count[k] >= n for k, n in goal.items()):
             done = t
     return {"first": g.first, "used": used, "used_by": g.used_by, "able": g.able, "done": done, "commander": cmd_turn,
-            "dealt": dealt, "kill": kill, "threat": threat, "big": big,
+            "dealt": dealt, "kill": kill, "threat": threat, "big": big, "venom": venom, "first_out": first_out,
             "seen": g.seen, "mulls": g.mulls, "stuck": len(g.hand), **stats}
 
 
@@ -702,11 +927,11 @@ def _chunk(args):
     return [game(s, *rest) for s in seeds]
 
 
-def play(deck, commanders, goal, games, turns, opp_scale=1.0, mulligan=True):
+def play(deck, commanders, goal, games, turns, opp_scale=1.0, mulligan=True, attrition=0.0):
     """I semi sono fissi: due mazzi con le stesse posizioni vedono le stesse mescolate."""
     n = os.cpu_count() or 1
     step = max(1, math.ceil(games / n))
-    jobs = [(range(i, min(i + step, games)), (deck, commanders, goal, turns, opp_scale, mulligan))
+    jobs = [(range(i, min(i + step, games)), (deck, commanders, goal, turns, opp_scale, mulligan, attrition))
             for i in range(0, games, step)]
     with ProcessPoolExecutor(n) as ex:
         return [g for part in ex.map(_chunk, jobs) for g in part]
@@ -738,6 +963,11 @@ def summary(res, turns, goal):
     avg = lambda k: [round(sum(g[k][t - 1] for g in res) / n, 2) for t in T]
     curve = [pct(sum((g["commander"] or 99) <= t for g in res) / n) for t in T]
     out["commander_cast_by_turn_pct"] = curve
+    if any(g["venom"][-1] for g in res):
+        out["poison"] = {
+            "avg_poison_per_opponent_by_turn": [round(sum(g["venom"][t - 1] for g in res) / n, 2) for t in T],
+            "first_opponent_out_by_turn_pct": [pct(sum((g["first_out"] or 99) <= t for g in res) / n) for t in T],
+            "table_out_by_turn_pct": [pct(sum((g["kill"] or 99) <= t for g in res) / n) for t in T]}
     if any(g["dealt"][-1] for g in res):
         out["danger"] = {
             "avg_total_damage_by_turn": [round(sum(g["dealt"][t - 1] for g in res) / n, 1) for t in T],
@@ -835,6 +1065,8 @@ def main():
     ap.add_argument("--with", dest="other", help="lista alternativa da confrontare")
     ap.add_argument("--games", type=int, default=10000)
     ap.add_argument("--turns", type=int, default=10)
+    ap.add_argument("--attrition", type=float, default=0.0)
+    ap.add_argument("--no-commander", action="store_true")
     a = ap.parse_args()
     goal = parse_goal(a.goal)
     commanders, main_ = load(a.deck, a.commander)
@@ -846,7 +1078,7 @@ def main():
     errors = [f"non trovata: {m}" for m in missing] + tagmod.problems(data)
     errors += [f"non taggata: {c['name']}" for c in tagmod.untagged(cards, data)]
     known = {t for c in data["cards"].values() for t in c.get("tags") or {}}
-    errors += [f"goal: nessuna carta ha il tag '{t}'" for t in goal if t not in known]
+    errors += [f"goal: nessuna carta ha il tag '{t}'" for t in goal if t not in known | {"kill"}]
     if errors:
         raise ValueError("; ".join(errors))
     entries = {norm(n): c for n, c in data["cards"].items()}
@@ -854,15 +1086,15 @@ def main():
     groups = tagmod.members(cards, data)
     make = lambda names, cmd=False: [
         build(cards[norm(n)], entries.get(norm(n)), groups[norm(n)], identity, goal, cmd) for n in names]
-    cmd = make(commanders, True)
+    cmd = [] if a.no_commander else make(commanders, True)
     base = make(slots(main_))
-    res = play(base, cmd, goal, a.games, a.turns)
+    res = play(base, cmd, goal, a.games, a.turns, attrition=a.attrition)
     perc = percentages(res, base + cmd)
     if a.cmd == "run":
         out = summary(res, a.turns, goal)
         curve = out["goal"]["complete_by_turn_pct"]
         out["goal"]["if_opp_estimates_are_off"] = {
-            f"x{s}": goal_curve(play(base, cmd, goal, a.games // 2, a.turns, s), a.turns)
+            f"x{s}": goal_curve(play(base, cmd, goal, a.games // 2, a.turns, s, attrition=a.attrition), a.turns)
             for s in (0.8, 1.2)}
         out["card_impact"] = impact(res, base, curve)
         out["percentages"] = [
@@ -872,7 +1104,7 @@ def main():
         if bool(a.add) == bool(a.other):
             raise ValueError("compare richiede --add e --cut, oppure --with")
         new = make(slots(other) if other else slots(main_, a.add, a.cut))
-        alt = play(new, cmd, goal, a.games, a.turns)
+        alt = play(new, cmd, goal, a.games, a.turns, attrition=a.attrition)
         rows = []
         for t in range(1, a.turns + 1):
             before, after = ([(g["done"] or 99) <= t for g in r] for r in (res, alt))

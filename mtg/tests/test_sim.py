@@ -415,5 +415,130 @@ class Eventi(unittest.TestCase):
         self.assertGreater(macinate((1, [G])), 50)
 
 
+def toxic(name="x", mv=0, **kw):
+    """Carta con tutti i campi del modello del veleno."""
+    base = {k: 0 for k in sim.POISON_NUMBERS}
+    return spell(name, mv, **{**base, "infectious": False, "toxic": 0, "haste_all": False, "act": None,
+                              "tough": 1, **kw})
+
+
+class Veleno(unittest.TestCase):
+    def partita(self, *cards, attrition=0.0):
+        g = sim.Game(1, [*cards, *[toxic("riempitivo", mv=9)] * 30], [], {}, 1.0, False, attrition)
+        g.turn = 5
+        return g
+
+    def metti(self, g, i, since=1):
+        if i in g.hand:
+            g.hand.remove(i)
+        g.move(i, "play")
+        g.since[i] = since
+        if g.cards[i]["power"] or g.cards[i]["infectious"]:
+            g.board[i] = since
+
+    def attacca(self, *cards, **kw):
+        g = self.partita(*cards, **kw)
+        for i in range(len(cards)):
+            self.metti(g, i)
+        g.start = 0
+        g.combat()
+        return g
+
+    infect = staticmethod(lambda **kw: toxic("i", power=1, infectious=True, rate=0, **kw))
+
+    def test_ping_avvelena_solo_con_infect(self):
+        ingris = toxic("ingris", ping=1)
+        g = self.attacca(ingris, self.infect())
+        self.assertEqual((g.tox, g.damage), ([1, 1, 1], 0))  # bloccata, ma tutti prendono 1
+        g = self.attacca(ingris, toxic("c", power=2, rate=0))
+        self.assertEqual((g.tox, g.damage), ([0, 0, 0], 3))
+        self.assertEqual(self.attacca(self.infect()).tox, [0, 0, 0])
+
+    def test_amplificatori(self):
+        ingris = toxic("ingris", ping=1)
+        self.assertEqual(self.attacca(ingris, self.infect(), toxic(amp=1)).tox, [2] * 3)
+        self.assertEqual(self.attacca(ingris, self.infect(), toxic(amp=1), toxic(mult=2)).tox, [4] * 3)
+        self.assertEqual(self.attacca(ingris, self.infect(), toxic(ping_x=2)).tox, [2] * 3)
+        self.assertEqual(self.attacca(ingris, self.infect(), toxic(extra_combat_turn=1)).tox, [2] * 3)
+
+    def test_danno_da_combattimento(self):
+        g = self.attacca(toxic("i", power=3, infectious=True, rate=1.0))
+        self.assertEqual((sorted(g.tox), g.damage), ([0, 0, 3], 0))
+        g = self.attacca(toxic("i", power=3, infectious=True, rate=1.0), toxic(lord=1))
+        self.assertEqual(max(g.tox), 4)
+        g = self.attacca(toxic("t", power=2, toxic=1, rate=1.0))
+        self.assertEqual((max(g.tox), g.damage), (1, 2))
+
+    def test_rapidita(self):
+        for extra, want in ((toxic(), 0), (toxic(haste_one=1), 1), (toxic(haste_all=True), 2)):
+            g = self.partita(toxic(ping=1), extra, self.infect(), self.infect())
+            for i, since in enumerate((1, 1, 5, 5)):
+                self.metti(g, i, since)
+            g.start = 0
+            g.combat()
+            self.assertEqual(g.tox, [want] * 3)
+
+    def test_proliferare_richiede_veleno(self):
+        g = self.partita(toxic(hits=[{"on": "cast", "proliferate": 2}]))
+        g.tox = [0, 1, 3]
+        g.hit(0, 0, g.cards[0]["hits"][0])
+        self.assertEqual(g.tox, [0, 3, 5])
+        g.hit(0, 1, {"on": "cast", "poison": 1})
+        self.assertEqual(g.tox, [1, 4, 6])
+        self.assertTrue(g.holds(1, [[("poison", "", 6)]]))
+        self.assertFalse(g.holds(1, [[("poison", "", 7)]]))
+
+    def test_attivate(self):
+        g = self.partita(toxic(act={"cost": "{4}", "limit": 2, "pay": (4, []), "hit": {"proliferate": 1}}))
+        self.metti(g, 0)
+        self.assertEqual(len(g.activate([G] * 9)), 9)  # nessun veleno: non spende
+        g.tox = [1, 1, 0]
+        self.assertEqual(len(g.activate([G] * 9)), 1)
+        self.assertEqual(g.tox, [3, 3, 0])
+
+    def test_ignition_e_copie(self):
+        g = self.partita(toxic(amp=1), toxic("i", power=4, infectious=True, tough=4), toxic("p", power=1))
+        for i in range(3):
+            self.metti(g, i)
+        g.ignite()
+        self.assertEqual((g.tox, list(g.board)), ([5] * 3, [1]))
+        g = self.partita(toxic(ping=1), self.infect())
+        for i in range(2):
+            self.metti(g, i)
+        g.clones, g.start = [1, 1, 1], 0
+        g.combat()
+        self.assertEqual((g.tox, g.clones), ([4] * 3, []))
+
+    def test_veicolo_non_usa_chi_avvelena(self):
+        ship = lambda: toxic("v", power=2, crew=2, rate=0, groups=("artifact",), hits=[{"on": "attack", "proliferate": 1}])
+        for crew, want in ((toxic("c", power=2, rate=0), 3), (self.infect(), 2)):
+            g = self.partita(ship(), crew)
+            for i in range(2):
+                self.metti(g, i)
+            g.tox, g.start = [2] * 3, 0
+            g.combat()
+            self.assertEqual(g.tox, [want] * 3)
+
+    def test_sneak_sacrifica_a_fine_turno(self):
+        g = self.partita(toxic(ping=1), toxic("b", power=11, infectious=True, rate=0, tough=11))
+        self.metti(g, 0)
+        g.lib = [i for i in g.lib if i != 1]
+        g.hand = [1]
+        g.start = 0
+        g.hit(0, "act", {"on": "act", "sneak": 1})
+        g.combat()
+        self.assertEqual((g.tox, g.where[1]), ([1] * 3, "graveyard"))
+
+    def test_logoramento(self):
+        self.assertEqual(self.attacca(self.infect(), attrition=1.0).where[0], "graveyard")
+        self.assertEqual(self.attacca(self.infect()).where[0], "play")
+
+    def test_eliminazione(self):
+        """Ichor-like gratis: 10 carte da 1 veleno a testa eliminano il tavolo quando sono passate tutte."""
+        deck = [toxic("v", hits=[{"on": "cast", "poison": 1}], tags_={"a": tag()})] * 40
+        res = sim.play(deck, [], {"kill": 1}, 20, 5, mulligan=False)
+        self.assertEqual([g["done"] for g in res], [3] * 20)  # 7 + 1 a turno: 10 carte al turno 3
+
+
 if __name__ == "__main__":
     unittest.main()

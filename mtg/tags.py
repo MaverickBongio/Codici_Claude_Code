@@ -19,7 +19,8 @@ needs       condizioni tutte vere insieme; una lista di oggetti = basta uno degl
             chiavi: play:G hand:G graveyard:G library:G (G = gruppo; conta solo ALTRE carte),
             fill:G left:G (carte entrate / uscite dal cimitero DOPO che questa è in gioco),
             milled:G (come fill, ma solo dal grimorio),
-            used:T (altre carte già usate per il tag T), mana (mana totale disponibile)
+            used:T (altre carte già usate per il tag T), mana (mana totale disponibile),
+            poison (segnalini veleno dell'avversario che ne ha di più, es. corrupted = 3)
 when        any = appena la condizione è vera (default); cast = solo al lancio (ETB);
             next_turn = dal turno dopo (attacco, abilità con tap di una creatura)
 opp         % dei casi in cui gli avversari lo permettono: unico numero stimato (default 100)
@@ -62,6 +63,27 @@ double      vero se a fine turno raddoppia la vita persa
 x_drain     vero se ogni avversario perde X; si lancia con X >= 6 e usa tutto il mana
 power       forza, solo se diversa da quella stampata (es. carte con *)
 replay      gruppi da cui, a ogni turno, permette di giocare UNA carta permanente dal cimitero
+
+VELENO (infect e toxic delle creature sono letti da soli dal testo)
+hits        in più: poison = N segnalini a OGNI avversario; poison_one = N a uno solo; proliferate = N volte;
+            on può essere anche connect (la carta infligge danno da combattimento a un giocatore) e
+            cast:G (lanci una carta del gruppo G, es. Hand of the Praetors)
+ping        N danni a ogni avversario per ogni tua creatura che attacca (Ingris = 1); veleno se ha infect
+ping_x      moltiplica gli inneschi di ping (raddoppio di inneschi = 2)
+amp         danno extra a ogni danno NON da combattimento (Tomik = 1); mult = moltiplicatore dello stesso
+lord        forza extra alle ALTRE creature infect
+grant       quante creature non infect rende infect (permanente: finché è in gioco; magia: solo quel turno)
+haste_one   creature a cui dà rapidità ogni turno (equipaggiamento = 1); haste_all = true se a tutte
+evade_one   creature che rende imbloccabili ogni turno
+extra_combat / extra_combat_turn   combattimenti aggiuntivi: solo nel turno in cui entra / a ogni turno
+crew        valore di equipaggio di un Veicolo che attacca
+copies      mana per ogni copia con rapidità della migliore creatura infect ({X}{X} = 2); usa tutto il mana
+ignite      1 per Chandra's Ignition
+act         abilità attivata col mana avanzato prima dell'attacco: {"cost": "{4}", "limit": volte per turno,
+            "wait": true se la carta si tappa, "discard": true se scarta una carta, "hit": {...}}
+            hit = chiavi di hits senza "on", più: rush (rapidità a tutte), strike (la terra stessa attacca 1/1
+            volante infect), sneak (creatura infect dalla mano, sacrificata a fine turno).
+            Se una TERRA si tappa per l'abilità, il costo deve includere anche il mana che non produce.
 """
 import argparse
 import json
@@ -79,7 +101,11 @@ NUMBERS = ("mana", "cards", "cards_turn", "mill", "mill_turn", "reanimate", "bur
            "discard", "loot", "outlet")
 LIMITS = {"reanimate": 99, "bury": 99, "overrun": 20}
 HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate", "kind", "mill", "land", "draw",
-            "sacrifice", "exile", "if"}
+            "sacrifice", "exile", "if", "poison", "poison_one", "proliferate"}
+ACT_KEYS = {"cost", "limit", "wait", "discard", "hit"}
+ACT_HITS = HIT_KEYS - {"on"} | {"rush", "strike", "sneak"}
+POISON = ("ping", "ping_x", "amp", "mult", "lord", "grant", "haste_one", "evade_one", "extra_combat",
+          "extra_combat_turn", "crew", "copies", "ignite")
 DRAINS = ("tokens", "graveyard", "devotion:black")
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
          "battle", "legendary", "basic"}
@@ -119,7 +145,7 @@ def tag_problems(tag, allowed, groups):
             continue
         for key, n in alt.items():
             zone, _, what = key.partition(":")
-            if not (key == "mana" or zone in ZONES and what in groups or zone == "used" and what in allowed):
+            if not (key in ("mana", "poison") or zone in ZONES and what in groups or zone == "used" and what in allowed):
                 out.append(f"condizione sconosciuta '{key}' (gruppo o tag non dichiarato?)")
             if not number(n, 1, 100):
                 out.append(f"{key}={n!r} non valido")
@@ -148,15 +174,26 @@ def problems(data):
                 out.append(f"{name}: {k}={v!r}, serve un numero tra 0 e {LIMITS.get(k, 10)}")
         for h in c.get("hits") or []:
             zone, _, what = str(h.get("on")).partition(":")
-            if not (h.get("on") in ("cast", "turn", "upkeep", "attack", "landfall", "dies:creature") or zone in ("fill", "left", "milled") and what in groups):
+            if not (h.get("on") in ("cast", "turn", "upkeep", "attack", "landfall", "dies:creature", "connect") or zone in ("fill", "left", "milled", "cast") and what in groups):
                 out.append(f"{name}: hits: evento sconosciuto {h.get('on')!r}")
             for key, n in (h.get("if") or {}).items():
                 z, _, w = key.partition(":")
-                if not (key == "mana" or z in ZONES and w in groups) or not number(n, 1, 100):
+                if not (key in ("mana", "poison") or z in ZONES and w in groups) or not number(n, 1, 100):
                     out.append(f"{name}: hits: condizione non valida {key!r}")
             if set(h) - HIT_KEYS or not (number(h.get("drain", 0), 0, 40) or h.get("drain") in DRAINS
                                             or str(h.get("drain")).startswith("kind:")):
                 out.append(f"{name}: hits non valido {h}")
+        for k in POISON:
+            if not number(c.get(k, 0), 0, 99):
+                out.append(f"{name}: {k}={c[k]!r} non valido")
+        for h in [*(c.get("hits") or []), (c.get("act") or {}).get("hit") or {}]:
+            for k in ("poison", "poison_one", "proliferate"):
+                if not number(h.get(k, 0), 0, 10):
+                    out.append(f"{name}: {k}={h[k]!r} non valido")
+        act = c.get("act")
+        if act and (set(act) - ACT_KEYS or not re.fullmatch(r"(\{[0-9WUBRG]+\})+", str(act.get("cost")))
+                    or not number(act.get("limit", 1), 1, 10) or not act.get("hit") or set(act["hit"]) - ACT_HITS):
+            out.append(f"{name}: act non valido {act}")
         if c.get("sacrifice", 0) != "all" and not number(c.get("sacrifice", 0), 0, 5):
             out.append(f"{name}: sacrifice={c['sacrifice']!r}, serve un numero o 'all'")
         if c.get("mill_cost") and not re.fullmatch(r"(\{[0-9WUBRG]+\})+", c["mill_cost"]):
