@@ -529,6 +529,23 @@ class Veleno(unittest.TestCase):
         g.combat()
         self.assertEqual((g.tox, g.where[1]), ([1] * 3, "graveyard"))
 
+    def test_moltiplicatore_e_pain(self):
+        g = self.attacca(toxic("i", power=3, infectious=True, rate=1.0), toxic(mult_combat=2))
+        self.assertEqual(max(g.tox), 6)
+        for pain, want in ((0, 0), (1, 13)):
+            g = self.partita(toxic(pain=pain), self.infect(), toxic("act", selfburn=13))
+            for i in range(2):
+                self.metti(g, i)
+            g.enter(2)
+            self.assertEqual(g.tox, [want] * 3)
+
+    def test_carta_doppia_come_terra(self):
+        card = {"name": "A // B", "type_line": "Sorcery // Land", "produced_mana": ["B"], "card_faces": [
+            {"oracle_text": "Draw a card.", "mana_cost": "{B}"}, {"oracle_text": "{T}: Add {B}.", "mana_cost": ""}]}
+        c = sim.build(card, {"as_land": True, "tags": {"draw": {}}}, {"sorcery", "any"}, sim.BIT["B"], {})
+        self.assertEqual((c["land"], c["src"], c["stays"], c["tags"]), (True, sim.BIT["B"], True, {}))
+        self.assertFalse(sim.build(card, {}, {"sorcery", "any"}, sim.BIT["B"], {})["land"])
+
     def test_logoramento(self):
         self.assertEqual(self.attacca(self.infect(), attrition=1.0).where[0], "graveyard")
         self.assertEqual(self.attacca(self.infect()).where[0], "play")

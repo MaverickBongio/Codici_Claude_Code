@@ -63,6 +63,9 @@ double      vero se a fine turno raddoppia la vita persa
 x_drain     vero se ogni avversario perde X; si lancia con X >= 6 e usa tutto il mana
 power       forza, solo se diversa da quella stampata (es. carte con *)
 replay      gruppi da cui, a ogni turno, permette di giocare UNA carta permanente dal cimitero
+cost        costo da usare al posto di quello stampato: spree, potenziamenti, costi ridotti, es. "{B}{B}{B}"
+as_land     vero per una carta doppia (magia // terra) che il mazzo conta tra le terre: il simulatore la
+            gioca solo come terra. I tag restano validi per chi legge, ma non vengono misurati
 
 VELENO (infect e toxic delle creature sono letti da soli dal testo)
 hits        in più: poison = N segnalini a OGNI avversario; poison_one = N a uno solo; proliferate = N volte;
@@ -71,8 +74,12 @@ hits        in più: poison = N segnalini a OGNI avversario; poison_one = N a un
 ping        N danni a ogni avversario per ogni tua creatura che attacca (Ingris = 1); veleno se ha infect
 ping_x      moltiplica gli inneschi di ping (raddoppio di inneschi = 2)
 amp         danno extra a ogni danno NON da combattimento (Tomik = 1); mult = moltiplicatore dello stesso
+mult_combat moltiplicatore del danno da combattimento (chi raddoppia tutto il danno ha sia mult sia mult_combat)
+pain        1 per Pain for All (il danno subito dalla creatura infect incantata va a ogni avversario);
+selfburn    danno che questa carta può fare alla tua stessa creatura (Blasphemous Act = 13): chiude con pain
 lord        forza extra alle ALTRE creature infect
 grant       quante creature non infect rende infect (permanente: finché è in gioco; magia: solo quel turno)
+infectious  vero per una creatura che riceve infect da sola pagando (Vector Asp)
 haste_one   creature a cui dà rapidità ogni turno (equipaggiamento = 1); haste_all = true se a tutte
 evade_one   creature che rende imbloccabili ogni turno
 extra_combat / extra_combat_turn   combattimenti aggiuntivi: solo nel turno in cui entra / a ogni turno
@@ -105,7 +112,7 @@ HIT_KEYS = {"on", "drain", "tokens", "count", "each", "limit", "reanimate", "kin
 ACT_KEYS = {"cost", "limit", "wait", "discard", "hit"}
 ACT_HITS = HIT_KEYS - {"on"} | {"rush", "strike", "sneak"}
 POISON = ("ping", "ping_x", "amp", "mult", "lord", "grant", "haste_one", "evade_one", "extra_combat",
-          "extra_combat_turn", "crew", "copies", "ignite")
+          "extra_combat_turn", "crew", "copies", "ignite", "mult_combat", "pain", "selfburn")
 DRAINS = ("tokens", "graveyard", "devotion:black")
 TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "instant", "sorcery",
          "battle", "legendary", "basic"}
@@ -190,6 +197,8 @@ def problems(data):
             for k in ("poison", "poison_one", "proliferate"):
                 if not number(h.get(k, 0), 0, 10):
                     out.append(f"{name}: {k}={h[k]!r} non valido")
+        if not isinstance(c.get("as_land", False), bool):
+            out.append(f"{name}: as_land deve essere true o false")
         act = c.get("act")
         if act and (set(act) - ACT_KEYS or not re.fullmatch(r"(\{[0-9WUBRG]+\})+", str(act.get("cost")))
                     or not number(act.get("limit", 1), 1, 10) or not act.get("hit") or set(act["hit"]) - ACT_HITS):

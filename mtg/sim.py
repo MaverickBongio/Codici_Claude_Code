@@ -4,6 +4,10 @@
   python3 mtg/sim.py compare lista.txt tag.json --goal poison:3 --add 'X' --cut 'Y'
   python3 mtg/sim.py compare lista.txt tag.json --goal poison:3 --with nuova.txt   (anche di dimensioni diverse)
 
+  python3 mtg/sim.py rank    lista.txt tag.json --goal kill:1 --blank 'Darkness' [--add 'X' ...] [--turn 8]
+      valore di OGNI carta non terra della lista e di ogni --add rispetto a una carta che nel modello non fa
+      nulla (--blank), nello stesso posto e con le stesse partite
+
 Goal: quante carte di ogni tag devono essere state usate nella stessa partita.
 In ogni partita una carta svolge un compito solo se le sue condizioni (tags.py) sono vere per ciò che è
 stato davvero pescato e giocato: la percentuale è una conseguenza del resto della lista.
@@ -43,7 +47,7 @@ from decklist import load, norm
 BIT = {c: 1 << i for i, c in enumerate("WUBRGC")}
 ATTACK, EVASIVE = 0.4, 0.8
 POISON_NUMBERS = ("ping", "ping_x", "amp", "mult", "lord", "grant", "haste_one", "evade_one", "extra_combat",
-                  "extra_combat_turn", "crew", "copies", "ignite")
+                  "extra_combat_turn", "crew", "copies", "ignite", "mult_combat", "pain", "selfburn")
 POISON_HITS = {"poison", "poison_one", "proliferate", "strike", "sneak", "rush"}
 REACTIVE = {"removal", "sweeper", "counterspell", "protection"}
 
@@ -118,6 +122,9 @@ def poisonous(c):
 def build(card, entry, groups, identity, goal, commander=False):
     entry = entry or {}
     text = scryfall.text(card, "oracle_text")
+    if entry.get("as_land"):  # carta doppia giocata come terra: conta solo il retro
+        entry, groups, text = {}, {"land", "any"}, text.split(" // ")[-1]
+        card = {**card, "type_line": "Land"}
     produced = mask(card.get("produced_mana") or []) & (identity | BIT["C"])
     tags = {t: compile_tag(v) for t, v in entry.get("tags", {}).items()}
     groups = groups | {"commander"} if commander else groups
@@ -379,11 +386,10 @@ class Game:
 
     def noncombat(self, x):
         """Danno non da combattimento di una fonte, dopo gli amplificatori."""
-        m = 1
-        for i, z in self.where.items():
-            if z == "play" and self.cards[i]["mult"]:
-                m *= self.cards[i]["mult"]
-        return (x + self.total("amp")) * m
+        return (x + self.total("amp")) * self.product("mult")
+
+    def product(self, key):
+        return math.prod(self.cards[i][key] for i, z in self.where.items() if z == "play" and self.cards[i][key])
 
     def vector(self):
         """Creatura infect più forte in gioco, bersaglio di Ignition e delle copie."""
@@ -470,8 +476,9 @@ class Game:
                     for n, h in enumerate(self.cards[i]["hits"]):
                         if h["on"] == "attack":
                             self.hit(i, n, h)
+            power_up = self.product("mult_combat")
             for p, venom, rate, i in squad:
-                p += self.boost
+                p = (p + self.boost) * power_up
                 rate = max(rate, EVASIVE) if self.boost else rate
                 toxic = self.cards[i]["toxic"] if i is not None and i >= 0 else 0
                 on_hit = [(n, h) for n, h in enumerate(self.cards[i]["hits"]) if h["on"] == "connect"] \
@@ -507,6 +514,8 @@ class Game:
                 self.grants += c["grant"]
             if c["ignite"]:
                 self.ignite()
+            if c["selfburn"] and self.total("pain") and self.vector() is not None:
+                self.tox = [t + self.noncombat(c["selfburn"]) for t in self.tox]
         if c["power"] or c["grave_power"] or c.get("infectious") and "creature" in c["groups"]:
             self.board[i] = self.turn - c["haste"]
         self.boost += (len(self.board) + len(self.tokens) if c["overrun"] == "creatures" else
@@ -700,6 +709,8 @@ class Game:
             if c["reanimate"] < 99 and self.zones["graveyard"]["creature"] < c["reanimate"]:
                 return False  # "scegli due bersagli": ne servono due
             return best >= 5 or self.turn >= 8 and best > 0
+        if c.get("selfburn") and any(self.cards[j]["pain"] for j in self.hand):
+            return False  # tiene la carta per il colpo con Pain for All
         if c.get("copies"):
             return self.vector() is not None
         if c.get("ignite"):  # aspetta una forza che valga la carta, o il colpo finale
@@ -1055,7 +1066,7 @@ def slots(main_, adds=(), cuts=()):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("cmd", choices=["run", "compare"])
+    ap.add_argument("cmd", choices=["run", "compare", "rank"])
     ap.add_argument("deck")
     ap.add_argument("tags")
     ap.add_argument("--goal", required=True)
@@ -1065,6 +1076,8 @@ def main():
     ap.add_argument("--with", dest="other", help="lista alternativa da confrontare")
     ap.add_argument("--games", type=int, default=10000)
     ap.add_argument("--turns", type=int, default=10)
+    ap.add_argument("--blank", help="rank: carta senza effetto nel modello, già in lista")
+    ap.add_argument("--turn", type=int, default=8, help="rank: turno a cui si legge il goal")
     ap.add_argument("--attrition", type=float, default=0.0)
     ap.add_argument("--no-commander", action="store_true")
     a = ap.parse_args()
@@ -1089,6 +1102,26 @@ def main():
     cmd = [] if a.no_commander else make(commanders, True)
     base = make(slots(main_))
     res = play(base, cmd, goal, a.games, a.turns, attrition=a.attrition)
+    if a.cmd == "rank":
+        names = slots(main_)
+        if norm(a.blank or "") not in {norm(n) for n in names}:
+            raise ValueError("rank richiede --blank con una carta della lista")
+        hits = lambda out: [(g["done"] or 99) <= a.turn for g in out]
+        zero, rows = hits(res), []
+        for n in [*dict.fromkeys(names), *a.add]:
+            mine = n not in a.add
+            if mine and (tagmod.is_land(cards[norm(n)]) or norm(n) == norm(a.blank)):
+                continue
+            alt = make(slots(main_, [a.blank], [n]) if mine else slots(main_, [n], [a.blank]))
+            other = hits(play(alt, cmd, goal, a.games, a.turns, attrition=a.attrition))
+            diff = [(int(x) - int(y)) * (1 if mine else -1) for x, y in zip(zero, other)]
+            m = sum(diff) / len(diff)
+            se = math.sqrt(sum((v - m) ** 2 for v in diff)) / len(diff)
+            rows.append((pct(m), pct(1.96 * se), "lista" if mine else "candidata", n))
+        print(f"goal {goal} entro il turno {a.turn}: base {pct(sum(zero) / len(zero))}% ({a.games} partite)")
+        for m, e, kind, n in sorted(rows, reverse=True):
+            print(f"{m:+5.1f} ±{e:<4} {kind:<9} {n}")
+        return 0
     perc = percentages(res, base + cmd)
     if a.cmd == "run":
         out = summary(res, a.turns, goal)
